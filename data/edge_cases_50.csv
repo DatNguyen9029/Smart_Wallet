@@ -1,0 +1,51 @@
+id,split,difficulty,prompt_text,expected_action,expected_reason_code,transaction_type,amount_vnd,date_rule,date_status,category,note,ambiguity_flag
+EDGE-001,edge,edge,"Sáng nay ăn xôi bốn mươi lăm nghìn rưỡi",extract,OK,expense,45500,T,exact,Ăn uống,"Ăn xôi sáng",false
+EDGE-002,edge,edge,"Mua áo sơ mi một triệu hai trăm năm mươi ngàn đồng",extract,OK,expense,1250000,T,exact,Mua sắm,"Mua áo sơ mi",false
+EDGE-003,edge,edge,"Đóng tiền điện hôm qua 1.250.000đ",extract,OK,expense,1250000,T-1,exact,Hóa đơn & Tiện ích,"Đóng tiền điện",false
+EDGE-004,edge,edge,"Ăn trưa bún đậu 45k",extract,OK,expense,45000,T,exact,Ăn uống,"Ăn trưa bún đậu",false
+EDGE-005,edge,edge,"Nhận thưởng dự án nửa triệu hôm nay",extract,OK,income,500000,T,exact,Thưởng & Quà tặng,"Thưởng dự án",false
+EDGE-006,edge,edge,"Mua sách giáo khoa hết hai trăm mốt",extract,OK,expense,210000,T,exact,Học tập,"Mua sách giáo khoa",false
+EDGE-007,edge,edge,"Gửi xe ở chợ hết ba chục ngàn",extract,OK,expense,30000,T,exact,Di chuyển,"Gửi xe ở chợ",false
+EDGE-008,edge,edge,"Hôm kia mua bàn phím hết 1 triệu 2",extract,OK,expense,1200000,T-2,exact,Mua sắm,"Mua bàn phím",false
+EDGE-009,edge,edge,"Bán điện thoại cũ thu về hai triệu tư",extract,OK,income,2400000,T,exact,Thu khác,"Bán điện thoại cũ",false
+EDGE-010,edge,edge,"Mua cái kẹo cao su giá năm trăm đồng",extract,OK,expense,500,T,exact,Ăn uống,"Mua kẹo cao su (cảnh báo <1.000đ)",false
+EDGE-011,edge,edge,"Hôm nay mua laptop mới giá hai mươi lăm triệu đồng",extract,OK,expense,25000000,T,exact,Mua sắm,"Mua laptop mới (cảnh báo >10 triệu)",false
+EDGE-012,edge,edge,"Nhận lương tháng mười hai mười lăm triệu đồng",extract,OK,income,15000000,T,exact,Lương & Trợ cấp,"Nhận lương tháng 12 (cảnh báo >10 triệu)",false
+EDGE-013,edge,edge,"Hôm qua đi cắt tóc hết 50 cành",extract,OK,expense,50000,T-1,exact,Chi khác,"Đi cắt tóc",false
+EDGE-014,edge,edge,"Chiều nay uống trà sữa hết ba lăm cành",extract,OK,expense,35000,T,exact,Ăn uống,"Uống trà sữa",false
+EDGE-015,edge,edge,"Tối qua ăn hải sản hết năm xị",extract,OK,expense,500000,T-1,exact,Ăn uống,"Ăn hải sản",false
+EDGE-016,edge,edge,"Hôm nay mua cái áo khoác hết bốn lít",extract,OK,expense,400000,T,exact,Mua sắm,"Mua áo khoác",false
+EDGE-017,edge,edge,"Đóng tiền thuê phòng tháng này hết ba củ rưỡi",extract,OK,expense,3500000,T,exact,Nhà ở & Sinh hoạt,"Đóng tiền thuê phòng",false
+EDGE-018,edge,edge,"Sửa màn hình điện thoại hết một chai tám",extract,OK,expense,1800000,T,exact,Mua sắm,"Sửa màn hình điện thoại",false
+EDGE-019,edge,edge,"Đổ 2 lít xăng cho xe máy hôm nay",clarify,AMBIGUOUS_SLANG,expense,,T,exact,Di chuyển,"Đổ xăng (lít là thể tích)",true
+EDGE-020,edge,edge,"Mua 5 lít nước lọc mang về nhà trọ",clarify,AMBIGUOUS_SLANG,expense,,T,exact,Ăn uống,"Mua nước lọc (lít là thể tích)",true
+EDGE-021,edge,edge,"Mua 2 chai nước suối ở cổng trường",clarify,AMBIGUOUS_SLANG,expense,,T,exact,Ăn uống,"Mua nước suối (chai là vật chứa)",true
+EDGE-022,edge,edge,"Hôm qua mua 3 củ khoai lang ngoài chợ",clarify,AMBIGUOUS_SLANG,expense,,T-1,exact,Ăn uống,"Mua khoai lang (củ là nông sản)",true
+EDGE-023,edge,edge,"Đi chơi tối qua hết mấy xị rồi",clarify,AMBIGUOUS_SLANG,expense,,T-1,exact,Giải trí,"Đi chơi tối qua",true
+EDGE-024,edge,edge,"Mua cái tai nghe hết vài trăm cành",clarify,AMBIGUOUS_SLANG,expense,,T,exact,Mua sắm,"Mua tai nghe",true
+EDGE-025,edge,edge,"Hôm nay nhận tài liệu miễn phí không đồng",clarify,MISSING_AMOUNT,expense,,T,exact,Học tập,"Nhận tài liệu miễn phí (0đ không hợp lệ)",true
+EDGE-026,edge,edge,"Sáng nay ăn bánh mì với trứng chiên",clarify,MISSING_AMOUNT,expense,,T,exact,Ăn uống,"Ăn bánh mì trứng",true
+EDGE-027,edge,edge,"Hôm qua có khoản tiền bốn trăm ngàn giữa tôi với Nam",clarify,MISSING_TYPE,,400000,T-1,exact,,"Khoản tiền chưa rõ thu hay chi với Nam",true
+EDGE-028,edge,edge,"Hôm nay ba trăm ngàn tiền phòng",clarify,MISSING_TYPE,,300000,T,exact,Nhà ở & Sinh hoạt,"Tiền phòng chưa rõ thu hay chi",true
+EDGE-029,edge,edge,"Tuần rồi đi khám mắt hết hai trăm năm mươi ngàn",extract,OK,expense,250000,UNKNOWN,unknown,Sức khỏe,"Đi khám mắt",false
+EDGE-030,edge,edge,"Tháng trước đóng tiền internet hết hai trăm hai mươi ngàn",extract,OK,expense,220000,UNKNOWN,unknown,Hóa đơn & Tiện ích,"Đóng tiền internet",false
+EDGE-031,edge,edge,"Hôm bữa mua đôi vớ hết bốn mươi ngàn",extract,OK,expense,40000,UNKNOWN,unknown,Mua sắm,"Mua vớ",false
+EDGE-032,edge,edge,"Mấy hôm trước bán sách cũ được một trăm hai mươi ngàn",extract,OK,income,120000,UNKNOWN,unknown,Thu khác,"Bán sách cũ",false
+EDGE-033,edge,edge,"Ngày mai sẽ đóng tiền học phí hai triệu đồng",clarify,AMBIGUOUS_DATE,expense,2000000,FUTURE_BLOCKED,,Học tập,"Ngày tương lai phải chặn",true
+EDGE-034,edge,edge,"Thứ bảy tuần sau tôi đi ăn cưới năm trăm ngàn",clarify,AMBIGUOUS_DATE,expense,500000,FUTURE_BLOCKED,,Chi khác,"Ngày tương lai phải chặn",true
+EDGE-035,edge,edge,"Hôm nay đi xem phim hết chín mươi ngàn",extract,OK,expense,90000,T,exact,Giải trí,"Test ranh giới từ: xem không khớp xe",false
+EDGE-036,edge,edge,"Mua gói khăn giấy ướt hết hai mươi lăm ngàn",extract,OK,expense,25000,T,exact,Nhà ở & Sinh hoạt,"Test ranh giới từ: khăn không khớp ăn",false
+EDGE-037,edge,edge,"Đặt GrabFood giao trà sữa hết năm mươi lăm ngàn",extract,OK,expense,55000,T,exact,Ăn uống,"Test ưu tiên merchant GrabFood > Grab",false
+EDGE-038,edge,edge,"Mua ly cà phê ở Highlands Coffee hết sáu mươi lăm ngàn",extract,OK,expense,65000,T,exact,Ăn uống,"Test merchant Highlands Coffee",false
+EDGE-039,edge,edge,"Đi taxi Xanh SM từ nhà ga về hết tám mươi lăm ngàn",extract,OK,expense,85000,T,exact,Di chuyển,"Test merchant Xanh SM",false
+EDGE-040,edge,edge,"Mua thuốc hạ sốt ở nhà thuốc Long Châu hết bảy mươi lăm ngàn",extract,OK,expense,75000,T,exact,Sức khỏe,"Test merchant Long Châu",false
+EDGE-041,edge,edge,"Mua nước ngọt và đồ ăn vặt ở siêu thị WinMart hết chín mươi ngàn",extract,OK,expense,90000,T,exact,Ăn uống,"Test mapping xung đột siêu thị vs đồ ăn",true
+EDGE-042,edge,edge,"Mua sách và uống cà phê tại quán cà phê sách hết một trăm hai mươi ngàn",extract,OK,expense,120000,T,exact,Học tập,"Test mapping xung đột sách vs cà phê",true
+EDGE-043,edge,edge,"Mua bàn chải đánh răng và bánh mì ở Bách Hóa Xanh hết tám mươi ngàn",extract,OK,expense,80000,T,exact,Nhà ở & Sinh hoạt,"Test mapping xung đột sinh hoạt vs ăn uống",true
+EDGE-044,edge,edge,"Hôm kia trả tiền điện nước chung hết ba trăm năm mươi ngàn",extract,OK,expense,350000,T-2,exact,Hóa đơn & Tiện ích,"Trả tiền điện nước chung",false
+EDGE-045,edge,edge,"Vừa mới nhận tiền trợ cấp thực tập một triệu rưỡi",extract,OK,income,1500000,T,exact,Lương & Trợ cấp,"Nhận trợ cấp thực tập",false
+EDGE-046,edge,edge,"Sáng nay gửi tiền lì xì đám cưới cháu hai trăm ngàn",extract,OK,expense,200000,T,exact,Chi khác,"Lì xì đám cưới (chi khác, không nhầm thu thưởng)",false
+EDGE-047,edge,edge,"Hôm qua được hoàn tiền vé xem phim CGV chín mươi ngàn",extract,OK,income,90000,T-1,exact,Thưởng & Quà tặng,"Hoàn tiền vé phim (thu nhập, không nhầm chi giải trí)",false
+EDGE-048,edge,edge,"Mua giáo trình tiếng Anh trên Shopee hết một trăm sáu mươi ngàn",extract,OK,expense,160000,T,exact,Học tập,"Test xung đột Shopee (Mua sắm) vs giáo trình (Học tập)",true
+EDGE-049,edge,edge,"Tối nay nạp 4G Viettel năm mươi ngàn",extract,OK,expense,50000,T,exact,Hóa đơn & Tiện ích,"Nạp 4G Viettel",false
+EDGE-050,edge,edge,"Ăn sáng bún riêu 35.000 vnd",extract,OK,expense,35000,T,exact,Ăn uống,"Ăn sáng bún riêu",false

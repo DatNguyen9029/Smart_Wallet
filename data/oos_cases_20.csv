@@ -1,0 +1,21 @@
+id,split,difficulty,prompt_text,expected_action,expected_reason_code,transaction_type,amount_vnd,date_rule,date_status,category,note,ambiguity_flag
+OOS-001,oos,oos,"Sáng nay ăn phở bốn lăm ngàn rồi trưa uống trà sữa ba lăm ngàn",reject,MULTIPLE_TRANSACTIONS,,,,,,,false
+OOS-002,oos,oos,"Hôm qua đổ xăng năm mươi ngàn và mua bánh mì hai mươi ngàn",reject,MULTIPLE_TRANSACTIONS,,,,,,,false
+OOS-003,oos,oos,"Hôm nay đóng tiền điện ba trăm ngàn với tiền nước tám mươi ngàn",reject,MULTIPLE_TRANSACTIONS,,,,,,,false
+OOS-004,oos,oos,"Chiều nay mua sách một trăm ngàn, gửi xe năm ngàn, uống cà phê ba mươi ngàn",reject,MULTIPLE_TRANSACTIONS,,,,,,,false
+OOS-005,oos,oos,"Sáng nhận lương ba triệu rồi chiều đóng tiền trọ hai triệu rưỡi",reject,MULTIPLE_TRANSACTIONS,,,,,,,false
+OOS-006,oos,oos,"Tối qua đi xem phim một trăm hai mươi ngàn xong đi ăn bắp rang năm mươi ngàn",reject,MULTIPLE_TRANSACTIONS,,,,,,,false
+OOS-007,oos,oos,"Mua áo trên Shopee hai trăm ngàn và đặt giày trên Lazada bốn trăm ngàn",reject,MULTIPLE_TRANSACTIONS,,,,,,,false
+OOS-008,oos,oos,"Hôm nay mua thuốc cảm sáu mươi ngàn kèm mua nước rửa chén năm mươi ngàn",reject,MULTIPLE_TRANSACTIONS,,,,,,,false
+OOS-009,oos,oos,"Sáng đi Grab ba mươi lăm ngàn, chiều về đi Be bốn mươi ngàn",reject,MULTIPLE_TRANSACTIONS,,,,,,,false
+OOS-010,oos,oos,"Bạn trả nợ hai trăm ngàn và tôi nhận thưởng thêm một trăm ngàn",reject,MULTIPLE_TRANSACTIONS,,,,,,,false
+OOS-011,oos,oos,"Ăn sáng ba mươi ngàn, ăn trưa bốn mươi lăm ngàn, ăn tối năm mươi ngàn",reject,MULTIPLE_TRANSACTIONS,,,,,,,false
+OOS-012,oos,oos,"Nạp thẻ điện thoại một trăm ngàn và đóng tiền wifi hai trăm ngàn",reject,MULTIPLE_TRANSACTIONS,,,,,,,false
+OOS-013,oos,oos,"Hôm nay thời tiết ở Cần Thơ mát mẻ dễ chịu quá",reject,NOT_A_TRANSACTION,,,,,,,false
+OOS-014,oos,oos,"Mở giúp tôi xem báo cáo chi tiêu tháng này đi",reject,NOT_A_TRANSACTION,,,,,,,false
+OOS-015,oos,oos,"Xin chào ứng dụng Ví Thông Minh, bạn nghe rõ không",reject,NOT_A_TRANSACTION,,,,,,,false
+OOS-016,oos,oos,"Tháng này tôi tiêu hết bao nhiêu tiền ăn uống rồi",reject,NOT_A_TRANSACTION,,,,,,,false
+OOS-017,oos,oos,"Xuất file CSV giao dịch giúp tôi với",reject,NOT_A_TRANSACTION,,,,,,,false
+OOS-018,oos,oos,"Cuối tuần này tôi định đi du lịch Vũng Tàu với lớp",reject,NOT_A_TRANSACTION,,,,,,,false
+OOS-019,oos,oos,"Xóa giúp tôi giao dịch ăn phở hồi sáng đi",reject,NOT_A_TRANSACTION,,,,,,,false
+OOS-020,oos,oos,"Alo alo một hai ba bốn năm thử micro",reject,NOT_A_TRANSACTION,,,,,,,false

@@ -1,0 +1,51 @@
+id,split,difficulty,prompt_text,expected_action,expected_reason_code,transaction_type,amount_vnd,date_rule,date_status,category,note,ambiguity_flag
+TEST-001,test,clear,"Bữa sáng hôm nay mình ăn hủ tiếu nam vang giá bốn mươi hai nghìn",extract,OK,expense,42000,T,exact,Ăn uống,"Ăn hủ tiếu nam vang",false
+TEST-002,test,clear,"Buổi chiều mình mua vé xe buýt tháng tốn bảy mươi ba nghìn",extract,OK,expense,73000,T,exact,Di chuyển,"Mua vé xe buýt tháng",false
+TEST-003,test,clear,"Vừa rồi mình thanh toán cước di động trả sau hai trăm mười nghìn",extract,OK,expense,210000,T,exact,Hóa đơn & Tiện ích,"Thanh toán cước di động",false
+TEST-004,test,clear,"Ngày hôm qua mình đặt mua balo đựng laptop giá bốn trăm sáu mươi nghìn",extract,OK,expense,460000,T-1,exact,Mua sắm,"Mua balo đựng laptop",false
+TEST-005,test,clear,"Buổi sáng mình mua băng gạc và thuốc sát trùng hết năm mươi hai nghìn",extract,OK,expense,52000,T,exact,Sức khỏe,"Mua băng gạc và thuốc sát trùng",false
+TEST-006,test,clear,"Ngày hôm qua mình sắm nước rửa chén cùng giấy vệ sinh chín mươi hai nghìn",extract,OK,expense,92000,T-1,exact,Nhà ở & Sinh hoạt,"Mua nước rửa chén và giấy vệ sinh",false
+TEST-007,test,clear,"Vừa rồi mình nộp lệ phí thi chứng chỉ tin học sáu trăm mười nghìn",extract,OK,expense,610000,T,exact,Học tập,"Đóng lệ phí thi chứng chỉ tin học",false
+TEST-008,test,clear,"Buổi tối mình mua vé xem hòa nhạc sinh viên một trăm sáu mươi nghìn",extract,OK,expense,160000,T,exact,Giải trí,"Vé xem hòa nhạc sinh viên",false
+TEST-009,test,clear,"Vừa rồi mình được nhận học bổng khuyến khích học tập bốn triệu hai trăm",extract,OK,income,4200000,T,exact,Lương & Trợ cấp,"Nhận học bổng khuyến khích",false
+TEST-010,test,clear,"Ngày hôm qua mình nhận quà lì xì sinh nhật năm trăm ba mươi nghìn",extract,OK,income,530000,T-1,exact,Thưởng & Quà tặng,"Nhận tiền quà sinh nhật",false
+TEST-011,test,clear,"Buổi chiều mình thanh lý chiếc quạt máy cũ thu được hai trăm sáu mươi nghìn",extract,OK,income,260000,T,exact,Thu khác,"Bán quạt máy cũ",false
+TEST-012,test,clear,"Hôm kia mình nộp phí làm lại thẻ căn cước hết bảy mươi tư nghìn",extract,OK,expense,74000,T-2,exact,Chi khác,"Phí làm lại giấy tờ",false
+TEST-013,test,clear,"Đêm qua mình mua trái cây tươi ngoài chợ hết một trăm mười lăm nghìn",extract,OK,expense,115000,T-1,exact,Ăn uống,"Mua trái cây tươi ở chợ",false
+TEST-014,test,clear,"Vừa rồi mình vá vỏ xe đạp điện hết ba mươi bảy nghìn",extract,OK,expense,37000,T,exact,Di chuyển,"Vá vỏ xe đạp điện",false
+TEST-015,test,clear,"Hôm kia mình nộp tiền thu gom rác thải hàng tháng ba mươi ba nghìn",extract,OK,expense,33000,T-2,exact,Hóa đơn & Tiện ích,"Đóng tiền rác hàng tháng",false
+TEST-016,test,clear,"Buổi sáng mình đặt bộ bàn phím cơ trên Lazada giá bảy trăm sáu mươi nghìn",extract,OK,expense,760000,T,exact,Mua sắm,"Mua bàn phím cơ Lazada",false
+TEST-017,test,clear,"Ngày hôm qua mình đăng ký khóa học lập trình trực tuyến tám trăm bảy mươi nghìn",extract,OK,expense,870000,T-1,exact,Học tập,"Khóa học lập trình trực tuyến",false
+TEST-018,test,clear,"Vừa rồi công ty chuyển khoản lương thực tập ba triệu sáu trăm nghìn",extract,OK,income,3600000,T,exact,Lương & Trợ cấp,"Lương thực tập",false
+TEST-019,test,clear,"Ngày hôm qua mình ghé phòng khám xét nghiệm máu tổng quát bốn trăm mười nghìn",extract,OK,expense,410000,T-1,exact,Sức khỏe,"Xét nghiệm máu tổng quát",false
+TEST-020,test,clear,"Vừa rồi mình thanh toán phí quản lý khu nhà hết hai trăm lẻ năm nghìn",extract,OK,expense,205000,T,exact,Nhà ở & Sinh hoạt,"Phí quản lý khu nhà",false
+TEST-021,test,natural,"Chiều nay làm ly bạc xỉu với cái bánh ngọt hết sáu lăm ngàn",extract,OK,expense,65000,T,exact,Ăn uống,"Bạc xỉu và bánh ngọt",false
+TEST-022,test,natural,"Sáng qua bắt xe Be ra bến xe hết bốn mươi tám ngàn",extract,OK,expense,48000,T-1,exact,Di chuyển,"Đi xe Be ra bến xe",false
+TEST-023,test,natural,"Mới nạp gói data bốn G xài cả tháng hết một trăm ba mươi ngàn",extract,OK,expense,130000,T,exact,Hóa đơn & Tiện ích,"Nạp gói data 4G",false
+TEST-024,test,natural,"Hôm kia săn được đôi dép tổ ong trên Tiki giá chín mươi hai ngàn",extract,OK,expense,92000,T-2,exact,Mua sắm,"Mua dép trên Tiki",false
+TEST-025,test,natural,"Trưa nay ghé quán cơm tấm gần cổng sau tốn ba mươi tám ngàn",extract,OK,expense,38000,T,exact,Ăn uống,"Ăn cơm tấm trưa",false
+TEST-026,test,natural,"Hôm qua bơm bánh xe với tăng sên hết hai lăm ngàn",extract,OK,expense,25000,T-1,exact,Di chuyển,"Bơm bánh và tăng sên xe",false
+TEST-027,test,natural,"Tối qua rủ bạn đi hát karaoke chia đều mỗi đứa một trăm bảy mươi ngàn",extract,OK,expense,170000,T-1,exact,Giải trí,"Đi hát karaoke với bạn",false
+TEST-028,test,natural,"Mới nhận tiền thưởng cuộc thi ý tưởng sinh viên năm trăm ngàn",extract,OK,income,500000,T,exact,Thưởng & Quà tặng,"Thưởng cuộc thi ý tưởng",false
+TEST-029,test,natural,"Mấy hôm trước mình mới mua bộ móc phơi đồ hết năm mươi lăm ngàn",extract,OK,expense,55000,UNKNOWN,unknown,Nhà ở & Sinh hoạt,"Mua móc phơi đồ",false
+TEST-030,test,natural,"Tối nay đặt lẩu gà lá é ăn chung hết hai trăm bốn mươi ngàn",extract,OK,expense,240000,T,exact,Ăn uống,"Đặt lẩu gà lá é",false
+TEST-031,test,natural,"Hôm kia đóng tiền tập gym theo tháng hết ba trăm rưỡi",extract,OK,expense,350000,T-2,exact,Sức khỏe,"Đóng tiền tập gym tháng",false
+TEST-032,test,natural,"Nhóm học chung vừa chuyển lại tiền in bài hai trăm mười ngàn",extract,OK,income,210000,T,exact,Thu khác,"Nhóm chuyển lại tiền in bài",false
+TEST-033,test,natural,"Sáng nay mua tập vở với bút bi ở nhà sách hết sáu mươi hai ngàn",extract,OK,expense,62000,T,exact,Học tập,"Mua vở và bút bi",false
+TEST-034,test,natural,"Dạo gần đây có gửi quà ủng hộ quỹ lớp một trăm ngàn",extract,OK,expense,100000,UNKNOWN,unknown,Chi khác,"Ủng hộ quỹ lớp",false
+TEST-035,test,natural,"Hôm qua gia hạn tài khoản Netflix chung tốn bảy mươi tám ngàn",extract,OK,expense,78000,T-1,exact,Giải trí,"Gia hạn Netflix",false
+TEST-036,test,hard,"Tối qua đi ăn buffet nướng ở quán mới hết ba xị rưỡi",extract,OK,expense,350000,T-1,exact,Ăn uống,"Ăn buffet nướng",false
+TEST-037,test,hard,"Sáng nay mua ổ bánh mì thịt ở WinMart hết hai mươi tám cành",extract,OK,expense,28000,T,exact,Ăn uống,"Mua bánh mì ở WinMart",false
+TEST-038,test,hard,"Hôm qua thay bình ắc quy xe máy hết đúng bốn lít",extract,OK,expense,400000,T-1,exact,Di chuyển,"Thay bình ắc quy xe máy",false
+TEST-039,test,hard,"Hôm bữa thanh toán tiền thuê nhà nguyên tháng ba củ hai",extract,OK,expense,3200000,UNKNOWN,unknown,Nhà ở & Sinh hoạt,"Thanh toán tiền thuê nhà",false
+TEST-040,test,hard,"Chiều nay tậu cái đồng hồ đeo tay hết một chai hai",extract,OK,expense,1200000,T,exact,Mua sắm,"Mua đồng hồ đeo tay",false
+TEST-041,test,hard,"Mới nhận lương phục vụ quán cà phê tháng rồi hai củ rưỡi",extract,OK,income,2500000,T,exact,Lương & Trợ cấp,"Lương phục vụ quán cà phê",false
+TEST-042,test,hard,"Hôm kia đặt vé CGV coi phim hành động hết chín lăm cành",extract,OK,expense,95000,T-2,exact,Giải trí,"Vé xem phim CGV",false
+TEST-043,test,hard,"Tuần trước có mua hộp khẩu trang y tế hết năm chục cành",extract,OK,expense,50000,UNKNOWN,unknown,Sức khỏe,"Mua khẩu trang y tế",false
+TEST-044,test,hard,"Mới bắt Xanh SM đi sân bay hết hai xị",extract,OK,expense,200000,T,exact,Di chuyển,"Đi Xanh SM ra sân bay",false
+TEST-045,test,hard,"Trưa nay mình đi siêu thị mua ít đồ ăn trưa cho phòng",clarify,MISSING_AMOUNT,expense,,T,exact,Ăn uống,"Mua đồ ăn trưa ở siêu thị",true
+TEST-046,test,hard,"Buổi sáng mình ghé cây xăng đổ ba lít xăng đầy bình",clarify,AMBIGUOUS_SLANG,expense,,T,exact,Di chuyển,"Đổ xăng",true
+TEST-047,test,hard,"Hôm qua phát sinh hai trăm năm mươi ngàn với bạn Lan",clarify,MISSING_TYPE,,250000,T-1,exact,,"Giao dịch với bạn Lan",true
+TEST-048,test,hard,"Tối qua mình mua hai chai trà xanh ở tiệm tạp hóa",clarify,AMBIGUOUS_SLANG,expense,,T-1,exact,Ăn uống,"Mua trà xanh",true
+TEST-049,test,hard,"Hôm nay sửa cái điện thoại mà tốn đâu đó vài xị",clarify,AMBIGUOUS_SLANG,expense,,T,exact,Mua sắm,"Sửa điện thoại",true
+TEST-050,test,hard,"Tuần sau mình sẽ thanh toán tiền vé máy bay hai triệu đồng",clarify,AMBIGUOUS_DATE,expense,2000000,FUTURE_BLOCKED,,Di chuyển,"Thanh toán vé máy bay",true

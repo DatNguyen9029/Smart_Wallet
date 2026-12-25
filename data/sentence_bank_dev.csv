@@ -1,0 +1,51 @@
+id,split,difficulty,prompt_text,expected_action,expected_reason_code,transaction_type,amount_vnd,date_rule,date_status,category,note,ambiguity_flag
+DEV-001,dev,clear,"Sáng nay tôi ăn phở bò hết bốn mươi lăm nghìn đồng",extract,OK,expense,45000,T,exact,Ăn uống,"Ăn phở bò sáng",false
+DEV-002,dev,clear,"Hôm nay tôi đổ xăng xe máy hết sáu mươi nghìn đồng",extract,OK,expense,60000,T,exact,Di chuyển,"Đổ xăng xe máy",false
+DEV-003,dev,clear,"Hôm qua tôi đóng tiền điện tháng này hết bốn trăm hai mươi nghìn đồng",extract,OK,expense,420000,T-1,exact,Hóa đơn & Tiện ích,"Đóng tiền điện tháng này",false
+DEV-004,dev,clear,"Tôi vừa mua một đôi giày thể thao giá năm trăm năm mươi nghìn đồng",extract,OK,expense,550000,T,exact,Mua sắm,"Mua giày thể thao",false
+DEV-005,dev,clear,"Chiều nay tôi mua thuốc cảm cúm ở tiệm thuốc hết tám mươi lăm nghìn đồng",extract,OK,expense,85000,T,exact,Sức khỏe,"Mua thuốc cảm cúm",false
+DEV-006,dev,clear,"Hôm nay tôi đóng tiền phòng trọ hết hai triệu năm trăm nghìn đồng",extract,OK,expense,2500000,T,exact,Nhà ở & Sinh hoạt,"Đóng tiền phòng trọ",false
+DEV-007,dev,clear,"Sáng nay tôi in tài liệu môn học hết hai mươi lăm nghìn đồng",extract,OK,expense,25000,T,exact,Học tập,"In tài liệu môn học",false
+DEV-008,dev,clear,"Tối qua tôi đi xem phim rạp hết một trăm hai mươi nghìn đồng",extract,OK,expense,120000,T-1,exact,Giải trí,"Xem phim rạp",false
+DEV-009,dev,clear,"Hôm nay tôi nhận lương làm thêm được hai triệu đồng",extract,OK,income,2000000,T,exact,Lương & Trợ cấp,"Nhận lương làm thêm",false
+DEV-010,dev,clear,"Hôm qua tôi được thưởng hoàn thành bài nhóm ba trăm nghìn đồng",extract,OK,income,300000,T-1,exact,Thưởng & Quà tặng,"Thưởng hoàn thành bài nhóm",false
+DEV-011,dev,clear,"Hôm nay tôi bán lại bàn học cũ thu về bốn trăm nghìn đồng",extract,OK,income,400000,T,exact,Thu khác,"Bán bàn học cũ",false
+DEV-012,dev,clear,"Hôm qua tôi đi mừng cưới bạn hết năm trăm nghìn đồng",extract,OK,expense,500000,T-1,exact,Chi khác,"Mừng cưới bạn",false
+DEV-013,dev,clear,"Trưa nay tôi uống cà phê sữa đá hết ba mươi nghìn đồng",extract,OK,expense,30000,T,exact,Ăn uống,"Uống cà phê sữa đá",false
+DEV-014,dev,clear,"Hôm kia tôi đi xe khách về quê hết một trăm năm mươi nghìn đồng",extract,OK,expense,150000,T-2,exact,Di chuyển,"Vé xe khách về quê",false
+DEV-015,dev,clear,"Hôm nay tôi nạp thẻ điện thoại hết một trăm nghìn đồng",extract,OK,expense,100000,T,exact,Hóa đơn & Tiện ích,"Nạp thẻ điện thoại",false
+DEV-016,dev,clear,"Hôm qua tôi mua nước giặt quần áo hết một trăm bốn mươi nghìn đồng",extract,OK,expense,140000,T-1,exact,Nhà ở & Sinh hoạt,"Mua nước giặt quần áo",false
+DEV-017,dev,clear,"Sáng nay tôi mua hai quyển giáo trình lập trình hết một trăm tám mươi nghìn đồng",extract,OK,expense,180000,T,exact,Học tập,"Mua giáo trình lập trình",false
+DEV-018,dev,clear,"Hôm nay gia đình gửi tiền sinh hoạt cho tôi ba triệu đồng",extract,OK,income,3000000,T,exact,Lương & Trợ cấp,"Gia đình gửi tiền sinh hoạt",false
+DEV-019,dev,clear,"Hôm kia tôi đi khám răng định kỳ hết ba trăm năm mươi nghìn đồng",extract,OK,expense,350000,T-2,exact,Sức khỏe,"Khám răng định kỳ",false
+DEV-020,dev,clear,"Tối nay tôi đặt áo khoác mùa đông hết ba trăm hai mươi nghìn đồng",extract,OK,expense,320000,T,exact,Mua sắm,"Đặt áo khoác mùa đông",false
+DEV-021,dev,natural,"Trưa nay ăn cơm sườn với canh chua hết bốn lăm ngàn",extract,OK,expense,45000,T,exact,Ăn uống,"Ăn cơm sườn trưa",false
+DEV-022,dev,natural,"Hôm qua gọi Grab từ trường về nhà mất ba hai ngàn",extract,OK,expense,32000,T-1,exact,Di chuyển,"Đi Grab từ trường về nhà",false
+DEV-023,dev,natural,"Mới đóng tiền mạng wifi tháng mười hai hai trăm hai mươi ngàn",extract,OK,expense,220000,T,exact,Hóa đơn & Tiện ích,"Đóng tiền mạng wifi",false
+DEV-024,dev,natural,"Tối qua mua cái tai nghe trên Shopee hết hai trăm rưỡi",extract,OK,expense,250000,T-1,exact,Mua sắm,"Mua tai nghe trên Shopee",false
+DEV-025,dev,natural,"Sáng nay đi trà sữa Highlands tốn năm lăm ngàn",extract,OK,expense,55000,T,exact,Ăn uống,"Trà sữa Highlands",false
+DEV-026,dev,natural,"Hôm kia thay nhớt xe máy ở tiệm gần ngã tư hết một trăm mốt",extract,OK,expense,110000,T-2,exact,Di chuyển,"Thay nhớt xe máy",false
+DEV-027,dev,natural,"Mới gia hạn gói Spotify nghe nhạc tháng này năm mươi chín ngàn",extract,OK,expense,59000,T,exact,Giải trí,"Gia hạn gói Spotify",false
+DEV-028,dev,natural,"Hôm qua nhận được tiền hoàn tiền mua hàng tám mươi ngàn",extract,OK,income,80000,T-1,exact,Thưởng & Quà tặng,"Nhận hoàn tiền mua hàng",false
+DEV-029,dev,natural,"Tuần rồi tôi có đi cắt tóc hết bảy mươi ngàn",extract,OK,expense,70000,UNKNOWN,unknown,Chi khác,"Đi cắt tóc",false
+DEV-030,dev,natural,"Sáng nay mua mấy hộp sữa tươi uống dần hết chín mươi lăm ngàn",extract,OK,expense,95000,T,exact,Ăn uống,"Mua sữa tươi",false
+DEV-031,dev,natural,"Hôm qua đóng tiền nước sinh hoạt hết bảy mươi lăm ngàn",extract,OK,expense,75000,T-1,exact,Hóa đơn & Tiện ích,"Đóng tiền nước sinh hoạt",false
+DEV-032,dev,natural,"Bạn cùng lớp mới trả nợ tiền ăn chung một trăm rưỡi",extract,OK,income,150000,T,exact,Thu khác,"Bạn trả nợ tiền ăn chung",false
+DEV-033,dev,natural,"Chiều nay đi photo tập bài giảng hết mười tám ngàn",extract,OK,expense,18000,T,exact,Học tập,"Photo tập bài giảng",false
+DEV-034,dev,natural,"Hôm kia mua lọ vitamin tổng hợp hết hai trăm tám mươi ngàn",extract,OK,expense,280000,T-2,exact,Sức khỏe,"Mua vitamin tổng hợp",false
+DEV-035,dev,natural,"Tháng trước tôi có mua cái nồi cơm điện hết sáu trăm ngàn",extract,OK,expense,600000,UNKNOWN,unknown,Nhà ở & Sinh hoạt,"Mua nồi cơm điện",false
+DEV-036,dev,hard,"Tối qua đi nhậu với tụi bạn chia tiền hết hai xị",extract,OK,expense,200000,T-1,exact,Ăn uống,"Đi nhậu với bạn",false
+DEV-037,dev,hard,"Sáng nay tạt qua Circle K mua bánh mì hết ba lăm cành",extract,OK,expense,35000,T,exact,Ăn uống,"Mua bánh mì ở Circle K",false
+DEV-038,dev,hard,"Hôm kia sửa bộ phanh xe máy hết một chai rưỡi lận",extract,OK,expense,1500000,T-2,exact,Di chuyển,"Sửa bộ phanh xe máy",false
+DEV-039,dev,hard,"Đầu tháng đóng tiền nhà trọ hết hai củ tám rồi",extract,OK,expense,2800000,UNKNOWN,unknown,Nhà ở & Sinh hoạt,"Đóng tiền nhà trọ",false
+DEV-040,dev,hard,"Chiều nay chốt cái áo khoác gió ngoài tiệm hết ba lít",extract,OK,expense,300000,T,exact,Mua sắm,"Mua áo khoác gió",false
+DEV-041,dev,hard,"Mới nhận lương gia sư dạy kèm tháng này ba củ hai",extract,OK,income,3200000,T,exact,Lương & Trợ cấp,"Nhận lương gia sư",false
+DEV-042,dev,hard,"Hôm bữa đi đánh bi a với nhóm hết một xị hai",extract,OK,expense,120000,UNKNOWN,unknown,Giải trí,"Đánh bi-a với nhóm",false
+DEV-043,dev,hard,"Mua vé tập bơi ở hồ bơi thành phố hết bốn chục cành",extract,OK,expense,40000,T,exact,Sức khỏe,"Mua vé tập bơi",false
+DEV-044,dev,hard,"Mới gửi xe ở bãi siêu thị hết năm cành",extract,OK,expense,5000,T,exact,Di chuyển,"Gửi xe ở siêu thị",false
+DEV-045,dev,hard,"Sáng nay tôi ghé quán quen ăn bún bò với bạn thân",clarify,MISSING_AMOUNT,expense,,T,exact,Ăn uống,"Ăn bún bò với bạn",true
+DEV-046,dev,hard,"Hôm qua tôi vừa đổ hai lít xăng ở cây xăng đầu đường",clarify,AMBIGUOUS_SLANG,expense,,T-1,exact,Di chuyển,"Đổ xăng",true
+DEV-047,dev,hard,"Hôm nay có khoản năm trăm ngàn liên quan tới anh Hùng",clarify,MISSING_TYPE,,500000,T,exact,,"Giao dịch với anh Hùng",true
+DEV-048,dev,hard,"Chiều nay tôi mua ba chai nước khoáng mang về phòng",clarify,AMBIGUOUS_SLANG,expense,,T,exact,Ăn uống,"Mua nước khoáng",true
+DEV-049,dev,hard,"Mới đi ăn vặt ngoài công viên tốn hết mấy xị luôn",clarify,AMBIGUOUS_SLANG,expense,,T,exact,Ăn uống,"Ăn vặt công viên",true
+DEV-050,dev,hard,"Ngày mai tôi sẽ đóng tiền học phí tiếng Anh ba triệu đồng",clarify,AMBIGUOUS_DATE,expense,3000000,FUTURE_BLOCKED,,Học tập,"Đóng học phí tiếng Anh",true
