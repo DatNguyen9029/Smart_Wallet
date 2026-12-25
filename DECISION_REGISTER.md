@@ -33,6 +33,7 @@
 | `INV-08` | **Không tự động gửi hàng loạt khi offline:** Service Worker chỉ cache app shell tĩnh; bản nháp offline (IndexedDB, TTL ≤ 24 giờ) chỉ gửi lại khi người dùng chủ động bấm và giữ nguyên `request_id`. | `ACCEPTED / LOCKED` | Test offline/online PWA |
 | `INV-09` | **Giới hạn audio & kiểm tra 2 lớp:** Audio dài mục tiêu 3–7 giây, dung lượng ≤ 2 MB (dưới giới hạn 4,5 MB của Vercel Functions); bắt buộc kiểm tra lại MIME/magic bytes, kích thước và thời lượng ở cả client và backend. | `ACCEPTED / LOCKED` | Test upload file lỗi/giả MIME/>2 MB |
 | `INV-10` | **Trung thực học thuật & đo lường:** Không dùng điểm confidence tự khai của LLM để báo cáo calibration; không gộp ca hỏi làm rõ/từ chối đúng vào lỗi; không loại mẫu lỗi kỹ thuật; tập test đóng băng chạy đúng một lần. | `ACCEPTED / LOCKED` | Protocol Gate 5 |
+| `INV-11` | **Cổng xác minh bắt buộc trước khi kết luận xong:** Mọi thay đổi mã nguồn chỉ được kết luận hoàn thành sau khi đã chạy thực tế đầy đủ **`build`**, **`lint`**, **`unit test`** (và `typecheck` nếu tách riêng), đồng thời **tự đọc kỹ toàn bộ log lỗi (`stdout`/`stderr`)** và xử lý triệt để mọi lỗi phát sinh. Không bao giờ báo xong khi chưa chạy hoặc chưa đọc log. | `ACCEPTED / LOCKED` | Bắt buộc ở mọi phase triển khai |
 
 ---
 

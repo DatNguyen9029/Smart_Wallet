@@ -1,0 +1,101 @@
+{
+  "lexicon_version": "v1.0",
+  "updated_at": "2026-12-25",
+  "currency": "VND",
+  "reference_range": {
+    "min_vnd": 1000,
+    "max_vnd": 10000000,
+    "action_on_out_of_range": "warn_only",
+    "warning_code": "AMOUNT_OUT_OF_REFERENCE_RANGE"
+  },
+  "digits": {
+    "không": 0,
+    "linh": 0,
+    "lẻ": 0,
+    "một": 1,
+    "mốt": 1,
+    "hai": 2,
+    "ba": 3,
+    "bốn": 4,
+    "tư": 4,
+    "năm": 5,
+    "lăm": 5,
+    "nhăm": 5,
+    "sáu": 6,
+    "bảy": 7,
+    "bẩy": 7,
+    "tám": 8,
+    "chín": 9,
+    "mười": 10
+  },
+  "standard_units": {
+    "chục": 10000,
+    "trăm": 100,
+    "nghìn": 1000,
+    "ngàn": 1000,
+    "k": 1000,
+    "triệu": 1000000,
+    "tr": 1000000
+  },
+  "fractional_modifiers": {
+    "rưỡi": 0.5,
+    "nửa": 0.5
+  },
+  "slang_units": [
+    {
+      "token": "cành",
+      "multiplier_vnd": 1000,
+      "requires_explicit_number": true,
+      "ambiguous_context_nouns": ["cây", "hoa", "lá", "đào", "mai"],
+      "examples_valid": ["50 cành", "ba lăm cành", "bốn chục cành"],
+      "examples_ambiguous": ["mua 2 cành hoa", "vài trăm cành"]
+    },
+    {
+      "token": "xị",
+      "multiplier_vnd": 100000,
+      "requires_explicit_number": true,
+      "ambiguous_context_nouns": ["rượu", "đế", "gạo"],
+      "examples_valid": ["hai xị", "ba xị rưỡi", "một xị hai"],
+      "examples_ambiguous": ["mấy xị", "vài xị", "mua 2 xị rượu"]
+    },
+    {
+      "token": "lít",
+      "multiplier_vnd": 100000,
+      "requires_explicit_number": true,
+      "ambiguous_context_nouns": ["xăng", "dầu", "nước", "sữa", "mật ong", "rượu", "nhớt"],
+      "examples_valid": ["ba lít", "bốn lít", "hai lít rưỡi"],
+      "examples_ambiguous": ["đổ 2 lít xăng", "mua 5 lít nước lọc"]
+    },
+    {
+      "token": "củ",
+      "multiplier_vnd": 1000000,
+      "requires_explicit_number": true,
+      "ambiguous_context_nouns": ["khoai", "hành", "tỏi", "gừng", "cải", "cà rốt", "sắn", "đậu", "lạc"],
+      "examples_valid": ["hai củ tám", "ba củ rưỡi", "một củ"],
+      "examples_ambiguous": ["mua 3 củ khoai lang", "vài củ"]
+    },
+    {
+      "token": "chai",
+      "multiplier_vnd": 1000000,
+      "requires_explicit_number": true,
+      "ambiguous_context_nouns": ["nước", "trà", "bia", "rượu", "sữa", "dầu", "tương", "mắm", "gội", "rửa"],
+      "examples_valid": ["một chai rưỡi", "một chai hai", "một chai tám"],
+      "examples_ambiguous": ["mua 2 chai nước suối", "mua 2 chai trà xanh"]
+    }
+  ],
+  "vague_quantifiers_triggering_clarify": [
+    "mấy",
+    "vài",
+    "đâu đó",
+    "tầm khoảng",
+    "khoảng chừng",
+    "không nhớ rõ"
+  ],
+  "zero_amount_expressions_triggering_clarify": [
+    "không đồng",
+    "0 đồng",
+    "0đ",
+    "miễn phí",
+    "free"
+  ]
+}

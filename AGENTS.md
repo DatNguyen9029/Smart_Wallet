@@ -658,11 +658,12 @@ Một chức năng chỉ được coi là hoàn thành khi:
 2. Có API contract/schema nếu liên quan.
 3. Có xử lý trạng thái thành công, loading, lỗi và rỗng.
 4. Có kiểm tra quyền và dữ liệu ở server khi cần.
-5. Có test phù hợp.
-6. Không phá chức năng đã có.
-7. Không phát sinh dependency/dịch vụ ngoài quyết định.
-8. Tài liệu liên quan được cập nhật.
-9. Kết quả test được ghi nhận; không tuyên bố Pass nếu chưa chạy.
+5. Có unit test / integration test phù hợp.
+6. **Vượt Cổng Xác minh Bắt buộc (`INV-11`):** đã chạy thực tế đầy đủ **`lint`**, **`unit test`** và **`build`** (kèm `typecheck` nếu tách riêng), **tự đọc kỹ toàn bộ log đầu ra (`stdout`/`stderr`) để kiểm tra mọi lỗi và cảnh báo bất thường**, và xử lý triệt để trước khi kết luận xong.
+7. Không phá chức năng đã có.
+8. Không phát sinh dependency/dịch vụ ngoài quyết định.
+9. Tài liệu liên quan được cập nhật.
+10. Kết quả chạy thực tế (lệnh đã chạy, exit code, tóm tắt log lỗi/cảnh báo nếu có) được ghi nhận trung thực; **tuyệt đối không tuyên bố hoàn thành hay Pass nếu chưa chạy thực tế hoặc chưa đọc log lỗi**.
 
 ---
 
@@ -695,9 +696,9 @@ Khi code:
 - Làm theo phase/task nhỏ; không sinh toàn bộ ứng dụng trong một lần.
 - Trước mỗi phase, nêu file/luồng sẽ thay đổi và tiêu chí hoàn thành.
 - Ưu tiên triển khai vertical slice nhỏ chạy được.
-- Sau thay đổi, chạy lint/typecheck/test/build phù hợp với scripts thực tế của dự án.
-- Không nói đã chạy test nếu chưa thực sự chạy.
-- Không che giấu lỗi hoặc bỏ qua test thất bại.
+- **Cổng Xác minh Bắt buộc trước khi kết luận xong (`INV-11`):** Sau mỗi thay đổi mã nguồn, **bắt buộc** chạy đầy đủ `lint`, `unit test` và `build` (cùng `typecheck` nếu có script riêng) theo `package.json` thực tế của dự án, sau đó **tự đọc kỹ toàn bộ log lỗi/cảnh báo (`stdout` và `stderr`)** để phát hiện lỗi biên dịch, lỗi kiểu, test fail, warning nghiêm trọng hoặc lỗi runtime trong log. Chỉ được kết luận “xong” khi toàn bộ lệnh trả về thành công (exit code 0) và đã kiểm tra sạch log lỗi. Nếu có lệnh chưa chạy được do môi trường, phải báo rõ trạng thái *chưa xác minh*, không tự kết luận đã xong.
+- Không nói đã chạy test/build/lint nếu chưa thực sự chạy.
+- Không che giấu lỗi, không bỏ qua log lỗi hoặc bỏ qua test thất bại.
 - Không sửa phạm vi để làm test dễ pass.
 - Không thêm abstraction/framework chỉ để “kiến trúc đẹp”.
 - Không thay đổi dependency hoặc lockfile ngoài phạm vi đã duyệt.
@@ -721,7 +722,7 @@ Cuối mỗi task, báo cáo ngắn gọn:
 1. Đã làm gì.
 2. File nào đã tạo/sửa.
 3. Quyết định nào thay đổi và lý do.
-4. Test nào đã chạy và kết quả thực tế.
+4. Kết quả thực tế của `lint`, `unit test`, `build` và kiểm tra log lỗi (`stdout`/`stderr`) — nêu rõ nếu có mục nào chưa thể chạy.
 5. Vấn đề còn lại/đang chờ xác minh.
 6. Việc tiếp theo được đề xuất.
 

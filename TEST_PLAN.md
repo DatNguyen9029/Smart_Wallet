@@ -14,6 +14,13 @@ Kế hoạch kiểm thử gồm 4 trụ cột:
 3. **Cross-platform Device & PWA Matrix:** Kiểm thử trên thiết bị thật (Android Chrome, iOS Safari tab & Home Screen PWA, PC Admin).
 4. **AI Evaluation Protocol (Thực nghiệm Luận văn):** Đánh giá tách tầng STT (RQ1), Trích xuất & Ablation B0–B3 (RQ2), Đầu-cuối 4 nhóm và Khảo sát người dùng AB/BA (RQ3) trên bộ **100 clip** (+ 50 câu biên + OOS).
 
+### 1.1. Cổng xác minh bắt buộc trước khi kết luận hoàn thành (`INV-11`)
+Trước khi kết luận xong bất kỳ task hoặc phase mã nguồn nào, lập trình viên và AI agent **bắt buộc** thực hiện đủ 4 bước sau theo đúng thứ tự:
+1. Chạy **`lint`** (và `typecheck` nếu tách riêng) — đảm bảo 0 lỗi cú pháp/quy chuẩn/kiểu dữ liệu.
+2. Chạy **`unit test`** — đảm bảo toàn bộ test pass, không bỏ qua (`skip`) test lỗi.
+3. Chạy **`build`** (`next build`) — đảm bảo đóng gói production thành công, không lỗi SSR/Client boundary.
+4. **Tự đọc kỹ toàn bộ log lỗi và cảnh báo (`stdout`/`stderr`)** từ các lệnh trên (và log runtime khi kiểm thử API/UI); sửa dứt điểm mọi lỗi trước khi báo hoàn thành. Nếu môi trường không cho phép chạy bước nào, phải ghi rõ chưa xác minh thay vì kết luận xong.
+
 ---
 
 ## 2. Unit & Integration Test Cases (Bắt buộc tự động hóa)
