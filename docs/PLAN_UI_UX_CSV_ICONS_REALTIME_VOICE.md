@@ -155,3 +155,23 @@ Chạy đầy đủ các cổng chất lượng và đọc toàn bộ `stdout`/`
    - Thử **Danh mục**: tạo danh mục mới và chọn icon từ bộ 34 icon; kéo giữ tay cầm `⋮⋮` để đổi thứ tự danh mục và kiểm tra icon xuất hiện đồng bộ bên Giao dịch, Ngân sách, Báo cáo.
    - Thử **Xuất CSV** từ màn hình Báo cáo hoặc Giao dịch: mở bằng Microsoft Excel, kiểm tra tiếng Việt có dấu chuẩn, bảng tổng hợp + phân bổ danh mục + chi tiết 12 cột sắc nét.
 3. Merge nhánh `feat/ui-ux-csv-icons-realtime-voice` vào `main` sau khi hài lòng (hoặc tạo PR trên GitHub).
+
+---
+
+## 6. Trạng thái hoàn thành & Kết quả kiểm chứng
+
+### 6.1. Checklist triển khai
+- [x] **Motion tokens & shared UI primitives (`transitions-dev`):** `src/app/globals.css`, `SlidingTabs`, `DraggableBottomSheet`, `ToastBanner`, `AnimatedSuccessCheck` kèm guard `@media (prefers-reduced-motion: reduce)` (commit `0356189`).
+- [x] **Hệ thống 34 icon danh mục & Migration `0005`:** `supabase/migrations/0005_category_icons_and_order.sql`, `schema-compat.ts`, `icon-catalog.ts` (+ 4 unit tests), `server-categories.ts`, `CategoryIconBadge`, `CategoryIconPicker`, `CategorySelector`, `SortableCategoryList` (kéo thả mượt + nút mũi tên bàn phím), API `/api/categories/reorder` và đồng bộ icon qua toàn bộ API/page (commit `1f910f8`).
+- [x] **Xuất CSV chỉnh chu chuẩn kế toán (`D-14`, `INV-03`):** `csv-exporter.ts` (+ 6 unit tests, chặn formula injection kể cả khoảng trắng đầu dòng, giữ nguyên `UTF-8 BOM` ở 3 byte đầu, chế độ `report`/`raw`, dấu phân cách `,`/`;`, 12 cột chi tiết, tổng cộng số nguyên tĩnh không công thức Excel), API `/api/reports/export-csv` validate Zod đầy đủ, và `CsvExportSheet` (commit `a42effe`).
+- [x] **Ghi âm thời gian thực 2 lớp & Audio Dropzone (`D-08`, `P-01`, `INV-07`):** `live-speech-preview.ts` (+ 4 unit tests), `live-pcm-sampler.ts`, API `/api/ai/stt-preview` (không ghi `ai_logs`), `AudioFileDropzone`, nâng cấp `VoiceExpenseWorkbench` với sóng âm 16 cột, vòng xung pulse, hộp phụ đề thời gian thực (toggle bật/tắt + `.t-stream-w`), `.t-think` shimmer, chip câu mẫu nhanh, khôi phục an toàn khi micro bị lặng (commit `3bbb048`).
+- [x] **Đồng bộ UI/UX toàn app:** `AppShellNav` (safe-area iOS), `TransactionsManager` (nhóm theo ngày, icon, Bottom Sheet, lọc nhanh `SlidingTabs`, nút xuất CSV, Toast), `BudgetsManager` (tổng quan ngân sách tháng, vạch mốc 80%, sửa nhanh 1 chạm, Bottom Sheet, icon, Toast), `ReportsDashboard` / `CategoryDonutChart` / `DailyCashflowChart` (icon danh mục, `SlidingTabs`, thẻ Xuất CSV), `LoginForm` / `login/page.tsx` (hiện/ẩn mật khẩu + rung lỗi), `AdminConsole` (chọn & hiển thị icon danh mục mặc định), `app/page.tsx`.
+- [x] **Cổng xác minh bắt buộc (`INV-11`):**
+  - `npm run lint` (`eslint .`) — **PASS** (exit code 0, 0 errors, 0 warnings).
+  - `npm run typecheck` (`next typegen && tsc --noEmit`) — **PASS** (exit code 0).
+  - `npm run test` (`vitest run`) — **PASS** (**22/22 test files, 82/82 tests**).
+  - `npm run build` (`next build` Turbopack) — **PASS** (exit code 0, biên dịch toàn bộ 38 routes).
+- [ ] **Việc chờ người dùng thực hiện sau khi kiểm tra:**
+  - Chạy `supabase/migrations/0005_category_icons_and_order.sql` trên Supabase SQL Editor để lưu vĩnh viễn icon và thứ tự kéo thả danh mục.
+  - Kiểm thử trực tiếp micro ghi âm thời gian thực, kéo thả và xuất CSV mở bằng Excel trên thiết bị Android thật (+ iPhone thật nếu mượn được theo `D-03`).
+  - Xem xét và merge nhánh `feat/ui-ux-csv-icons-realtime-voice` vào `main`.
