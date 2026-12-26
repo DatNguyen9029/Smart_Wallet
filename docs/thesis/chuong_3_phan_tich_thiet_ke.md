@@ -359,7 +359,7 @@ Bảng 3.4 tổng hợp các ràng buộc toàn vẹn và chính sách phân quy
 | `public.transactions` | `amount_vnd > 0`; `UNIQUE (user_id, request_id)`; `CHECK` nhất quán `date_status` và `transaction_date` | Cô lập tuyệt đối `auth.uid() = user_id`; không có chính sách cấp quyền cho Admin xem giao dịch của người khác |
 | `public.budgets` | `limit_vnd > 0`; định dạng `month_key = YYYY-MM` | Cô lập tuyệt đối `auth.uid() = user_id` |
 | `public.ai_logs` | Không có cột audio, transcript, email hay signed URL | User chỉ ghi/xem bản ghi của mình; Admin chỉ đọc metadata kỹ thuật phục vụ vận hành |
-| `research.*` (5 bảng) | `user_code ~ '^U-(0[1-9]|10)$'`, `q1..q5 BETWEEN 1 AND 5`, `order_group IN ('AB', 'BA')` | Bật RLS, chỉ cấp quyền cho `service_role`; `anon` và `authenticated` bị từ chối với mã `42501` |
+| `research.*` (5 bảng) | `user_code` theo mẫu `U-01` đến `U-10`, `q1..q5 BETWEEN 1 AND 5`, `order_group IN ('AB', 'BA')` | Bật RLS, chỉ cấp quyền cho `service_role`; `anon` và `authenticated` bị từ chối với mã `42501` |
 
 ## 3.6. Thiết kế hợp đồng API và chuẩn hóa mã lỗi
 
