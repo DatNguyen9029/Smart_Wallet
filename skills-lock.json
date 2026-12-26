@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "transitions-dev": {
+      "commit": "fbd2aee22cc504cd8e33a604e1d05efa34719b1b",
+      "computedHash": "e305ce269cd8463d75195dcb15cb5c82258f6d462284213fd1a213532b24eb2d",
+      "skillPath": "skills/transitions-dev/SKILL.md",
+      "source": "Jakubantalik/transitions.dev",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
