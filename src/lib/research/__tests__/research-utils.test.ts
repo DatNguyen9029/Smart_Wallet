@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  RESEARCH_PROMPT_BATCHES,
+  getResearchBatchByIndex,
+} from "@/lib/research/prompt-bank";
+import {
   DEV_PILOT_PROMPT_SET,
   generateParticipantCode,
   generateWithdrawalCode,
@@ -37,5 +41,39 @@ describe("research-utils (giả danh hóa & mã rút lui D-15)", () => {
     expect(DEV_PILOT_PROMPT_SET.every((s) => s.id.startsWith("DEV-"))).toBe(
       true
     );
+  });
+
+  it("chia đủ 10 lô x 10 câu (50 DEV + 50 TEST speaker-disjoint), không trùng câu và không lộ nhãn vàng", () => {
+    expect(RESEARCH_PROMPT_BATCHES).toHaveLength(10);
+    const seenIds = new Set<string>();
+    let devCount = 0;
+    let testCount = 0;
+
+    for (const batch of RESEARCH_PROMPT_BATCHES) {
+      expect(batch.prompts).toHaveLength(10);
+      expect(batch.prompts.filter((s) => s.difficulty === "clear")).toHaveLength(4);
+      expect(batch.prompts.filter((s) => s.difficulty === "natural")).toHaveLength(3);
+      expect(batch.prompts.filter((s) => s.difficulty === "hard")).toHaveLength(3);
+
+      for (const prompt of batch.prompts) {
+        expect(Object.keys(prompt).sort()).toEqual(["difficulty", "id", "text"]);
+        expect(seenIds.has(prompt.id)).toBe(false);
+        seenIds.add(prompt.id);
+        if (batch.split === "dev") {
+          expect(prompt.id.startsWith("DEV-")).toBe(true);
+          devCount += 1;
+        } else {
+          expect(prompt.id.startsWith("TEST-")).toBe(true);
+          testCount += 1;
+        }
+      }
+    }
+
+    expect(seenIds.size).toBe(100);
+    expect(devCount).toBe(50);
+    expect(testCount).toBe(50);
+    expect(getResearchBatchByIndex(0).split).toBe("dev");
+    expect(getResearchBatchByIndex(1).split).toBe("test");
+    expect(getResearchBatchByIndex(10).batchIndex).toBe(0);
   });
 });
