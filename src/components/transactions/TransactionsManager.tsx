@@ -14,8 +14,8 @@ import {
 import { VndAmountInput } from "@/components/ui/VndAmountInput";
 import {
   formatVnd,
-  formatVndNumber,
-  parseVndInput,
+  formatVndToThousands,
+  parseVndThousandsInput,
 } from "@/lib/format/currency";
 import { formatVnDateWithWeekday } from "@/lib/format/date";
 
@@ -155,7 +155,7 @@ export function TransactionsManager({
   function openEditForm(tx: TransactionRow) {
     setEditingId(tx.id);
     setFormType(tx.transaction_type);
-    setFormAmount(formatVndNumber(tx.amount_vnd));
+    setFormAmount(formatVndToThousands(tx.amount_vnd));
     setFormCategoryId(tx.category_id);
     setFormDateStatus(tx.date_status);
     setFormDate(tx.transaction_date ?? todayVn);
@@ -167,7 +167,7 @@ export function TransactionsManager({
   async function handleSaveForm(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg(null);
-    const amount = parseVndInput(formAmount);
+    const amount = parseVndThousandsInput(formAmount);
     if (amount === null) {
       setErrorMsg("Số tiền phải là số nguyên dương (VND).");
       return;
@@ -461,7 +461,7 @@ export function TransactionsManager({
             required
             value={formAmount}
             onChange={setFormAmount}
-            placeholder="Ví dụ: 50.000 hoặc 35.000 + 15.000"
+            placeholder="Ví dụ: 45 hoặc 2 + 3 (= 5.000 VND)"
           />
           <select
             value={formCategoryId}

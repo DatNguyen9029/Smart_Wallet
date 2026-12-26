@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   evaluateVndExpression,
+  evaluateVndThousandsExpression,
   formatVnd,
   formatVndExpressionInput,
   formatVndInput,
   formatVndNumber,
+  formatVndThousandsExpressionInput,
+  formatVndToThousands,
   parseVndInput,
+  parseVndThousandsInput,
 } from "@/lib/format/currency";
 
 describe("currency formatting (VND)", () => {
@@ -62,5 +66,30 @@ describe("currency formatting (VND)", () => {
 
     expect(parseVndInput("35.000 + 15.000")).toBe(50000);
     expect(parseVndInput("25.000 × 2")).toBe(50000);
+  });
+
+  it("chuyển đổi và tính toán theo đơn vị nghìn đồng (.000 VND)", () => {
+    expect(formatVndToThousands(45000)).toBe("45");
+    expect(formatVndToThousands(45500)).toBe("45,5");
+    expect(formatVndToThousands(2000000)).toBe("2.000");
+    expect(formatVndToThousands(1250500)).toBe("1.250,5");
+    expect(formatVndToThousands(0)).toBe("");
+    expect(formatVndToThousands(null)).toBe("");
+
+    expect(formatVndThousandsExpressionInput("2000+500")).toBe("2.000 + 500");
+    expect(formatVndThousandsExpressionInput("45,5+4,5")).toBe("45,5 + 4,5");
+    expect(formatVndThousandsExpressionInput("2+3")).toBe("2 + 3");
+
+    expect(evaluateVndThousandsExpression("2 + 3")).toBe(5000);
+    expect(evaluateVndThousandsExpression("45")).toBe(45000);
+    expect(evaluateVndThousandsExpression("2.000")).toBe(2000000);
+    expect(evaluateVndThousandsExpression("45,5 + 4,5")).toBe(50000);
+    expect(evaluateVndThousandsExpression("10 / 4")).toBe(2500);
+    expect(evaluateVndThousandsExpression("2 + 3 * 4")).toBe(14000);
+    expect(evaluateVndThousandsExpression("5 / 0")).toBeNull();
+    expect(evaluateVndThousandsExpression("2 - 5")).toBeNull();
+    expect(evaluateVndThousandsExpression("2 +")).toBeNull();
+
+    expect(parseVndThousandsInput("2 + 3")).toBe(5000);
   });
 });
