@@ -1,0 +1,71 @@
+@startuml uc_ai_flow
+' Hình 3.3: Sơ đồ Use Case phân rã cụm Nhập giao dịch bằng AI (UC-03 .. UC-06)
+' Chuẩn UML 2.5 - thể hiện rõ include / extend và bất biến INV-01, INV-04, INV-07, INV-09
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam roundcorner 12
+skinparam defaultFontName "Arial"
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #0F766E
+  ArrowColor #334155
+}
+
+actor "Người dùng\n(User)" as User
+actor "Cloudflare Workers AI\n(STT & LLM)" as CF <<System>>
+actor "Supabase\n(Auth, PostgreSQL, RLS)" as SB <<System>>
+
+rectangle "Phân hệ Nhập giao dịch bằng AI (Ví Thông Minh)" {
+  usecase "UC-03\nNhập giao dịch\nbằng giọng nói (3-7s)" as UC03
+  usecase "UC-04\nNhập câu chữ dự phòng\n/ Phân tích lại transcript" as UC04
+  usecase "UC-05\nXem, chỉnh sửa &\nxác nhận lưu bản nháp" as UC05
+  usecase "UC-06\nLưu tạm ngoại tuyến\n(IndexedDB, TTL <= 24h)" as UC06
+
+  usecase "Tiền xử lý âm thanh\n(WAV PCM 16 kHz mono)" as PreAudio
+  usecase "Kiểm tra audio 2 lớp\n(magic bytes, <= 2 MB)" as ValAudio
+  usecase "Nhận dạng tiếng nói\n(STT Whisper v3 Turbo)" as STT
+  usecase "Trích xuất JSON Schema\n(Llama 3.3 70B, temp=0)" as LLM
+  usecase "Kiểm tra Zod & Quy tắc\n(Tiền, Ngày, Mapping, Ghi chú)" as Rules
+  usecase "Ghi nhật ký ai_logs\n(Sạch PII/audio/transcript)" as LogAI
+  usecase "Hỏi làm rõ / Từ chối\n(clarify / reject)" as Clarify
+  usecase "Lưu giao dịch idempotent\nUNIQUE (user_id, request_id)" as SaveTx
+  usecase "Gửi lại thủ công\n(giữ nguyên request_id)" as ManualRetry
+}
+
+User --> UC03
+User --> UC04
+User --> UC05
+User --> UC06
+
+' Quan hệ include của UC-03
+UC03 ..> PreAudio : <<include>>
+UC03 ..> ValAudio : <<include>>
+UC03 ..> STT : <<include>>
+UC03 ..> LLM : <<include>>
+UC03 ..> Rules : <<include>>
+UC03 ..> LogAI : <<include>>
+
+' Quan hệ include của UC-04
+UC04 ..> LLM : <<include>>
+UC04 ..> Rules : <<include>>
+UC04 ..> LogAI : <<include>>
+
+' Quan hệ extend cho dự phòng và xử lý biên
+UC04 ..> UC03 : <<extend>>\n[lỗi micro / STT / quota 503]
+UC06 ..> UC03 : <<extend>>\n[mất mạng hoàn toàn]
+ManualRetry ..> UC06 : <<extend>>\n[khi có mạng trở lại]
+Clarify ..> Rules : <<extend>>\n[thiếu tiền / lóng mơ hồ / nhiều giao dịch]
+
+' Quan hệ xác nhận lưu bắt buộc (INV-01, INV-04)
+UC05 ..> SaveTx : <<include>>
+UC05 ..> LogAI : <<include>>\n(cập nhật edited_fields)
+
+' Tác nhân ngoài
+STT --> CF
+LLM --> CF
+SaveTx --> SB
+LogAI --> SB
+@enduml
