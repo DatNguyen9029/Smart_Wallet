@@ -46,7 +46,7 @@ flowchart LR
 
 Ứng dụng dùng quy ước `src/proxy.ts` của Next.js 16 để đồng bộ cookie phiên SSR bằng `getClaims()` và bảo vệ các đường dẫn `/app/*` cùng `/admin`. Service Worker (`public/sw.js`) chỉ lưu đệm tài nguyên khung tĩnh (`/offline`, `manifest.webmanifest`, biểu tượng và `/_next/static/*`), chủ động bỏ qua `/api/`, `/admin`, `/login`, `/auth`, `/research`, đường dẫn ký và dữ liệu âm thanh. Khi thiết bị mất mạng hoàn toàn, bản nháp câu chữ được lưu cục bộ tại IndexedDB với hạn tối đa `24 giờ` và chỉ gửi lại khi người dùng chủ động nhấn nút.
 
-Bốn nhóm chức năng đủ dùng cùng phân hệ quản trị và nghiên cứu đã được hoàn thiện đồng bộ gồm: `/app/voice`, `/app/transactions`, `/app/budgets`, `/app/reports`, `/app/categories`, `/admin`, `/app/study` (khảo sát AB/BA RQ3), `/research` và `/research/withdraw` (hiện đang khóa an toàn bởi biến môi trường `RESEARCH_COLLECTION_ENABLED=false`). Bảng 4.2 liệt kê danh sách ảnh chụp màn hình thực tế cần bổ sung khi đóng gói bản nộp Word cuối cùng.
+Bốn nhóm chức năng đủ dùng cùng phân hệ quản trị và nghiên cứu đã được hoàn thiện đồng bộ gồm: `/app/voice`, `/app/transactions`, `/app/budgets`, `/app/reports`, `/app/categories`, `/admin`, `/app/study` (khảo sát AB/BA RQ3), `/research` và `/research/withdraw` (hiện đang khóa an toàn bởi biến môi trường `RESEARCH_COLLECTION_ENABLED=false`). Hình 4.2 trình bày sơ đồ triển khai vật lý của toàn hệ thống trên bốn nút hạ tầng miễn phí (`0 VNĐ/tháng`, không gắn thẻ thanh toán). Bảng 4.2 liệt kê danh sách ảnh chụp màn hình thực tế cần bổ sung khi đóng gói bản nộp Word cuối cùng.
 
 | STT | Nội dung ảnh minh chứng | Thiết bị / Nguồn | Trạng thái |
 |---|---|---|---|
@@ -59,7 +59,7 @@ Bốn nhóm chức năng đủ dùng cùng phân hệ quản trị và nghiên c
 
 ## 4.4. Kết quả kiểm thử phần mềm toàn diện
 
-Quá trình kiểm thử tuân thủ chặt cổng xác minh bắt buộc (`INV-11`) qua bốn tầng độc lập: kiểm thử đơn vị và biên dịch tĩnh, kiểm thử bảo mật và RLS trực tiếp trên Supabase thật, kiểm thử tích hợp HTTP API cục bộ lẫn trên Production `sin1`, và kiểm thử thiết bị thật.
+Quá trình kiểm thử tuân thủ chặt cổng xác minh bắt buộc (`INV-11`) qua bốn tầng độc lập minh họa ở Hình 4.3: kiểm thử đơn vị và biên dịch tĩnh, kiểm thử bảo mật và RLS trực tiếp trên Supabase thật, kiểm thử tích hợp HTTP API cục bộ lẫn trên Production `sin1`, và kiểm thử thiết bị thật.
 
 Trước hết, Bảng 4.3 tổng hợp kết quả kiểm tra quy chuẩn mã nguồn, kiểu tĩnh, kiểm thử đơn vị (Vitest) và đóng gói production sau các cải tiến ngày 26/12/2026.
 

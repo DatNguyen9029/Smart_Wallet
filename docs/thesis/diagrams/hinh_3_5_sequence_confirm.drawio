@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram name="Sequence-Confirm">
+    <mxGraphModel dx="800" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="630" pageHeight="690" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Lifeline 1: User (PWA) -->
+        <mxCell id="p_user" value="Người dùng&#xa;(PWA)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=54;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Arial;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="10" y="10" width="120" height="630" as="geometry" />
+        </mxCell>
+        <mxCell id="act_u1" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="p_user">
+          <mxGeometry x="54" y="90" width="12" height="230" as="geometry" />
+        </mxCell>
+        <mxCell id="act_u2" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="p_user">
+          <mxGeometry x="54" y="420" width="12" height="190" as="geometry" />
+        </mxCell>
+
+        <!-- Lifeline 2: Vercel API -->
+        <mxCell id="p_api" value="Vercel API&#xa;(sin1)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=54;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Arial;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="170" y="10" width="120" height="630" as="geometry" />
+        </mxCell>
+        <mxCell id="act_a1" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="p_api">
+          <mxGeometry x="54" y="100" width="12" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="act_a2" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="p_api">
+          <mxGeometry x="54" y="430" width="12" height="170" as="geometry" />
+        </mxCell>
+
+        <!-- Lifeline 3: Cloudflare AI -->
+        <mxCell id="p_ai" value="Cloudflare&#xa;AI" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=54;fillColor=#e1d5e7;strokeColor=#9673a6;fontFamily=Arial;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="330" y="10" width="120" height="630" as="geometry" />
+        </mxCell>
+        <mxCell id="act_ai1" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="p_ai">
+          <mxGeometry x="54" y="160" width="12" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Lifeline 4: Supabase DB -->
+        <mxCell id="p_db" value="Supabase DB&#xa;(RLS)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=54;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Arial;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="490" y="10" width="120" height="630" as="geometry" />
+        </mxCell>
+        <mxCell id="act_d1" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="p_db">
+          <mxGeometry x="54" y="250" width="12" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="act_d2" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="p_db">
+          <mxGeometry x="54" y="480" width="12" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- INV-01 Guard Banner -->
+        <mxCell id="note_inv01" value="&lt;b&gt;INV-01:&lt;/b&gt; Chưa tạo dòng giao dịch trong bảng transactions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontFamily=Arial;fontSize=15;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="20" y="350" width="580" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Messages -->
+        <mxCell id="m1" value="1. POST parse-voice&#xa;(WAV, request_id)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="76" y="120" as="sourcePoint" />
+            <mxPoint x="224" y="120" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m2" value="2. STT Whisper +&#xa;LLM JSON (temp=0)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="236" y="170" as="sourcePoint" />
+            <mxPoint x="384" y="170" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m3" value="3. Transcript &amp;&#xa;JSON thô" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;endSize=8;dashed=1;strokeColor=#666666;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="384" y="230" as="sourcePoint" />
+            <mxPoint x="236" y="230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m4" value="4. Zod + quy tắc &amp; INSERT&#xa;ai_logs (không PII, không audio)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="236" y="280" as="sourcePoint" />
+            <mxPoint x="544" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m5" value="5. Bản nháp (extract/&#xa;clarify/reject)" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;endSize=8;dashed=1;strokeColor=#666666;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="224" y="330" as="sourcePoint" />
+            <mxPoint x="76" y="330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m6" value="6. Xem, sửa, xác nhận&#xa;(giữ request_id)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="76" y="450" as="sourcePoint" />
+            <mxPoint x="224" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m7" value="7. Upsert UNIQUE(user_id, request_id)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="236" y="500" as="sourcePoint" />
+            <mxPoint x="544" y="500" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m8" value="8. 201 mới / 200 replay (INV-04)" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;endSize=8;dashed=1;strokeColor=#82b366;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="544" y="550" as="sourcePoint" />
+            <mxPoint x="236" y="550" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m9" value="9. Xác nhận đã lưu" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;endSize=8;dashed=1;strokeColor=#82b366;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="224" y="600" as="sourcePoint" />
+            <mxPoint x="76" y="600" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

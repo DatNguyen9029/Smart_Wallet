@@ -1,6 +1,6 @@
 # Đặc tả Use Case và Bộ Sơ đồ Kỹ thuật (Ví Thông Minh)
 
-Tài liệu này cung cấp đặc tả chính thức cho toàn bộ 4 tác nhân, 18 ca sử dụng (Use Cases) và trọn bộ 8 sơ đồ kỹ thuật Mermaid (đi kèm 2 sơ đồ Use Case chuẩn UML 2.5 tại [uc_overview.puml](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/docs/thesis/diagrams/uc_overview.puml) và [uc_ai_flow.puml](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/docs/thesis/diagrams/uc_ai_flow.puml)) phục vụ Chương 3, Chương 4 và Chương 5 của báo cáo luận văn.
+Tài liệu này cung cấp đặc tả chính thức cho toàn bộ 4 tác nhân, 18 ca sử dụng (Use Cases) và bộ sơ đồ kỹ thuật draw.io chuẩn in ấn (gồm 19 sơ đồ trải đều Chương 3 đến Chương 5, tiêu biểu là cặp sơ đồ Use Case UML 2.5 tại [hinh_3_2_uc_overview.drawio](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/docs/thesis/diagrams/hinh_3_2_uc_overview.drawio) và [hinh_3_3_uc_ai_flow.drawio](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/docs/thesis/diagrams/hinh_3_3_uc_ai_flow.drawio), cùng các sơ đồ bổ sung `Hình 3.9` đến `Hình 3.14`, `Hình 4.2`, `Hình 4.3` và `Hình 5.4`).
 
 ---
 
@@ -19,7 +19,7 @@ Bảng dưới đây mô tả bốn tác nhân tương tác với hệ thống c
 
 ## 2. Danh mục tổng hợp 18 Use Cases (`UC-01` đến `UC-18`)
 
-Sơ đồ Use Case tổng quát được trình bày ở Hình 3.2 ([uc_overview.puml](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/docs/thesis/diagrams/uc_overview.puml)) và sơ đồ phân rã cụm nhập giao dịch AI ở Hình 3.3 ([uc_ai_flow.puml](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/docs/thesis/diagrams/uc_ai_flow.puml)). Bảng sau ánh xạ toàn bộ 18 Use Cases với tuyến giao diện, API và bất biến liên quan.
+Sơ đồ Use Case tổng quát được trình bày ở Hình 3.2 ([hinh_3_2_uc_overview.drawio](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/docs/thesis/diagrams/hinh_3_2_uc_overview.drawio)) và sơ đồ phân rã cụm nhập giao dịch AI ở Hình 3.3 ([hinh_3_3_uc_ai_flow.drawio](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/docs/thesis/diagrams/hinh_3_3_uc_ai_flow.drawio)); các phân hệ quản lý thu chi, quản trị và thực nghiệm được minh họa bổ sung ở `Hình 3.9`, `Hình 3.10` và `Hình 3.14`. Bảng sau ánh xạ toàn bộ 18 Use Cases với tuyến giao diện, API và bất biến liên quan.
 
 | Nhóm nghiệp vụ | Mã UC | Tên Use Case | Tác nhân | Route / API chính | Bất biến / Quyết định | Mức đặc tả |
 |---|---|---|---|---|---|---|

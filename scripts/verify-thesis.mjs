@@ -4,7 +4,7 @@
  * - Quét 0 em-dash (\u2014), 0 "--" trong văn xuôi, 0 thẻ [VERIFY...]
  * - Kiểm tra mọi trích dẫn IEEE [n] đều nằm trong [1..52]
  * - Đối chiếu các con số Dev/OOS/Edge trong chuong_5_khung_thuc_nghiem.md với data/eval_results/*.json
- * - Kiểm tra đủ 12 tệp ảnh PNG trong docs/thesis/figures/
+ * - Kiểm tra đủ 21 tệp ảnh PNG trong docs/thesis/figures/
  * - Xác nhận khóa Gate 5 trên --split=test vẫn đang hoạt động (INV-10)
  */
 
@@ -38,10 +38,19 @@ const EXPECTED_FIGURES = [
   "hinh_3_6_state_draft.png",
   "hinh_3_7_class_adapter.png",
   "hinh_3_8_erd_schemas.png",
+  "hinh_3_9_uc_finance_core.png",
+  "hinh_3_10_uc_admin_research.png",
+  "hinh_3_11_activity_rules_engine.png",
+  "hinh_3_12_activity_budget_csv.png",
+  "hinh_3_13_sequence_auth_rls.png",
+  "hinh_3_14_activity_research_consent.png",
   "hinh_4_1_wav_pipeline.png",
+  "hinh_4_2_deployment_topology.png",
+  "hinh_4_3_testing_pipeline.png",
   "hinh_5_1_eval_protocol.png",
   "hinh_5_2_dev_ablation.png",
   "hinh_5_3_oos_safety.png",
+  "hinh_5_4_abba_user_study.png",
 ];
 
 let failed = false;
@@ -77,7 +86,7 @@ for (const name of MD_FILES) {
   );
 }
 
-console.log("\n=== 2. KIỂM TOÁN 12 HÌNH ẢNH PNG (docs/thesis/figures/) ===");
+console.log("\n=== 2. KIỂM TOÁN 21 HÌNH ẢNH PNG (docs/thesis/figures/) ===");
 for (const fig of EXPECTED_FIGURES) {
   const p = path.join(FIG_DIR, fig);
   if (!fs.existsSync(p)) {

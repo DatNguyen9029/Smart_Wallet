@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram name="Kien truc he thong" id="hinh-3-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="620" pageHeight="480" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- 1. Client PWA (Top-Left) -->
+        <mxCell id="c_pwa" value="1. Client PWA (HTTPS)" style="swimlane;startSize=30;rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;swimlaneFillColor=#f4f8ff;strokeColor=#6c8ebf;strokeWidth=1.5;fontColor=#1e3a5f;fontFamily=Arial;fontSize=15;fontStyle=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="250" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="pwa_audio" value="Ghi âm WAV 16kHz&#xa;&amp; Offline IDB" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=1.2;fontColor=#0f172a;fontFamily=Arial;fontSize=15;" vertex="1" parent="c_pwa">
+          <mxGeometry x="10" y="40" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="pwa_ui" value="Giao diện bản nháp&#xa;(xem, sửa, xác nhận)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=1.2;fontColor=#0f172a;fontFamily=Arial;fontSize=15;" vertex="1" parent="c_pwa">
+          <mxGeometry x="10" y="120" width="230" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- 2. Vercel Functions (Top-Right) -->
+        <mxCell id="c_vercel" value="2. Vercel Functions (sin1)" style="swimlane;startSize=30;rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#d5e8d4;swimlaneFillColor=#f4faf4;strokeColor=#82b366;strokeWidth=1.5;fontColor=#1f4e27;fontFamily=Arial;fontSize=15;fontStyle=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="330" y="0" width="250" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="vc_api" value="Route Handlers&#xa;&amp; Auth SSR" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;strokeWidth=1.2;fontColor=#0f172a;fontFamily=Arial;fontSize=15;" vertex="1" parent="c_vercel">
+          <mxGeometry x="10" y="40" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="vc_rules" value="Zod &amp; Rules Engine&#xa;(kiểm tra nghiệp vụ)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;strokeWidth=1.2;fontColor=#0f172a;fontFamily=Arial;fontSize=15;" vertex="1" parent="c_vercel">
+          <mxGeometry x="10" y="120" width="230" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- 4. Supabase (Bottom-Left) -->
+        <mxCell id="c_supabase" value="4. Supabase (ap-southeast-1)" style="swimlane;startSize=30;rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#e1d5e7;swimlaneFillColor=#f9f5fb;strokeColor=#9673a6;strokeWidth=1.5;fontColor=#432854;fontFamily=Arial;fontSize=15;fontStyle=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="260" width="250" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="sb_pg" value="PostgreSQL (RLS)&#xa;&amp; Auth" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;strokeWidth=1.2;fontColor=#0f172a;fontFamily=Arial;fontSize=15;" vertex="1" parent="c_supabase">
+          <mxGeometry x="10" y="40" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sb_research" value="schema research&#xa;cô lập (A/B)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;strokeWidth=1.2;fontColor=#0f172a;fontFamily=Arial;fontSize=15;" vertex="1" parent="c_supabase">
+          <mxGeometry x="10" y="120" width="230" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- 3. Cloudflare Workers AI (Bottom-Right) -->
+        <mxCell id="c_cf" value="3. Cloudflare Workers AI" style="swimlane;startSize=30;rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffe6cc;swimlaneFillColor=#fff9f2;strokeColor=#d79b00;strokeWidth=1.5;fontColor=#663c00;fontFamily=Arial;fontSize=15;fontStyle=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="330" y="260" width="250" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="cf_stt" value="Whisper STT&#xa;(đa ngôn ngữ, ZDR)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;strokeWidth=1.2;fontColor=#0f172a;fontFamily=Arial;fontSize=15;" vertex="1" parent="c_cf">
+          <mxGeometry x="10" y="40" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="cf_llm" value="LLM JSON Mode&#xa;(trích xuất nháp)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;strokeWidth=1.2;fontColor=#0f172a;fontFamily=Arial;fontSize=15;" vertex="1" parent="c_cf">
+          <mxGeometry x="10" y="120" width="230" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Internal flows -->
+        <mxCell id="e_vc_int" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4d7c3f;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="c_vercel" source="vc_api" target="vc_rules">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cf_int" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b37400;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="c_cf" source="cf_stt" target="cf_llm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Cross-container arrows -->
+        <mxCell id="e_pwa_vc" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;endSize=7;fontFamily=Arial;fontSize=15;fontColor=#0f172a;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="pwa_audio" target="vc_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_vc_pwa" value="Bản nháp" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;endArrow=block;endFill=1;endSize=7;fontFamily=Arial;fontSize=15;fontColor=#0f172a;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="vc_rules" target="pwa_ui">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_vc_cf" value="STT / LLM" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;startArrow=block;startFill=1;startSize=7;endArrow=block;endFill=1;endSize=7;fontFamily=Arial;fontSize=15;fontColor=#0f172a;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_vercel" target="c_cf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_vc_sb" value="RLS / SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.5;startArrow=block;startFill=1;startSize=7;endArrow=block;endFill=1;endSize=7;fontFamily=Arial;fontSize=15;fontColor=#0f172a;labelBackgroundColor=#ffffff;exitX=0.2;exitY=1;exitDx=0;exitDy=0;entryX=0.8;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c_vercel" target="c_supabase">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="380" y="225" />
+              <mxPoint x="200" y="225" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

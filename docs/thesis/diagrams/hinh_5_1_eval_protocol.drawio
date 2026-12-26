@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram name="Evaluation Protocol">
+    <mxGraphModel dx="800" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="640" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Diagram title -->
+        <mxCell id="2" value="&lt;b&gt;Giao thức đánh giá thực nghiệm (D-11)&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontColor=#1e293b;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="580" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Tier 1: Data Splits -->
+        <mxCell id="3" value="&lt;b&gt;Tập Dev&lt;/b&gt;&lt;br&gt;(n = 50, 5 người nói)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="20" y="60" width="180" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="4" value="&lt;b&gt;Tập Test (Khóa Gate 5)&lt;/b&gt;&lt;br&gt;(n = 50, 5 người nói)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=2;dashed=1;dashPattern=6 4;align=center;verticalAlign=middle;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="220" y="60" width="180" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="5" value="&lt;b&gt;Edge-50 &amp;amp; OOS-20&lt;/b&gt;&lt;br&gt;(Kiểm thử biên /&lt;br&gt;ngoài phạm vi)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="420" y="60" width="180" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- Tier 2: Governance & Evaluation Engine -->
+        <mxCell id="6" value="&lt;b&gt;Bộ đánh giá đồng bộ 1-1 Production&lt;/b&gt;&lt;br&gt;(Kiểm trùng 4-gram/Jaccard • Khóa cứng INV-10)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="20" y="230" width="580" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Tier 3: Research Question Outputs -->
+        <mxCell id="7" value="&lt;b&gt;RQ1: STT&lt;/b&gt;&lt;br&gt;(WER, CER, Độ trễ)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="20" y="380" width="180" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="8" value="&lt;b&gt;RQ2: Ablation B0-B3&lt;/b&gt;&lt;br&gt;(Exact-match,&lt;br&gt;Macro-F1)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="220" y="380" width="180" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="9" value="&lt;b&gt;RQ3: AB/BA &amp;amp; SUS&lt;/b&gt;&lt;br&gt;(Thời gian, Lỗi,&lt;br&gt;Hài lòng)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="420" y="380" width="180" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- Tier 1 to Tier 2 Connectors (exact vertical alignment, zero S-bends) -->
+        <mxCell id="10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.1552;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="3" target="6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b85450;strokeWidth=2;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="4" target="6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="12" value="Khóa Gate 5" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="320" y="180" width="110" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.8448;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="5" target="6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Tier 2 to Tier 3 Connectors -->
+        <mxCell id="14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;endSize=8;exitX=0.1552;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="6" target="7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="6" target="8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;endSize=8;exitX=0.8448;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="6" target="9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Compact Legend -->
+        <mxCell id="17" value="" style="endArrow=block;endFill=1;endSize=6;strokeColor=#334155;strokeWidth=2;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="70" y="510" as="sourcePoint" />
+            <mxPoint x="120" y="510" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="18" value="Luồng đánh giá chuẩn" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=15;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="130" y="495" width="160" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="19" value="" style="endArrow=block;endFill=1;endSize=6;strokeColor=#b85450;strokeWidth=2;dashed=1;dashPattern=6 4;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="320" y="510" as="sourcePoint" />
+            <mxPoint x="370" y="510" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="20" value="Chỉ mở khóa tại Gate 5" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=15;fontColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="380" y="495" width="180" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

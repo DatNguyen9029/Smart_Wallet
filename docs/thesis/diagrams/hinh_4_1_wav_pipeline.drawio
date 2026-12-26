@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram name="WAV Pipeline">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="640" pageHeight="400" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Diagram title -->
+        <mxCell id="2" value="&lt;b&gt;Quy trình chuẩn hóa âm thanh sang WAV PCM 16-bit&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontColor=#1e293b;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="570" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Row 1 (Left to Right): Steps 1, 2, 3 -->
+        <mxCell id="3" value="&lt;b&gt;1. Thu âm Micro&lt;/b&gt;&lt;br&gt;(Mono, Khử ồn,&lt;br&gt;AGC)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="20" y="60" width="170" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="4" value="&lt;b&gt;2. Đệm biên ghi&lt;/b&gt;&lt;br&gt;(250ms / 350ms)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="220" y="60" width="170" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="5" value="&lt;b&gt;3. Resample 16 kHz&lt;/b&gt;&lt;br&gt;(OfflineAudioContext)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="420" y="60" width="170" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Row 2 (Right to Left): Steps 4, 5, 6 -->
+        <mxCell id="6" value="&lt;b&gt;4. Peak Normalize&lt;/b&gt;&lt;br&gt;(Trần khuếch đại&lt;br&gt;10x)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="420" y="200" width="170" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="7" value="&lt;b&gt;5. WAV PCM 16-bit&lt;/b&gt;&lt;br&gt;(Đệm im lặng&lt;br&gt;200ms)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="220" y="200" width="170" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="8" value="&lt;b&gt;6. Whisper STT&lt;/b&gt;&lt;br&gt;(VAD &amp;amp; Prompt Việt)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="20" y="200" width="170" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Connectors: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -->
+        <mxCell id="9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;endSize=8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="3" target="4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;endSize=8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="4" target="5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="5" target="6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;endSize=8;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="6" target="7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;endSize=8;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="7" target="8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Compact Legend -->
+        <mxCell id="14" value="" style="rounded=1;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="30" y="310" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="Thu âm Client" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=15;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="60" y="310" width="110" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="16" value="" style="rounded=1;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="180" y="310" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="17" value="Xử lý DSP" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=15;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="210" y="310" width="80" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="18" value="" style="rounded=1;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="300" y="310" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="19" value="Đóng gói WAV" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=15;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="330" y="310" width="110" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="20" value="" style="rounded=1;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="450" y="310" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="21" value="STT Server" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=15;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="480" y="310" width="100" height="20" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

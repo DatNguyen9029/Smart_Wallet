@@ -102,7 +102,7 @@ Bảng 5.4 tách riêng kết quả bổ sung trên 50 câu văn bản biên và
 | Tập biên (`edge_cases_50.csv`) | `[DATA: GATE 5]` | `[DATA: GATE 5]` | `[DATA: GATE 5]` | `[DATA: GATE 5]` | Không gộp vào 50 mẫu chính |
 | Tập OOS (`oos_cases_20.csv`) | `[DATA: GATE 5]` | `[DATA: GATE 5]` | `[DATA: GATE 5]` | `[DATA: GATE 5]` | Không gộp vào 50 mẫu chính |
 
-Bảng 5.5 dành cho kết quả đầu-cuối (50 clip Test) và khảo sát người dùng mô tả đối chứng AB/BA (RQ3), tổng hợp tự động bằng lệnh `npm run eval:study`.
+Bảng 5.5 dành cho kết quả đầu-cuối (50 clip Test) và khảo sát người dùng mô tả đối chứng AB/BA (RQ3), tổng hợp tự động bằng lệnh `npm run eval:study`. Quy trình phân nhóm cân bằng `AB/BA`, khảo sát Likert sau thử nghiệm và ghi log cô lập vào schema `research` được mô hình hóa ở Hình 5.4.
 
 | Phương thức (RQ3) | Số lượt (`N x 5`) | Thời gian (s), Median (IQR) | Thời gian (s), Mean (SD) | Thao tác, Median (IQR) | Độ chính xác trường (%) | Số lỗi kỹ thuật | Điểm Likert TB (1 đến 5) |
 |---|---|---|---|---|---|---|---|

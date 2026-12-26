@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram name="Use Case Nhap AI" id="hinh-3-3">
+    <mxGraphModel dx="800" dy="650" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="640" pageHeight="540" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- System Boundary -->
+        <mxCell id="sys" value="Cụm Nhập giao dịch bằng AI" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=6;fillColor=#ffffff;strokeColor=#475569;strokeWidth=1.5;fontColor=#0f172a;fontFamily=Arial;fontSize=16;fontStyle=1;container=1;pointerEvents=0;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="105" y="0" width="490" height="510" as="geometry" />
+        </mxCell>
+
+        <!-- Primary Use Cases (Left Column) -->
+        <mxCell id="uc_confirm" value="Xem, sửa &amp;&#xa;Xác nhận bản nháp" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.4;fontColor=#0f172a;fontFamily=Arial;fontSize=15;" vertex="1" parent="sys">
+          <mxGeometry x="15" y="50" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_voice" value="Ghi âm giao dịch&#xa;(3-7s)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.4;fontColor=#0f172a;fontFamily=Arial;fontSize=15;" vertex="1" parent="sys">
+          <mxGeometry x="15" y="170" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_text" value="Nhập câu chữ&#xa;dự phòng" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.4;fontColor=#0f172a;fontFamily=Arial;fontSize=15;" vertex="1" parent="sys">
+          <mxGeometry x="15" y="290" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_offline" value="Lưu nháp ngoại&#xa;tuyến (IDB)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.4;fontColor=#0f172a;fontFamily=Arial;fontSize=15;" vertex="1" parent="sys">
+          <mxGeometry x="15" y="410" width="190" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Secondary / System Use Cases (Right Column) -->
+        <mxCell id="uc_stt" value="Nhận dạng STT&#xa;(Whisper)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.4;fontColor=#0f172a;fontFamily=Arial;fontSize=15;" vertex="1" parent="sys">
+          <mxGeometry x="285" y="80" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_llm" value="Trích xuất LLM&#xa;&amp; Quy tắc" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.4;fontColor=#0f172a;fontFamily=Arial;fontSize=15;" vertex="1" parent="sys">
+          <mxGeometry x="285" y="230" width="190" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_clarify" value="Hỏi làm rõ /&#xa;Từ chối an toàn" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.4;fontColor=#0f172a;fontFamily=Arial;fontSize=15;" vertex="1" parent="sys">
+          <mxGeometry x="285" y="390" width="190" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Actor -->
+        <mxCell id="a_user" value="Người&#xa;dùng" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#dae8fc;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;fontFamily=Arial;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="180" width="40" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Actor associations (3 primary Use Cases) -->
+        <mxCell id="e_u_confirm" value="" style="edgeStyle=none;endArrow=none;html=1;strokeColor=#334155;strokeWidth=1.3;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="a_user" target="uc_confirm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_u_voice" value="" style="edgeStyle=none;endArrow=none;html=1;strokeColor=#334155;strokeWidth=1.3;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="a_user" target="uc_voice">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_u_text" value="" style="edgeStyle=none;endArrow=none;html=1;strokeColor=#334155;strokeWidth=1.3;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="a_user" target="uc_text">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- UML 2.5 include / extend relationships -->
+        <mxCell id="e_voice_stt" value="«include»" style="edgeStyle=none;dashed=1;dashPattern=6 4;endArrow=open;endSize=8;html=1;strokeColor=#334155;strokeWidth=1.3;fontFamily=Arial;fontSize=15;fontColor=#0f172a;labelBackgroundColor=#ffffff;spacing=2;exitX=0.95;exitY=0.3;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.05;entryY=0.7;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="sys" source="uc_voice" target="uc_stt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_voice_llm" value="«include»" style="edgeStyle=none;dashed=1;dashPattern=6 4;endArrow=open;endSize=8;html=1;strokeColor=#334155;strokeWidth=1.3;fontFamily=Arial;fontSize=15;fontColor=#0f172a;labelBackgroundColor=#ffffff;spacing=2;exitX=0.96;exitY=0.68;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.05;entryY=0.28;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="sys" source="uc_voice" target="uc_llm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_text_llm" value="«include»" style="edgeStyle=none;dashed=1;dashPattern=6 4;endArrow=open;endSize=8;html=1;strokeColor=#334155;strokeWidth=1.3;fontFamily=Arial;fontSize=15;fontColor=#0f172a;labelBackgroundColor=#ffffff;spacing=2;exitX=0.95;exitY=0.28;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.05;entryY=0.72;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="sys" source="uc_text" target="uc_llm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_offline_text" value="«extend»" style="edgeStyle=none;dashed=1;dashPattern=6 4;endArrow=open;endSize=8;html=1;strokeColor=#334155;strokeWidth=1.3;fontFamily=Arial;fontSize=15;fontColor=#0f172a;labelBackgroundColor=#ffffff;spacing=2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="sys" source="uc_offline" target="uc_text">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_clarify_llm" value="«extend»" style="edgeStyle=none;dashed=1;dashPattern=6 4;endArrow=open;endSize=8;html=1;strokeColor=#334155;strokeWidth=1.3;fontFamily=Arial;fontSize=15;fontColor=#0f172a;labelBackgroundColor=#ffffff;spacing=2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="sys" source="uc_clarify" target="uc_llm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
