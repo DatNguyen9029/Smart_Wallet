@@ -1,0 +1,291 @@
+/**
+ * Chuẩn hóa thời gian xác định phía server theo múi giờ Asia/Ho_Chi_Minh (INV-03).
+ * LLM chỉ trả `date_expression`, KHÔNG tự tính YYYY-MM-DD.
+ */
+
+export const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
+
+export type DateNormalizationResult =
+  | {
+      status: "ok";
+      transactionDate: string | null;
+      dateStatus: "exact" | "unknown";
+      warnings: string[];
+    }
+  | {
+      status: "future_blocked";
+      errorCode: "FUTURE_DATE_BLOCKED";
+      message: string;
+    };
+
+const FUTURE_PATTERNS = [
+  "ngày mai",
+  "sáng mai",
+  "trưa mai",
+  "chiều mai",
+  "tối mai",
+  "ngày kia",
+  "tuần sau",
+  "tuần tới",
+  "tháng sau",
+  "tháng tới",
+  "năm sau",
+  "sắp tới",
+] as const;
+
+const VAGUE_PAST_PATTERNS = [
+  "tuần rồi",
+  "tuần trước",
+  "tháng rồi",
+  "tháng trước",
+  "năm ngoái",
+  "năm trước",
+  "đầu tháng",
+  "giữa tháng",
+  "cuối tháng",
+  "đầu tuần",
+  "cuối tuần trước",
+  "hôm bữa",
+  "bữa trước",
+  "mấy hôm trước",
+  "vài hôm trước",
+  "dạo này",
+  "hồi trước",
+  "lâu rồi",
+] as const;
+
+const TODAY_PATTERNS = [
+  "hôm nay",
+  "sáng nay",
+  "trưa nay",
+  "chiều nay",
+  "tối nay",
+  "đêm nay",
+  "vừa mới",
+  "vừa rồi",
+  "mới đây",
+  "bây giờ",
+  "nãy",
+  "hồi sáng",
+  "hồi trưa",
+  "hồi chiều",
+  "hồi nãy",
+  "tháng này",
+] as const;
+
+const YESTERDAY_PATTERNS = [
+  "hôm qua",
+  "sáng qua",
+  "trưa qua",
+  "chiều qua",
+  "tối qua",
+  "đêm qua",
+] as const;
+
+const TWO_DAYS_AGO_PATTERNS = ["hôm kia", "hôm trước nữa"] as const;
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function hasPhrase(text: string, phrase: string): boolean {
+  const regex = new RegExp(
+    `(?<![\\p{L}\\p{N}])${escapeRegex(phrase)}(?![\\p{L}\\p{N}])`,
+    "iu"
+  );
+  return regex.test(text);
+}
+
+/**
+ * Lấy ngày YYYY-MM-DD tại múi giờ Asia/Ho_Chi_Minh từ timestamp ISO (hoặc hiện tại).
+ */
+export function getTodayVnDate(isoTimestamp?: string): string {
+  const date = isoTimestamp ? new Date(isoTimestamp) : new Date();
+  const safeDate = Number.isNaN(date.getTime()) ? new Date() : date;
+
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: VN_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(safeDate);
+
+  const year = parts.find((p) => p.type === "year")?.value ?? "1970";
+  const month = parts.find((p) => p.type === "month")?.value ?? "01";
+  const day = parts.find((p) => p.type === "day")?.value ?? "01";
+
+  return `${year}-${month}-${day}`;
+}
+
+export function addDaysToIsoDate(isoDate: string, deltaDays: number): string {
+  const [y, m, d] = isoDate.split("-").map((n) => Number.parseInt(n, 10));
+  const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+  const yy = String(dt.getUTCFullYear()).padStart(4, "0");
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(dt.getUTCDate()).padStart(2, "0");
+  return `${yy}-${mm}-${dd}`;
+}
+
+function isValidCalendarDate(year: number, month: number, day: number): boolean {
+  if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+  const dt = new Date(Date.UTC(year, month - 1, day));
+  return (
+    dt.getUTCFullYear() === year &&
+    dt.getUTCMonth() === month - 1 &&
+    dt.getUTCDate() === day
+  );
+}
+
+function formatIsoDate(year: number, month: number, day: number): string {
+  return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+export function isFutureVnDate(
+  isoDate: string,
+  referenceIsoTimestamp?: string
+): boolean {
+  const todayVn = getTodayVnDate(referenceIsoTimestamp);
+  return isoDate > todayVn;
+}
+
+export function normalizeVietnameseDate(
+  dateExpression: string | null,
+  capturedAtIso: string
+): DateNormalizationResult {
+  const todayVn = getTodayVnDate(capturedAtIso);
+
+  if (!dateExpression || !dateExpression.trim()) {
+    return {
+      status: "ok",
+      transactionDate: todayVn,
+      dateStatus: "exact",
+      warnings: [],
+    };
+  }
+
+  const expr = dateExpression.toLowerCase().replace(/\s+/g, " ").trim();
+
+  // 1. Chặn biểu thức ngày tương lai (INV-03)
+  if (
+    FUTURE_PATTERNS.some((p) => hasPhrase(expr, p)) ||
+    hasPhrase(expr, "mai")
+  ) {
+    return {
+      status: "future_blocked",
+      errorCode: "FUTURE_DATE_BLOCKED",
+      message:
+        "Không thể ghi nhận giao dịch ở ngày tương lai. Vui lòng chọn ngày hôm nay hoặc trước đó.",
+    };
+  }
+
+  // 2. Khoảng thời gian mơ hồ -> date_status = 'unknown', transaction_date = NULL
+  if (VAGUE_PAST_PATTERNS.some((p) => hasPhrase(expr, p))) {
+    return {
+      status: "ok",
+      transactionDate: null,
+      dateStatus: "unknown",
+      warnings: ["DATE_UNKNOWN"],
+    };
+  }
+
+  // 3. Cụm ngày xác định tương đối
+  if (TWO_DAYS_AGO_PATTERNS.some((p) => hasPhrase(expr, p))) {
+    return {
+      status: "ok",
+      transactionDate: addDaysToIsoDate(todayVn, -2),
+      dateStatus: "exact",
+      warnings: [],
+    };
+  }
+
+  if (YESTERDAY_PATTERNS.some((p) => hasPhrase(expr, p))) {
+    return {
+      status: "ok",
+      transactionDate: addDaysToIsoDate(todayVn, -1),
+      dateStatus: "exact",
+      warnings: [],
+    };
+  }
+
+  if (TODAY_PATTERNS.some((p) => hasPhrase(expr, p))) {
+    return {
+      status: "ok",
+      transactionDate: todayVn,
+      dateStatus: "exact",
+      warnings: [],
+    };
+  }
+
+  // 4. Ngày tuyệt đối: YYYY-MM-DD
+  const currentYear = Number.parseInt(todayVn.slice(0, 4), 10);
+  const isoMatch = expr.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (isoMatch) {
+    const y = Number.parseInt(isoMatch[1], 10);
+    const m = Number.parseInt(isoMatch[2], 10);
+    const d = Number.parseInt(isoMatch[3], 10);
+    if (isValidCalendarDate(y, m, d)) {
+      const candidate = formatIsoDate(y, m, d);
+      if (candidate > todayVn) {
+        return {
+          status: "future_blocked",
+          errorCode: "FUTURE_DATE_BLOCKED",
+          message:
+            "Không thể ghi nhận giao dịch ở ngày tương lai. Vui lòng chọn ngày hợp lệ.",
+        };
+      }
+      return {
+        status: "ok",
+        transactionDate: candidate,
+        dateStatus: "exact",
+        warnings: [],
+      };
+    }
+  }
+
+  // 5. Ngày dd/mm(/yyyy) hoặc "ngày dd tháng mm (năm yyyy)"
+  const slashMatch = expr.match(/(\d{1,2})[/-](\d{1,2})(?:[/-](\d{4}))?/);
+  const viMatch = expr.match(
+    /(\d{1,2})\s+tháng\s+(\d{1,2})(?:\s+năm\s+(\d{4}))?/
+  );
+  const matched = slashMatch ?? viMatch;
+
+  if (matched) {
+    const d = Number.parseInt(matched[1], 10);
+    const m = Number.parseInt(matched[2], 10);
+    const y = matched[3] ? Number.parseInt(matched[3], 10) : currentYear;
+
+    if (!isValidCalendarDate(y, m, d)) {
+      return {
+        status: "ok",
+        transactionDate: null,
+        dateStatus: "unknown",
+        warnings: ["DATE_UNKNOWN"],
+      };
+    }
+
+    const candidate = formatIsoDate(y, m, d);
+    if (candidate > todayVn) {
+      return {
+        status: "future_blocked",
+        errorCode: "FUTURE_DATE_BLOCKED",
+        message:
+          "Không thể ghi nhận giao dịch ở ngày tương lai. Vui lòng chọn ngày hôm nay hoặc trước đó.",
+      };
+    }
+
+    return {
+      status: "ok",
+      transactionDate: candidate,
+      dateStatus: "exact",
+      warnings: [],
+    };
+  }
+
+  // 6. Không nhận diện được biểu thức ngày -> an toàn để unknown thay vì đoán bừa
+  return {
+    status: "ok",
+    transactionDate: null,
+    dateStatus: "unknown",
+    warnings: ["DATE_UNKNOWN"],
+  };
+}

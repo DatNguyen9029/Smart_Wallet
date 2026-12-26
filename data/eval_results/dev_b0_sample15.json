@@ -1,0 +1,184 @@
+{
+  "summary": {
+    "mode": "B0",
+    "split": "dev",
+    "model": "rule-regex-v1",
+    "n": 15,
+    "a_correct": 0,
+    "b_safe_clarify_reject": 0,
+    "c_wrong_extract": 15,
+    "d_tech_error": 0,
+    "amount_exact_match": "0/15",
+    "category_exact_match": "13/15",
+    "latency_p50_ms": 0,
+    "latency_p95_ms": 0,
+    "timestamp": "2026-12-25T18:41:48.800Z"
+  },
+  "details": [
+    {
+      "id": "DEV-001",
+      "expectedAction": "extract",
+      "predAction": "clarify",
+      "expectedAmount": 45000,
+      "predAmount": null,
+      "expectedCategory": "Ăn uống",
+      "predCategory": "Ăn uống",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    },
+    {
+      "id": "DEV-002",
+      "expectedAction": "extract",
+      "predAction": "clarify",
+      "expectedAmount": 60000,
+      "predAmount": null,
+      "expectedCategory": "Di chuyển",
+      "predCategory": "Di chuyển",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    },
+    {
+      "id": "DEV-003",
+      "expectedAction": "extract",
+      "predAction": "clarify",
+      "expectedAmount": 420000,
+      "predAmount": null,
+      "expectedCategory": "Hóa đơn & Tiện ích",
+      "predCategory": "Hóa đơn & Tiện ích",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    },
+    {
+      "id": "DEV-004",
+      "expectedAction": "extract",
+      "predAction": "clarify",
+      "expectedAmount": 550000,
+      "predAmount": null,
+      "expectedCategory": "Mua sắm",
+      "predCategory": "Mua sắm",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    },
+    {
+      "id": "DEV-005",
+      "expectedAction": "extract",
+      "predAction": "clarify",
+      "expectedAmount": 85000,
+      "predAmount": null,
+      "expectedCategory": "Sức khỏe",
+      "predCategory": "Sức khỏe",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    },
+    {
+      "id": "DEV-006",
+      "expectedAction": "extract",
+      "predAction": "clarify",
+      "expectedAmount": 2500000,
+      "predAmount": null,
+      "expectedCategory": "Nhà ở & Sinh hoạt",
+      "predCategory": "",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    },
+    {
+      "id": "DEV-007",
+      "expectedAction": "extract",
+      "predAction": "clarify",
+      "expectedAmount": 25000,
+      "predAmount": null,
+      "expectedCategory": "Học tập",
+      "predCategory": "Học tập",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    },
+    {
+      "id": "DEV-008",
+      "expectedAction": "extract",
+      "predAction": "clarify",
+      "expectedAmount": 120000,
+      "predAmount": null,
+      "expectedCategory": "Giải trí",
+      "predCategory": "Giải trí",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    },
+    {
+      "id": "DEV-009",
+      "expectedAction": "extract",
+      "predAction": "clarify",
+      "expectedAmount": 2000000,
+      "predAmount": null,
+      "expectedCategory": "Lương & Trợ cấp",
+      "predCategory": "Lương & Trợ cấp",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    },
+    {
+      "id": "DEV-010",
+      "expectedAction": "extract",
+      "predAction": "clarify",
+      "expectedAmount": 300000,
+      "predAmount": null,
+      "expectedCategory": "Thưởng & Quà tặng",
+      "predCategory": "Thưởng & Quà tặng",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    },
+    {
+      "id": "DEV-011",
+      "expectedAction": "extract",
+      "predAction": "clarify",
+      "expectedAmount": 400000,
+      "predAmount": null,
+      "expectedCategory": "Thu khác",
+      "predCategory": "Thu khác",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    },
+    {
+      "id": "DEV-012",
+      "expectedAction": "extract",
+      "predAction": "clarify",
+      "expectedAmount": 500000,
+      "predAmount": null,
+      "expectedCategory": "Chi khác",
+      "predCategory": "Chi khác",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    },
+    {
+      "id": "DEV-013",
+      "expectedAction": "extract",
+      "predAction": "clarify",
+      "expectedAmount": 30000,
+      "predAmount": null,
+      "expectedCategory": "Ăn uống",
+      "predCategory": "Ăn uống",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    },
+    {
+      "id": "DEV-014",
+      "expectedAction": "extract",
+      "predAction": "clarify",
+      "expectedAmount": 150000,
+      "predAmount": null,
+      "expectedCategory": "Di chuyển",
+      "predCategory": "",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    },
+    {
+      "id": "DEV-015",
+      "expectedAction": "extract",
+      "predAction": "clarify",
+      "expectedAmount": 100000,
+      "predAmount": null,
+      "expectedCategory": "Hóa đơn & Tiện ích",
+      "predCategory": "Hóa đơn & Tiện ích",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    }
+  ]
+}

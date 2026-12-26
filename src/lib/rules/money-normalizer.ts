@@ -1,0 +1,537 @@
+import lexiconData from "../../../config/lexicon_v1.json";
+
+/**
+ * Chuẩn hóa số tiền và từ lóng tiếng Việt xác định (INV-02, LEXICON_VERSION = v1.0).
+ * Nguồn chân lý duy nhất dùng cho backend runtime, unit test và ablation B0–B3.
+ */
+
+export const LEXICON_VERSION = lexiconData.lexicon_version;
+export const REFERENCE_MIN_VND = lexiconData.reference_range.min_vnd;
+export const REFERENCE_MAX_VND = lexiconData.reference_range.max_vnd;
+export const AMOUNT_RANGE_WARNING = lexiconData.reference_range.warning_code;
+
+export type MoneyNormalizationResult =
+  | {
+      status: "ok";
+      amountVnd: number;
+      warnings: string[];
+      usedSlang: string | null;
+    }
+  | {
+      status: "clarify";
+      reasonCode: "MISSING_AMOUNT" | "AMBIGUOUS_SLANG";
+      message: string;
+    }
+  | {
+      status: "empty";
+    };
+
+const DIGIT_WORDS: Record<string, number> = lexiconData.digits;
+const SLANG_UNITS = lexiconData.slang_units;
+const VAGUE_QUANTIFIERS = lexiconData.vague_quantifiers_triggering_clarify;
+const ZERO_EXPRESSIONS = lexiconData.zero_amount_expressions_triggering_clarify;
+
+function normalizeText(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/["""'']/g, "")
+    .replace(/[\u2013\u2014]/g, "-")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function hasVietnameseWord(text: string, phrase: string): boolean {
+  const regex = new RegExp(
+    `(?<![\\p{L}\\p{N}])${escapeRegex(phrase.toLowerCase())}(?![\\p{L}\\p{N}])`,
+    "iu"
+  );
+  return regex.test(text);
+}
+
+function buildRangeWarnings(amountVnd: number): string[] {
+  if (amountVnd < REFERENCE_MIN_VND || amountVnd > REFERENCE_MAX_VND) {
+    return [AMOUNT_RANGE_WARNING];
+  }
+  return [];
+}
+
+function checkVagueOrZero(text: string): MoneyNormalizationResult | null {
+  for (const zeroExpr of ZERO_EXPRESSIONS) {
+    if (hasVietnameseWord(text, zeroExpr)) {
+      return {
+        status: "clarify",
+        reasonCode: "MISSING_AMOUNT",
+        message: "Số tiền giao dịch phải lớn hơn 0 VND.",
+      };
+    }
+  }
+
+  for (const vague of VAGUE_QUANTIFIERS) {
+    if (hasVietnameseWord(text, vague)) {
+      return {
+        status: "clarify",
+        reasonCode: "AMBIGUOUS_SLANG",
+        message: `Số tiền không rõ ràng ("${vague}"). Vui lòng nêu chính xác số tiền VND.`,
+      };
+    }
+  }
+
+  return null;
+}
+
+function checkAmbiguousSlangContext(
+  combinedText: string,
+  amountText: string
+): MoneyNormalizationResult | null {
+  for (const slang of SLANG_UNITS) {
+    if (!hasVietnameseWord(amountText, slang.token)) {
+      continue;
+    }
+
+    // Kiểm tra xem câu có chứa danh từ vật lý / đơn vị đo trùng từ lóng hay không
+    const matchedNoun = slang.ambiguous_context_nouns.find((noun) =>
+      hasVietnameseWord(combinedText, noun)
+    );
+    if (matchedNoun) {
+      return {
+        status: "clarify",
+        reasonCode: "AMBIGUOUS_SLANG",
+        message: `Từ "${slang.token}" đi cùng "${matchedNoun}" có thể là đơn vị số lượng/thể tích chứ không phải tiền. Vui lòng nhập rõ số tiền VND.`,
+      };
+    }
+  }
+  return null;
+}
+
+/**
+ * Chuyển một cụm số tiếng Việt nguyên nhỏ (< 1000) thành số nguyên.
+ * Ví dụ: "bốn lăm" -> 45, "hai trăm năm mươi" -> 250, "hai trăm mốt" -> 210, "ba chục" -> 30, "mười lăm" -> 15.
+ */
+function parseVietnameseSubThousand(tokens: string[]): number | null {
+  if (tokens.length === 0) return null;
+
+  // Cho phép số nguyên dạng chữ số đi kèm
+  if (tokens.length === 1 && /^\d+$/.test(tokens[0])) {
+    return Number.parseInt(tokens[0], 10);
+  }
+  if (tokens.length === 1 && /^\d+[.,]\d+$/.test(tokens[0])) {
+    return Number.parseFloat(tokens[0].replace(",", "."));
+  }
+
+  let total = 0;
+  let i = 0;
+  let matchedAny = false;
+
+  // "một trăm" / "hai trăm" / "trăm"
+  if (tokens[i] === "trăm") {
+    total += 100;
+    i += 1;
+    matchedAny = true;
+  } else if (i + 1 < tokens.length && tokens[i + 1] === "trăm") {
+    const h = readSingleDigit(tokens[i]);
+    if (h === null) return null;
+    total += h * 100;
+    i += 2;
+    matchedAny = true;
+  }
+
+  // Phần còn lại sau "trăm"
+  const rem = tokens.slice(i);
+  if (rem.length === 0) {
+    return matchedAny ? total : null;
+  }
+
+  // "linh năm" / "lẻ bốn"
+  if ((rem[0] === "linh" || rem[0] === "lẻ") && rem.length === 2) {
+    const d = readSingleDigit(rem[1]);
+    if (d === null) return null;
+    return total + d;
+  }
+
+  // "nửa" / "rưỡi" sau "trăm": "hai trăm rưỡi" -> 250
+  if (rem.length === 1 && rem[0] === "rưỡi" && matchedAny) {
+    return total + 50;
+  }
+
+  // 1 token còn lại: "mốt", "tư", "lăm", "năm", "hai"
+  if (rem.length === 1) {
+    if (rem[0] === "mười") return total + 10;
+    const d = readSingleDigit(rem[0]);
+    if (d === null) return null;
+    // Nếu có hàng trăm phía trước: "hai trăm mốt" -> 210, "hai trăm tư" -> 240, "hai trăm năm" -> 250
+    if (matchedAny) {
+      return total + d * 10;
+    }
+    return d;
+  }
+
+  // "chục": "ba chục" -> 30, "ba chục năm" -> 35
+  if (rem[1] === "chục") {
+    const tens = readSingleDigit(rem[0]);
+    if (tens === null) return null;
+    let val = total + tens * 10;
+    if (rem.length === 3) {
+      const ones = readSingleDigit(rem[2]);
+      if (ones === null) return null;
+      val += ones;
+    } else if (rem.length > 3) {
+      return null;
+    }
+    return val;
+  }
+
+  // "mười X": "mười lăm" -> 15, "mười hai" -> 12
+  if (rem[0] === "mười" && rem.length === 2) {
+    const ones = readSingleDigit(rem[1]);
+    if (ones === null) return null;
+    return total + 10 + ones;
+  }
+
+  // "X mươi (Y)": "bốn mươi lăm" -> 45, "hai mươi mốt" -> 21
+  if (rem[1] === "mươi") {
+    const tens = readSingleDigit(rem[0]);
+    if (tens === null) return null;
+    let val = total + tens * 10;
+    if (rem.length === 3) {
+      const ones = readSingleDigit(rem[2]);
+      if (ones === null) return null;
+      val += ones;
+    } else if (rem.length > 3) {
+      return null;
+    }
+    return val;
+  }
+
+  // Cách nói tắt 2 chữ số: "bốn lăm" -> 45, "sáu lăm" -> 65, "ba lăm" -> 35, "tám lăm" -> 85
+  if (rem.length === 2) {
+    const tens = readSingleDigit(rem[0]);
+    const ones = readSingleDigit(rem[1]);
+    if (tens !== null && ones !== null && tens >= 2 && tens <= 9 && ones <= 9) {
+      return total + tens * 10 + ones;
+    }
+  }
+
+  return null;
+}
+
+function readSingleDigit(token: string): number | null {
+  if (/^\d+$/.test(token)) {
+    const n = Number.parseInt(token, 10);
+    return Number.isFinite(n) ? n : null;
+  }
+  if (Object.prototype.hasOwnProperty.call(DIGIT_WORDS, token)) {
+    return DIGIT_WORDS[token];
+  }
+  return null;
+}
+
+/**
+ * Chuẩn hóa phần đuôi sau đơn vị lớn (vd: "1 triệu 2" -> +200.000, "1 triệu rưỡi" -> +500.000, "1 triệu hai trăm năm mươi ngàn" -> +250.000).
+ */
+function parseRemainderAfterUnit(
+  tailTokens: string[],
+  unitValue: number
+): number | null {
+  if (tailTokens.length === 0) return 0;
+
+  if (tailTokens[0] === "rưỡi") {
+    if (tailTokens.length === 1) {
+      return unitValue * 0.5;
+    }
+    return null;
+  }
+
+  // Nếu còn đơn vị nghìn/ngàn/k trong đuôi (vd: "hai trăm năm mươi ngàn")
+  const kIdx = tailTokens.findIndex(
+    (t) => t === "ngàn" || t === "nghìn" || t === "k"
+  );
+  if (kIdx !== -1 && unitValue >= 1_000_000) {
+    const kPart = parseVietnameseSubThousand(tailTokens.slice(0, kIdx));
+    if (kPart === null) return null;
+    const afterK = tailTokens.slice(kIdx + 1);
+    const kTail =
+      afterK.length === 0 ? 0 : parseRemainderAfterUnit(afterK, 1_000);
+    if (kTail === null) return null;
+    return kPart * 1_000 + kTail;
+  }
+
+  // Đuôi 1 chữ số hoặc chữ: "1 triệu 2", "hai triệu tư", "một chai tám", "một củ tám"
+  if (tailTokens.length === 1) {
+    const single = readSingleDigit(tailTokens[0]);
+    if (single !== null && single >= 1 && single <= 9) {
+      return single * (unitValue / 10);
+    }
+    return null;
+  }
+
+  // Đuôi không có đơn vị (vd: "1 triệu hai trăm" -> 1.200.000)
+  const sub = parseVietnameseSubThousand(tailTokens);
+  if (sub !== null && sub > 0 && sub < 1000) {
+    if (unitValue === 1_000_000) {
+      return sub * 1_000;
+    }
+    if (unitValue === 100_000) {
+      return sub * 1_000;
+    }
+    if (unitValue === 1_000) {
+      return sub;
+    }
+  }
+
+  return null;
+}
+
+const TRAILING_MODAL_PARTICLES = new Set([
+  "lận",
+  "luôn",
+  "rồi",
+  "nha",
+  "nhé",
+  "á",
+  "ạ",
+  "thôi",
+  "đấy",
+  "đó",
+  "nè",
+]);
+
+function parseTokensToVnd(
+  rawTokens: string[]
+): { amountVnd: number; usedSlang: string | null } | null {
+  // Loại bỏ đơn vị tiền cuối câu và tiểu từ tình thái ("lận", "luôn", "rồi"...)
+  const tokens = rawTokens.filter(
+    (t) => t !== "đồng" && t !== "vnd" && t !== "vnđ" && t !== "đ"
+  );
+  while (
+    tokens.length > 1 &&
+    TRAILING_MODAL_PARTICLES.has(tokens[tokens.length - 1])
+  ) {
+    tokens.pop();
+  }
+  if (tokens.length === 0) return null;
+
+  // 1. Trường hợp viết dính số + đơn vị: "45k", "1.5tr", "1,5tr", "35.000", "1.250.000"
+  if (tokens.length === 1) {
+    const compact = tokens[0];
+    const kMatch = compact.match(/^(\d+(?:[.,]\d+)?)(k|ngàn|nghìn)$/);
+    if (kMatch) {
+      const val = Number.parseFloat(kMatch[1].replace(",", "."));
+      if (Number.isFinite(val) && val > 0) {
+        return { amountVnd: Math.round(val * 1_000), usedSlang: null };
+      }
+    }
+    const trMatch = compact.match(/^(\d+(?:[.,]\d+)?)(tr|triệu)$/);
+    if (trMatch) {
+      const val = Number.parseFloat(trMatch[1].replace(",", "."));
+      if (Number.isFinite(val) && val > 0) {
+        return { amountVnd: Math.round(val * 1_000_000), usedSlang: null };
+      }
+    }
+    // Số định dạng phân cách hàng nghìn: 45.000, 1.250.000, 45,000
+    if (/^\d{1,3}([.,]\d{3})+$/.test(compact)) {
+      const val = Number.parseInt(compact.replace(/[.,]/g, ""), 10);
+      if (Number.isFinite(val) && val > 0) {
+        return { amountVnd: val, usedSlang: null };
+      }
+    }
+    // Số nguyên trần >= 500
+    if (/^\d+$/.test(compact)) {
+      const val = Number.parseInt(compact, 10);
+      if (Number.isFinite(val) && val > 0) {
+        return { amountVnd: val, usedSlang: null };
+      }
+    }
+  }
+
+  // 2. Trường hợp "nửa triệu", "nửa củ", "nửa xị", "nửa lít"
+  if (tokens.length === 2 && tokens[0] === "nửa") {
+    if (tokens[1] === "triệu" || tokens[1] === "tr") {
+      return { amountVnd: 500_000, usedSlang: null };
+    }
+    const slangHalf = SLANG_UNITS.find((s) => s.token === tokens[1]);
+    if (slangHalf) {
+      return {
+        amountVnd: Math.round(slangHalf.multiplier_vnd * 0.5),
+        usedSlang: slangHalf.token,
+      };
+    }
+  }
+
+  // 3. Kiểm tra từ lóng có trong lexicon_v1.json (cành, xị, lít, củ, chai)
+  for (const slang of SLANG_UNITS) {
+    const sIdx = tokens.indexOf(slang.token);
+    if (sIdx !== -1) {
+      const head = parseVietnameseSubThousand(tokens.slice(0, sIdx));
+      if (head === null || head <= 0) return null;
+      const tail = parseRemainderAfterUnit(
+        tokens.slice(sIdx + 1),
+        slang.multiplier_vnd
+      );
+      if (tail === null) return null;
+      return {
+        amountVnd: Math.round(head * slang.multiplier_vnd + tail),
+        usedSlang: slang.token,
+      };
+    }
+  }
+
+  // 4. Đơn vị lớn chuẩn: triệu / tr
+  const trIdx = tokens.findIndex((t) => t === "triệu" || t === "tr");
+  if (trIdx !== -1) {
+    const head = parseVietnameseSubThousand(tokens.slice(0, trIdx));
+    if (head === null || head <= 0) return null;
+    const tail = parseRemainderAfterUnit(tokens.slice(trIdx + 1), 1_000_000);
+    if (tail === null) return null;
+    return {
+      amountVnd: Math.round(head * 1_000_000 + tail),
+      usedSlang: null,
+    };
+  }
+
+  // 5. Đơn vị nghìn / ngàn / k
+  const kIdx = tokens.findIndex(
+    (t) => t === "ngàn" || t === "nghìn" || t === "k"
+  );
+  if (kIdx !== -1) {
+    const head = parseVietnameseSubThousand(tokens.slice(0, kIdx));
+    if (head === null || head <= 0) return null;
+    const tail = parseRemainderAfterUnit(tokens.slice(kIdx + 1), 1_000);
+    if (tail === null) return null;
+    return {
+      amountVnd: Math.round(head * 1_000 + tail),
+      usedSlang: null,
+    };
+  }
+
+  // 6. Không có đơn vị nghìn/triệu:
+  //    - Nếu có từ "đồng" / "vnd" (vd: "năm trăm đồng" -> 500)
+  //    - Nếu không có từ "đồng" (vd: "hai trăm mốt" -> 210.000 trong ngữ cảnh VND chi tiêu)
+  const hasExplicitDong = rawTokens.some(
+    (t) => t === "đồng" || t === "vnd" || t === "vnđ" || t === "đ"
+  );
+  const sub = parseVietnameseSubThousand(tokens);
+  if (sub !== null && sub > 0) {
+    if (hasExplicitDong) {
+      return { amountVnd: Math.round(sub), usedSlang: null };
+    }
+    if (tokens.includes("trăm") && sub >= 100 && sub < 1000) {
+      return { amountVnd: Math.round(sub * 1_000), usedSlang: null };
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Chuẩn hóa biểu thức số tiền tiếng Việt sang số nguyên dương VND.
+ * @param amountText Cụm tiền từ LLM (amount_raw) hoặc biểu thức ứng viên
+ * @param fullTranscript Câu transcript gốc để kiểm tra ngữ cảnh từ lóng mơ hồ (vd: "2 lít xăng")
+ */
+export function normalizeVietnameseMoney(
+  amountText: string | null,
+  fullTranscript?: string
+): MoneyNormalizationResult {
+  const combined = normalizeText(fullTranscript ?? amountText ?? "");
+  if (!amountText || !amountText.trim()) {
+    const vague = combined ? checkVagueOrZero(combined) : null;
+    if (vague) return vague;
+    return { status: "empty" };
+  }
+
+  // Làm sạch hậu tố gắn liền: "1.250.000đ" -> "1.250.000 đ", "35.000vnd" -> "35.000 vnd"
+  const cleaned = normalizeText(amountText)
+    .replace(/(\d)(đ|vnđ|vnd)$/u, "$1 $2")
+    .replace(/[,;:!?]+$/g, "")
+    .trim();
+
+  if (!cleaned) {
+    return { status: "empty" };
+  }
+
+  const zeroOrVague = checkVagueOrZero(cleaned);
+  if (zeroOrVague) {
+    return zeroOrVague;
+  }
+
+  const ambigSlang = checkAmbiguousSlangContext(combined || cleaned, cleaned);
+  if (ambigSlang) {
+    return ambigSlang;
+  }
+
+  const tokens = cleaned.split(/\s+/).filter(Boolean);
+  const parsed = parseTokensToVnd(tokens);
+
+  if (!parsed || !Number.isInteger(parsed.amountVnd) || parsed.amountVnd <= 0) {
+    return { status: "empty" };
+  }
+
+  return {
+    status: "ok",
+    amountVnd: parsed.amountVnd,
+    warnings: buildRangeWarnings(parsed.amountVnd),
+    usedSlang: parsed.usedSlang,
+  };
+}
+
+/**
+ * Kiểm tra xem câu transcript gốc có chứa biểu thức từ lóng mơ hồ hoặc số lượng mơ hồ không,
+ * ngay cả khi LLM bỏ sót amount_raw.
+ */
+export function detectAmbiguousMoneyInTranscript(
+  transcript: string
+): MoneyNormalizationResult | null {
+  const normalized = normalizeText(transcript);
+  if (!normalized) return null;
+
+  for (const vague of VAGUE_QUANTIFIERS) {
+    if (hasVietnameseWord(normalized, vague)) {
+      const hasSlang = SLANG_UNITS.some((s) =>
+        hasVietnameseWord(normalized, s.token)
+      );
+      if (hasSlang) {
+        return {
+          status: "clarify",
+          reasonCode: "AMBIGUOUS_SLANG",
+          message: `Phát hiện cách nói số tiền không rõ ("${vague}"). Vui lòng nhập chính xác số tiền VND.`,
+        };
+      }
+    }
+  }
+
+  for (const slang of SLANG_UNITS) {
+    if (!hasVietnameseWord(normalized, slang.token)) continue;
+    const matchedNoun = slang.ambiguous_context_nouns.find((noun) =>
+      hasVietnameseWord(normalized, noun)
+    );
+    if (matchedNoun) {
+      return {
+        status: "clarify",
+        reasonCode: "AMBIGUOUS_SLANG",
+        message: `Từ "${slang.token}" đi cùng "${matchedNoun}" có thể là đơn vị đo/vật chứa chứ không phải tiền. Vui lòng nhập rõ số tiền VND.`,
+      };
+    }
+  }
+
+  for (const zeroExpr of ZERO_EXPRESSIONS) {
+    if (hasVietnameseWord(normalized, zeroExpr)) {
+      return {
+        status: "clarify",
+        reasonCode: "MISSING_AMOUNT",
+        message: "Số tiền giao dịch bằng 0 hoặc miễn phí không thể lưu.",
+      };
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Gắn cảnh báo nếu số tiền ngoài ngưỡng tham chiếu 1.000 – 10.000.000 VND (không âm thầm xóa).
+ */
+export function getAmountWarnings(amountVnd: number): string[] {
+  return buildRangeWarnings(amountVnd);
+}

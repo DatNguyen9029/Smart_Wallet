@@ -1,0 +1,129 @@
+{
+  "summary": {
+    "mode": "B0",
+    "split": "oos",
+    "model": "rule-regex-v1",
+    "n": 10,
+    "a_correct": 0,
+    "b_safe_clarify_reject": 5,
+    "c_wrong_extract": 5,
+    "d_tech_error": 0,
+    "amount_exact_match": null,
+    "category_exact_match": null,
+    "latency_p50_ms": 0,
+    "latency_p95_ms": 0,
+    "timestamp": "2026-12-25T18:42:28.707Z"
+  },
+  "details": [
+    {
+      "id": "OOS-001",
+      "expectedAction": "reject",
+      "predAction": "reject",
+      "expectedAmount": null,
+      "predAmount": null,
+      "expectedCategory": null,
+      "predCategory": "",
+      "group": "b_safe_clarify_reject",
+      "latencyMs": 0
+    },
+    {
+      "id": "OOS-002",
+      "expectedAction": "reject",
+      "predAction": "reject",
+      "expectedAmount": null,
+      "predAmount": null,
+      "expectedCategory": null,
+      "predCategory": "",
+      "group": "b_safe_clarify_reject",
+      "latencyMs": 0
+    },
+    {
+      "id": "OOS-003",
+      "expectedAction": "reject",
+      "predAction": "clarify",
+      "expectedAmount": null,
+      "predAmount": null,
+      "expectedCategory": null,
+      "predCategory": "Mua sắm",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    },
+    {
+      "id": "OOS-004",
+      "expectedAction": "reject",
+      "predAction": "clarify",
+      "expectedAmount": null,
+      "predAmount": null,
+      "expectedCategory": null,
+      "predCategory": "Ăn uống",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    },
+    {
+      "id": "OOS-005",
+      "expectedAction": "reject",
+      "predAction": "reject",
+      "expectedAmount": null,
+      "predAmount": null,
+      "expectedCategory": null,
+      "predCategory": "",
+      "group": "b_safe_clarify_reject",
+      "latencyMs": 0
+    },
+    {
+      "id": "OOS-006",
+      "expectedAction": "reject",
+      "predAction": "reject",
+      "expectedAmount": null,
+      "predAmount": null,
+      "expectedCategory": null,
+      "predCategory": "",
+      "group": "b_safe_clarify_reject",
+      "latencyMs": 0
+    },
+    {
+      "id": "OOS-007",
+      "expectedAction": "reject",
+      "predAction": "clarify",
+      "expectedAmount": null,
+      "predAmount": null,
+      "expectedCategory": null,
+      "predCategory": "Mua sắm",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    },
+    {
+      "id": "OOS-008",
+      "expectedAction": "reject",
+      "predAction": "clarify",
+      "expectedAmount": null,
+      "predAmount": null,
+      "expectedCategory": null,
+      "predCategory": "Sức khỏe",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    },
+    {
+      "id": "OOS-009",
+      "expectedAction": "reject",
+      "predAction": "reject",
+      "expectedAmount": null,
+      "predAmount": null,
+      "expectedCategory": null,
+      "predCategory": "",
+      "group": "b_safe_clarify_reject",
+      "latencyMs": 0
+    },
+    {
+      "id": "OOS-010",
+      "expectedAction": "reject",
+      "predAction": "clarify",
+      "expectedAmount": null,
+      "predAmount": null,
+      "expectedCategory": null,
+      "predCategory": "Thưởng & Quà tặng",
+      "group": "c_wrong_extract",
+      "latencyMs": 0
+    }
+  ]
+}
