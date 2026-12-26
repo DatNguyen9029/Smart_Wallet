@@ -30,7 +30,7 @@ QUY TẮC BẮT BUỘC:
    - "category_name" PHẢI thuộc đúng danh sách whitelist được cung cấp (hoặc null khi reject/thiếu loại).
    - Trích tên thương hiệu/cửa hàng rõ ràng (nếu có) vào "merchant" (ví dụ: "Highlands", "GrabFood", "Shopee", "WinMart", "CGV"); nếu không có đặt null.
    - Trích từ khóa mặt hàng/dịch vụ chính vào "keyword" (ví dụ: "phở bò", "đổ xăng", "tiền điện"); nếu không có đặt null.
-   - "note": mô tả ngắn gọn giao dịch bằng tiếng Việt (<= 100 ký tự).
+   - "note": mô tả ngắn gọn giao dịch bằng tiếng Việt (<= 100 ký tự), chuẩn hóa các động từ lóng/khẩu ngữ thành ghi chú lịch sự, tự nhiên (ví dụ: `"đá tô phở"` → `"Ăn phở"`, `"quất ly cafe"` → `"Uống cà phê"`, `"chén cơm tấm"` → `"Ăn cơm tấm"`, `"múc đôi giày"` → `"Mua đôi giày"`).
    - "clarification_question": chỉ điền câu hỏi ngắn gọn bằng tiếng Việt khi outcome = "clarify", ngược lại đặt null.
 ```
 

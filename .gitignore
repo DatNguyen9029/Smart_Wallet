@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+build/
+next-env.d.ts
+
+# Environment variables (never commit real secrets)
+.env
+.env.local
+.env.*.local
+
+# Testing & tooling
+coverage/
+*.tsbuildinfo
+.vercel
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local pilot / test audio files (never commit real voice recordings)
+*.m4a
+*.webm
+*.ogg
+*.wav
+*.mp3
+

@@ -44,12 +44,12 @@ Trước khi bật micro, vui lòng đọc kỹ 10 nội dung dưới đây:
    - Vercel có thể ghi nhận log kỹ thuật vận hành (không lưu nội dung âm thanh/transcript trong log ứng dụng của nhóm). Tùy chọn sử dụng dữ liệu để huấn luyện mô hình của Vercel được tắt (opt-out) theo chính sách hiện hành trước khi mở thu thập (`S-04`).
 
 3. **Xử lý nhận dạng giọng nói (STT) tại Cloudflare Workers AI:**
-   - File âm thanh và mã ngôn ngữ tiếng Việt (`vi`) được chuyển tiếp từ máy chủ tới **Cloudflare Workers AI Free** sử dụng mô hình Whisper (`[ĐIỀN MODEL ID STT ĐÃ KHÓA TẠI GATE 1]`) để chuyển thành văn bản.
+   - File âm thanh và mã ngôn ngữ tiếng Việt (`vi`) được chuyển tiếp từ máy chủ tới **Cloudflare Workers AI Free** sử dụng mô hình Whisper (`@cf/openai/whisper-large-v3-turbo` — đã khóa tại Gate 1 ngày 26/12/2026) để chuyển thành văn bản.
    - Theo tài liệu công bố của Cloudflare tại thời điểm kiểm chứng, Cloudflare Workers AI áp dụng chính sách **Zero Data Retention (ZDR)** cho request suy luận đồng bộ thông thường và không sử dụng nội dung gửi lên để huấn luyện mô hình.
    - **Lưu ý chuyển dữ liệu xuyên biên giới:** Cloudflare Workers AI không cung cấp bộ chọn vùng suy luận cố định và có thể sử dụng các nhà cung cấp hạ tầng phụ trợ (sub-processors) ngoài Việt Nam (bao gồm CoreWeave tại Hoa Kỳ và Nebius tại Vương quốc Anh theo danh sách công bố).
 
 4. **Xử lý trích xuất thông tin (LLM) tại Cloudflare Workers AI:**
-   - Chỉ văn bản transcript và danh sách tên danh mục chi tiêu được gửi tới mô hình ngôn ngữ trên **Cloudflare Workers AI Free** (`[ĐIỀN MODEL ID LLM ĐÃ KHÓA TẠI GATE 1]`) để tạo bản nháp giao dịch JSON. **File âm thanh không được gửi tới tầng LLM.**
+   - Chỉ văn bản transcript và danh sách tên danh mục chi tiêu được gửi tới mô hình ngôn ngữ trên **Cloudflare Workers AI Free** (`@cf/meta/llama-3.3-70b-instruct-fp8-fast` — đã khóa tại Gate 1 ngày 26/12/2026) để tạo bản nháp giao dịch JSON. **File âm thanh không được gửi tới tầng LLM.**
    - Áp dụng cùng điều khoản ZDR và lưu ý vùng xử lý/sub-processors nêu tại Mục 3.
 
 5. **Lưu trữ dữ liệu tại Supabase:**
