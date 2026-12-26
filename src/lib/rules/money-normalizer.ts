@@ -59,7 +59,7 @@ function buildRangeWarnings(amountVnd: number): string[] {
   return [];
 }
 
-function checkVagueOrZero(text: string): MoneyNormalizationResult | null {
+function checkZeroOnly(text: string): MoneyNormalizationResult | null {
   for (const zeroExpr of ZERO_EXPRESSIONS) {
     if (hasVietnameseWord(text, zeroExpr)) {
       return {
@@ -69,6 +69,12 @@ function checkVagueOrZero(text: string): MoneyNormalizationResult | null {
       };
     }
   }
+  return null;
+}
+
+function checkVagueOrZero(text: string): MoneyNormalizationResult | null {
+  const zero = checkZeroOnly(text);
+  if (zero) return zero;
 
   for (const vague of VAGUE_QUANTIFIERS) {
     if (hasVietnameseWord(text, vague)) {
@@ -437,8 +443,10 @@ export function normalizeVietnameseMoney(
 ): MoneyNormalizationResult {
   const combined = normalizeText(fullTranscript ?? amountText ?? "");
   if (!amountText || !amountText.trim()) {
-    const vague = combined ? checkVagueOrZero(combined) : null;
-    if (vague) return vague;
+    // Chỉ chặn biểu thức 0đ/miễn phí trên toàn câu; lượng từ "mấy/vài" ngoài cụm tiền
+    // (vd: "mấy hộp sữa", "mấy hôm trước") không được báo nhầm khi amount_raw rỗng.
+    const zero = combined ? checkZeroOnly(combined) : null;
+    if (zero) return zero;
     return { status: "empty" };
   }
 

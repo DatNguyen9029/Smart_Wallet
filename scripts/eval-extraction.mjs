@@ -161,7 +161,7 @@ function buildRangeWarnings(amountVnd) {
   return [];
 }
 
-function checkVagueOrZero(text) {
+function checkZeroOnly(text) {
   for (const zeroExpr of ZERO_EXPRESSIONS) {
     if (hasVietnameseWord(text, zeroExpr)) {
       return {
@@ -171,6 +171,12 @@ function checkVagueOrZero(text) {
       };
     }
   }
+  return null;
+}
+
+function checkVagueOrZero(text) {
+  const zero = checkZeroOnly(text);
+  if (zero) return zero;
   for (const vague of VAGUE_QUANTIFIERS) {
     if (hasVietnameseWord(text, vague)) {
       return {
@@ -401,8 +407,8 @@ function parseTokensToVnd(rawTokens) {
 function normalizeVietnameseMoney(amountText, fullTranscript) {
   const combined = normalizeText(fullTranscript ?? amountText ?? "");
   if (!amountText || !String(amountText).trim()) {
-    const vague = combined ? checkVagueOrZero(combined) : null;
-    if (vague) return vague;
+    const zero = combined ? checkZeroOnly(combined) : null;
+    if (zero) return zero;
     return { status: "empty" };
   }
   const cleaned = normalizeText(amountText)
