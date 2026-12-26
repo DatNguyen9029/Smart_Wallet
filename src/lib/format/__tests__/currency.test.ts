@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  evaluateVndExpression,
   formatVnd,
+  formatVndExpressionInput,
   formatVndInput,
   formatVndNumber,
   parseVndInput,
@@ -43,5 +45,22 @@ describe("currency formatting (VND)", () => {
     expect(parseVndInput("")).toBeNull();
     expect(parseVndInput("abc")).toBeNull();
     expect(parseVndInput("99999999999999999999")).toBeNull();
+  });
+
+  it("hỗ trợ định dạng và đánh giá an toàn phép tính + - * /", () => {
+    expect(formatVndExpressionInput("45000+15000*2")).toBe("45.000 + 15.000 * 2");
+    expect(formatVndExpressionInput("+50000--10000")).toBe("50.000 - 10.000");
+    expect(formatVndExpressionInput("100000÷4")).toBe("100.000 / 4");
+    expect(formatVndExpressionInput("25000×3")).toBe("25.000 * 3");
+
+    expect(evaluateVndExpression("45.000 + 15.000 * 2")).toBe(75000);
+    expect(evaluateVndExpression("100.000 - 35.000")).toBe(65000);
+    expect(evaluateVndExpression("100.000 / 3")).toBe(33333);
+    expect(evaluateVndExpression("100.000 / 0")).toBeNull();
+    expect(evaluateVndExpression("10.000 - 20.000")).toBeNull();
+    expect(evaluateVndExpression("50.000 +")).toBeNull();
+
+    expect(parseVndInput("35.000 + 15.000")).toBe(50000);
+    expect(parseVndInput("25.000 × 2")).toBe(50000);
   });
 });

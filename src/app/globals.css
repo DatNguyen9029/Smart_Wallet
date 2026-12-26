@@ -130,6 +130,13 @@ body {
   background-size: 16px 16px;
 }
 
+/* Remove ugly browser focus rectangle around clicked Recharts SVG slices on mobile */
+.recharts-wrapper,
+.recharts-wrapper svg,
+.recharts-wrapper *:focus {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .t-page-enter,
   .t-fade-up,

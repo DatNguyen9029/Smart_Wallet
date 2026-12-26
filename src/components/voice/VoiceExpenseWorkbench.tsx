@@ -14,12 +14,13 @@ import {
   Trash2,
   WifiOff,
 } from "lucide-react";
+import { VndAmountInput } from "@/components/ui/VndAmountInput";
 import {
   formatVnd,
-  formatVndInput,
   formatVndNumber,
   parseVndInput,
 } from "@/lib/format/currency";
+import { formatVnDateWithWeekday } from "@/lib/format/date";
 import { prepareAudioForStt } from "@/lib/pwa/audio-processor";
 import {
   MAX_CLIENT_AUDIO_BYTES,
@@ -1178,20 +1179,12 @@ export function VoiceExpenseWorkbench({
               >
                 Số tiền (VND — số nguyên dương)
               </label>
-              <div className="relative">
-                <input
-                  id="draft-amount"
-                  type="text"
-                  inputMode="numeric"
-                  value={editAmount}
-                  onChange={(e) => setEditAmount(formatVndInput(e.target.value))}
-                  placeholder="Ví dụ: 50.000"
-                  className="w-full rounded-xl border border-slate-300 py-2 pl-3.5 pr-14 text-sm font-semibold tabular-nums text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
-                />
-                <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">
-                  VND
-                </span>
-              </div>
+              <VndAmountInput
+                id="draft-amount"
+                value={editAmount}
+                onChange={setEditAmount}
+                placeholder="Ví dụ: 50.000 hoặc 35.000 + 15.000"
+              />
             </div>
 
             <div>
@@ -1238,13 +1231,20 @@ export function VoiceExpenseWorkbench({
                 </label>
               </div>
               {editDateStatus === "exact" && (
-                <input
-                  id="draft-date"
-                  type="date"
-                  value={editDate}
-                  onChange={(e) => setEditDate(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
-                />
+                <div className="space-y-1">
+                  <input
+                    id="draft-date"
+                    type="date"
+                    value={editDate}
+                    onChange={(e) => setEditDate(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+                  />
+                  {editDate && (
+                    <p className="text-[11px] font-medium text-teal-700">
+                      {formatVnDateWithWeekday(editDate)}
+                    </p>
+                  )}
+                </div>
               )}
             </div>
 
