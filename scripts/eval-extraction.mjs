@@ -514,6 +514,28 @@ function validateRawSchema(obj) {
 /**
  * Port 1-1 từ applyDeterministicRules trong src/lib/rules/pipeline-rules.ts (chế độ B3).
  */
+const PAST_OVERRIDE_PATTERNS = [
+  "tháng trước",
+  "tháng rồi",
+  "tuần trước",
+  "tuần rồi",
+  "hôm qua",
+  "hôm kia",
+  "năm ngoái",
+  "năm trước",
+  "hôm bữa",
+  "bữa trước",
+];
+
+function isImmediatePastLeadIn(transcript) {
+  const clean = transcript.toLowerCase().replace(/\s+/g, " ").trim();
+  if (!/^(mới|vừa)\s+/iu.test(clean)) return false;
+  return !PAST_OVERRIDE_PATTERNS.some((p) => clean.includes(p));
+}
+
+/**
+ * Port 1-1 từ applyDeterministicRules trong src/lib/rules/pipeline-rules.ts (chế độ B3).
+ */
 function applyB3Rules(raw, transcript) {
   if (raw.outcome === "reject") {
     return {
@@ -556,6 +578,10 @@ function applyB3Rules(raw, transcript) {
   } else {
     transactionDate = dateResult.transactionDate;
     dateStatus = dateResult.dateStatus;
+    if (dateStatus === "unknown" && isImmediatePastLeadIn(transcript)) {
+      transactionDate = getTodayVnDate(REFERENCE_CAPTURED_AT);
+      dateStatus = "exact";
+    }
   }
 
   const txType = raw.transaction_type;
@@ -594,6 +620,15 @@ function applyB3Rules(raw, transcript) {
     raw.reason_code === "AMBIGUOUS_DATE" &&
     dateStatus === "exact" &&
     transactionDate !== null
+  ) {
+    finalOutcome = "extract";
+    finalReason = "OK";
+  } else if (
+    raw.outcome === "clarify" &&
+    raw.reason_code === "AMBIGUOUS_SLANG" &&
+    !transcriptAmbiguity &&
+    moneyFromRaw.status === "ok" &&
+    amountVnd !== null
   ) {
     finalOutcome = "extract";
     finalReason = "OK";

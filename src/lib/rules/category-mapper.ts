@@ -105,7 +105,40 @@ function findMatchesInTier(
     }
   }
 
-  return Array.from(byCategoryId.values());
+  const candidates = Array.from(byCategoryId.values());
+  if (candidates.length <= 1) {
+    return candidates;
+  }
+
+  // Khử trùng từ ghép (longest-match subsumption): loại bỏ ứng viên có pattern ngắn hơn
+  // nếu MỌI lần xuất hiện của nó đều nằm trọn bên trong một pattern dài hơn cùng tầng
+  // (ví dụ "nồi cơm điện" bao hàm "cơm", "GrabFood" bao hàm "Grab").
+  const allMatchedPatterns = candidates.map((c) => c.matchedPattern.trim());
+  const nonSubsumed = candidates.filter((cand) => {
+    const shortPat = cand.matchedPattern.trim();
+    const longerPatterns = allMatchedPatterns.filter(
+      (lp) =>
+        lp.length > shortPat.length &&
+        matchVietnameseWordBoundary(lp, shortPat)
+    );
+    if (longerPatterns.length === 0) {
+      return true;
+    }
+    const sortedLonger = [...longerPatterns].sort((a, b) => b.length - a.length);
+    return texts.some((t) => {
+      let stripped = t;
+      for (const lp of sortedLonger) {
+        const re = new RegExp(
+          `(?<![\\p{L}\\p{N}])${escapeRegex(lp)}(?![\\p{L}\\p{N}])`,
+          "giu"
+        );
+        stripped = stripped.replace(re, " ");
+      }
+      return matchVietnameseWordBoundary(stripped, shortPat);
+    });
+  });
+
+  return nonSubsumed.length > 0 ? nonSubsumed : candidates;
 }
 
 export function resolveCategory(

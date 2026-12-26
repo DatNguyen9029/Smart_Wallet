@@ -6,7 +6,10 @@ import {
   type ConflictCandidate,
   type WhitelistCategory,
 } from "./category-mapper";
-import { normalizeVietnameseDate } from "./date-normalizer";
+import {
+  getTodayVnDate,
+  normalizeVietnameseDate,
+} from "./date-normalizer";
 import {
   detectAmbiguousMoneyInTranscript,
   getAmountWarnings,
@@ -96,6 +99,25 @@ function buildEmptyDraft(note = ""): TransactionDraft {
   };
 }
 
+const PAST_OVERRIDE_PATTERNS = [
+  "tháng trước",
+  "tháng rồi",
+  "tuần trước",
+  "tuần rồi",
+  "hôm qua",
+  "hôm kia",
+  "năm ngoái",
+  "năm trước",
+  "hôm bữa",
+  "bữa trước",
+] as const;
+
+function isImmediatePastLeadIn(transcript: string): boolean {
+  const clean = transcript.toLowerCase().replace(/\s+/g, " ").trim();
+  if (!/^(mới|vừa)\s+/iu.test(clean)) return false;
+  return !PAST_OVERRIDE_PATTERNS.some((p) => clean.includes(p));
+}
+
 /**
  * Áp dụng toàn bộ quy tắc nghiệp vụ xác định sau khi Zod xác thực JSON của LLM (B3 pipeline).
  * - Không bao giờ tự đoán số tiền khi mơ hồ hoặc từ lóng trùng đơn vị vật lý.
@@ -162,6 +184,12 @@ export function applyDeterministicRules(
     transactionDate = dateResult.transactionDate;
     dateStatus = dateResult.dateStatus;
     warnings.push(...dateResult.warnings);
+    if (dateStatus === "unknown" && isImmediatePastLeadIn(transcript)) {
+      transactionDate = getTodayVnDate(capturedAt);
+      dateStatus = "exact";
+      const idx = warnings.indexOf("DATE_UNKNOWN");
+      if (idx !== -1) warnings.splice(idx, 1);
+    }
   }
 
   // 4. Phân loại danh mục & kiểm tra xung đột mapping (D-10)
@@ -228,6 +256,17 @@ export function applyDeterministicRules(
   ) {
     // LLM không biết ngày hiện tại nên có thể hỏi lại thứ trong tuần;
     // khi server đã chuẩn hóa chính xác (không phải ngày tương lai) và đủ tiền/loại -> ready_for_review.
+    finalOutcome = "extract";
+    finalReason = "OK";
+    clarificationQuestion = null;
+  } else if (
+    raw.outcome === "clarify" &&
+    raw.reason_code === "AMBIGUOUS_SLANG" &&
+    !transcriptAmbiguity &&
+    moneyFromRaw.status === "ok" &&
+    amountVnd !== null
+  ) {
+    // Lexicon xác nhận không có danh từ ngữ cảnh mơ hồ và đã chuẩn hóa được số tiền hợp lệ -> ready_for_review.
     finalOutcome = "extract";
     finalReason = "OK";
     clarificationQuestion = null;

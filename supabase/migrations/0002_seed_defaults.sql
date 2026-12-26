@@ -115,6 +115,10 @@ WITH default_rules (match_type, pattern, category_name, category_type) AS (
     ('keyword', 'giấy vệ sinh',       'Nhà ở & Sinh hoạt',  'expense'),
     ('keyword', 'khăn giấy',          'Nhà ở & Sinh hoạt',  'expense'),
     ('keyword', 'nồi cơm điện',       'Nhà ở & Sinh hoạt',  'expense'),
+    ('keyword', 'máy giặt',           'Nhà ở & Sinh hoạt',  'expense'),
+    ('keyword', 'tủ lạnh',            'Nhà ở & Sinh hoạt',  'expense'),
+    ('keyword', 'quạt điện',          'Nhà ở & Sinh hoạt',  'expense'),
+    ('keyword', 'ấm siêu tốc',        'Nhà ở & Sinh hoạt',  'expense'),
 
     -- Sức khỏe
     ('keyword', 'thuốc',              'Sức khỏe',           'expense'),

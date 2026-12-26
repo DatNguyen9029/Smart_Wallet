@@ -135,4 +135,16 @@ describe("date-normalizer (INV-03, Asia/Ho_Chi_Minh)", () => {
       warnings: ["DATE_UNKNOWN"],
     });
   });
+
+  it("chuẩn hóa các cụm hành động vừa xong (mới đóng, vừa mua...) về hôm nay", () => {
+    const capturedAt = "2026-12-26T05:00:00.000Z";
+    for (const expr of ["mới đóng", "vừa mua", "mới ăn"]) {
+      expect(normalizeVietnameseDate(expr, capturedAt), `expr="${expr}"`).toEqual({
+        status: "ok",
+        transactionDate: "2026-12-26",
+        dateStatus: "exact",
+        warnings: [],
+      });
+    }
+  });
 });

@@ -82,4 +82,23 @@ describe("category-mapper (D-10)", () => {
     expect(res.categoryId).toBe("c-other");
     expect(res.categorySource).toBe("fallback_other");
   });
+
+  it("loại bỏ keyword ngắn bị bao hàm trọn vẹn trong cụm từ ghép dài hơn (nồi cơm điện > cơm)", () => {
+    const res = resolveCategory({
+      transcript: "Tháng trước tôi mua cái nồi cơm điện hết sáu trăm ngàn",
+      merchant: null,
+      keyword: "nồi cơm điện",
+      llmCategoryName: "Nhà ở & Sinh hoạt",
+      transactionType: "expense",
+      allowedCategories: CATEGORIES,
+      mappings: [
+        { id: "kc", matchType: "keyword", pattern: "cơm", categoryId: "c-food" },
+        { id: "kh", matchType: "keyword", pattern: "nồi cơm điện", categoryId: "c-home" },
+      ],
+    });
+    expect(res.categoryId).toBe("c-home");
+    expect(res.categorySource).toBe("keyword_mapping");
+    expect(res.mappingConflict).toBe(false);
+    expect(res.conflictCandidates).toEqual([]);
+  });
 });
