@@ -1,6 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import {
+  formatVnd,
+  formatVndInput,
+  formatVndNumber,
+  parseVndInput,
+} from "@/lib/format/currency";
 
 export interface CategoryOption {
   id: string;
@@ -138,7 +144,7 @@ export function TransactionsManager({
   function openEditForm(tx: TransactionRow) {
     setEditingId(tx.id);
     setFormType(tx.transaction_type);
-    setFormAmount(String(tx.amount_vnd));
+    setFormAmount(formatVndNumber(tx.amount_vnd));
     setFormCategoryId(tx.category_id);
     setFormDateStatus(tx.date_status);
     setFormDate(tx.transaction_date ?? todayVn);
@@ -150,8 +156,8 @@ export function TransactionsManager({
   async function handleSaveForm(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg(null);
-    const amount = Number.parseInt(formAmount.replace(/[^\d]/g, ""), 10);
-    if (!Number.isInteger(amount) || amount <= 0) {
+    const amount = parseVndInput(formAmount);
+    if (amount === null) {
       setErrorMsg("Số tiền phải là số nguyên dương (VND).");
       return;
     }
@@ -250,7 +256,7 @@ export function TransactionsManager({
           }`}
         >
           {tx.transaction_type === "income" ? "+" : "-"}
-          {tx.amount_vnd.toLocaleString("vi-VN")} đ
+          {formatVnd(tx.amount_vnd)}
         </p>
       </div>
 
@@ -413,16 +419,20 @@ export function TransactionsManager({
               Thu nhập
             </button>
           </div>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={1}
-            required
-            placeholder="Số tiền (VND)"
-            value={formAmount}
-            onChange={(e) => setFormAmount(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-          />
+          <div className="relative">
+            <input
+              type="text"
+              inputMode="numeric"
+              required
+              placeholder="Ví dụ: 50.000"
+              value={formAmount}
+              onChange={(e) => setFormAmount(formatVndInput(e.target.value))}
+              className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-3 pr-14 text-sm tabular-nums"
+            />
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">
+              VND
+            </span>
+          </div>
           <select
             value={formCategoryId}
             onChange={(e) => setFormCategoryId(e.target.value)}
@@ -495,19 +505,19 @@ export function TransactionsManager({
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-center">
               <p className="text-[10px] font-medium text-emerald-800">Thu</p>
               <p className="text-xs font-bold tabular-nums text-emerald-900">
-                +{exactIncomeTotal.toLocaleString("vi-VN")}đ
+                +{formatVnd(exactIncomeTotal)}
               </p>
             </div>
             <div className="rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-center">
               <p className="text-[10px] font-medium text-rose-800">Chi</p>
               <p className="text-xs font-bold tabular-nums text-rose-900">
-                -{exactExpenseTotal.toLocaleString("vi-VN")}đ
+                -{formatVnd(exactExpenseTotal)}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white p-2.5 text-center">
               <p className="text-[10px] font-medium text-slate-600">Dư</p>
               <p className="text-xs font-bold tabular-nums text-slate-900">
-                {(exactIncomeTotal - exactExpenseTotal).toLocaleString("vi-VN")}đ
+                {formatVnd(exactIncomeTotal - exactExpenseTotal)}
               </p>
             </div>
           </section>

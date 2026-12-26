@@ -1,6 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
+import {
+  formatVnd,
+  formatVndInput,
+  formatVndNumber,
+  parseVndInput,
+} from "@/lib/format/currency";
 import { addDaysToIsoDate } from "@/lib/rules/date-normalizer";
 import { UTF8_BOM, formatCsvCell } from "@/lib/rules/csv-exporter";
 import {
@@ -134,7 +140,7 @@ export function UserStudyWorkbench({
       }
       const d = json.data.draft;
       if (d.transactionType) setTxType(d.transactionType);
-      if (d.amountVnd) setAmount(String(d.amountVnd));
+      if (d.amountVnd) setAmount(formatVndNumber(d.amountVnd));
       if (d.categoryId) setCategoryId(d.categoryId);
       if (d.transactionDate) setDateVal(d.transactionDate);
       setStatusMsg("Đã tạo bản nháp AI — hãy kiểm tra và bấm Xác nhận lưu.");
@@ -149,7 +155,7 @@ export function UserStudyWorkbench({
   async function handleCompleteTask() {
     const completionTimeMs = Date.now() - startMsRef.current;
     const totalActions = actionCount + 1;
-    const amt = Number.parseInt(amount.replace(/[^\d]/g, ""), 10) || 0;
+    const amt = parseVndInput(amount) ?? 0;
     const catName =
       categories.find((c) => c.id === categoryId)?.name ?? "Không rõ";
 
@@ -361,7 +367,7 @@ export function UserStudyWorkbench({
                 </strong>{" "}
                 · Số tiền:{" "}
                 <strong>
-                  {currentScenario.amountVnd.toLocaleString("vi-VN")} đ
+                  {formatVnd(currentScenario.amountVnd)}
                 </strong>
               </li>
               <li>
@@ -431,17 +437,23 @@ export function UserStudyWorkbench({
                   <option value="expense">Chi tiêu</option>
                   <option value="income">Thu nhập</option>
                 </select>
-                <input
-                  type="number"
-                  placeholder="Số tiền VND"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  onBlur={() => {
-                    bumpAction();
-                    if (currentMethod === "voice") setEditCount((c) => c + 1);
-                  }}
-                  className="rounded-lg border border-slate-300 px-2.5 py-2 text-sm"
-                />
+                <div className="relative">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="Ví dụ: 50.000"
+                    value={amount}
+                    onChange={(e) => setAmount(formatVndInput(e.target.value))}
+                    onBlur={() => {
+                      bumpAction();
+                      if (currentMethod === "voice") setEditCount((c) => c + 1);
+                    }}
+                    className="w-full rounded-lg border border-slate-300 py-2 pl-2.5 pr-12 text-sm tabular-nums"
+                  />
+                  <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-500">
+                    VND
+                  </span>
+                </div>
                 <select
                   value={categoryId}
                   onChange={(e) => {

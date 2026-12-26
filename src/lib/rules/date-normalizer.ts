@@ -84,6 +84,47 @@ const YESTERDAY_PATTERNS = [
 
 const TWO_DAYS_AGO_PATTERNS = ["hôm kia", "hôm trước nữa"] as const;
 
+const WEEKDAY_PATTERNS: ReadonlyArray<{
+  isoDow: number;
+  aliases: readonly string[];
+}> = [
+  { isoDow: 1, aliases: ["thứ hai", "thứ 2", "t2"] },
+  { isoDow: 2, aliases: ["thứ ba", "thứ 3", "t3"] },
+  { isoDow: 3, aliases: ["thứ tư", "thứ bốn", "thứ 4", "t4"] },
+  { isoDow: 4, aliases: ["thứ năm", "thứ 5", "t5"] },
+  { isoDow: 5, aliases: ["thứ sáu", "thứ 6", "t6"] },
+  { isoDow: 6, aliases: ["thứ bảy", "thứ bẩy", "thứ 7", "t7"] },
+  { isoDow: 7, aliases: ["chủ nhật", "chúa nhật", "cn"] },
+];
+
+const WEEKDAY_FUTURE_QUALIFIERS = [
+  "tuần sau",
+  "tuần tới",
+  "tới",
+  "sau",
+] as const;
+
+const WEEKDAY_LAST_WEEK_QUALIFIERS = ["tuần trước", "tuần rồi"] as const;
+
+const WEEKDAY_THIS_WEEK_QUALIFIERS = ["tuần này", "này"] as const;
+
+const WEEKDAY_RECENT_PAST_QUALIFIERS = ["vừa rồi", "vừa qua", "rồi"] as const;
+
+function getIsoWeekday(isoDate: string): number {
+  const [y, m, d] = isoDate.split("-").map((n) => Number.parseInt(n, 10));
+  const jsDow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return jsDow === 0 ? 7 : jsDow;
+}
+
+function findMentionedWeekday(expr: string): number | null {
+  for (const entry of WEEKDAY_PATTERNS) {
+    if (entry.aliases.some((alias) => hasPhrase(expr, alias))) {
+      return entry.isoDow;
+    }
+  }
+  return null;
+}
+
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -175,6 +216,69 @@ export function normalizeVietnameseDate(
       errorCode: "FUTURE_DATE_BLOCKED",
       message:
         "Không thể ghi nhận giao dịch ở ngày tương lai. Vui lòng chọn ngày hôm nay hoặc trước đó.",
+    };
+  }
+
+  // 1b. Nhận diện thứ trong tuần tiếng Việt (đặt TRƯỚC VAGUE_PAST để giữ "thứ X tuần trước/rồi")
+  const mentionedWeekday = findMentionedWeekday(expr);
+  if (mentionedWeekday !== null) {
+    if (WEEKDAY_FUTURE_QUALIFIERS.some((q) => hasPhrase(expr, q))) {
+      return {
+        status: "future_blocked",
+        errorCode: "FUTURE_DATE_BLOCKED",
+        message:
+          "Không thể ghi nhận giao dịch ở ngày tương lai. Vui lòng chọn ngày hôm nay hoặc trước đó.",
+      };
+    }
+
+    const todayIsoDow = getIsoWeekday(todayVn);
+    const mondayOfThisWeek = addDaysToIsoDate(todayVn, -(todayIsoDow - 1));
+
+    if (WEEKDAY_LAST_WEEK_QUALIFIERS.some((q) => hasPhrase(expr, q))) {
+      return {
+        status: "ok",
+        transactionDate: addDaysToIsoDate(
+          mondayOfThisWeek,
+          -7 + (mentionedWeekday - 1)
+        ),
+        dateStatus: "exact",
+        warnings: [],
+      };
+    }
+
+    if (WEEKDAY_THIS_WEEK_QUALIFIERS.some((q) => hasPhrase(expr, q))) {
+      const candidate = addDaysToIsoDate(
+        mondayOfThisWeek,
+        mentionedWeekday - 1
+      );
+      if (candidate > todayVn) {
+        return {
+          status: "future_blocked",
+          errorCode: "FUTURE_DATE_BLOCKED",
+          message:
+            "Không thể ghi nhận giao dịch ở ngày tương lai. Vui lòng chọn ngày hôm nay hoặc trước đó.",
+        };
+      }
+      return {
+        status: "ok",
+        transactionDate: candidate,
+        dateStatus: "exact",
+        warnings: [],
+      };
+    }
+
+    let diff = (todayIsoDow - mentionedWeekday + 7) % 7;
+    if (
+      diff === 0 &&
+      WEEKDAY_RECENT_PAST_QUALIFIERS.some((q) => hasPhrase(expr, q))
+    ) {
+      diff = 7;
+    }
+    return {
+      status: "ok",
+      transactionDate: addDaysToIsoDate(todayVn, -diff),
+      dateStatus: "exact",
+      warnings: [],
     };
   }
 

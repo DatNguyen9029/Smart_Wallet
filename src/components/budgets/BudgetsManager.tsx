@@ -1,6 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import {
+  formatVnd,
+  formatVndInput,
+  parseVndInput,
+} from "@/lib/format/currency";
 
 interface ExpenseCategory {
   id: string;
@@ -68,8 +73,8 @@ export function BudgetsManager({
     e.preventDefault();
     setErrorMsg(null);
     setInfoMsg(null);
-    const limit = Number.parseInt(limitInput.replace(/[^\d]/g, ""), 10);
-    if (!Number.isInteger(limit) || limit <= 0) {
+    const limit = parseVndInput(limitInput);
+    if (limit === null) {
       setErrorMsg("Hạn mức phải là số nguyên dương (VND).");
       return;
     }
@@ -157,16 +162,20 @@ export function BudgetsManager({
             </option>
           ))}
         </select>
-        <input
-          type="number"
-          inputMode="numeric"
-          min={1}
-          required
-          placeholder="Hạn mức VND (vd: 2000000)"
-          value={limitInput}
-          onChange={(e) => setLimitInput(e.target.value)}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-        />
+        <div className="relative">
+          <input
+            type="text"
+            inputMode="numeric"
+            required
+            placeholder="Hạn mức (vd: 2.000.000)"
+            value={limitInput}
+            onChange={(e) => setLimitInput(formatVndInput(e.target.value))}
+            className="w-full rounded-lg border border-slate-300 py-2 pl-3 pr-14 text-sm tabular-nums"
+          />
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">
+            VND
+          </span>
+        </div>
         <button
           type="submit"
           disabled={saving}
@@ -229,8 +238,8 @@ export function BudgetsManager({
                 <div className="flex items-center justify-between text-xs text-slate-600">
                   <span>
                     Đã chi:{" "}
-                    <strong>{item.spentVnd.toLocaleString("vi-VN")} đ</strong> /{" "}
-                    {item.limitVnd.toLocaleString("vi-VN")} đ
+                    <strong>{formatVnd(item.spentVnd)}</strong> /{" "}
+                    {formatVnd(item.limitVnd)}
                   </span>
                   <button
                     type="button"

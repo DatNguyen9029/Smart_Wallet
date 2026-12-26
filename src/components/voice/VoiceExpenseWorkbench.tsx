@@ -2,6 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  formatVnd,
+  formatVndInput,
+  formatVndNumber,
+  parseVndInput,
+} from "@/lib/format/currency";
 import { prepareAudioForStt } from "@/lib/pwa/audio-processor";
 import {
   MAX_CLIENT_AUDIO_BYTES,
@@ -318,7 +324,9 @@ export function VoiceExpenseWorkbench({
       const nextType = payload.draft.transactionType ?? "expense";
       setEditType(nextType);
       setEditAmount(
-        payload.draft.amountVnd !== null ? String(payload.draft.amountVnd) : ""
+        payload.draft.amountVnd !== null
+          ? formatVndNumber(payload.draft.amountVnd)
+          : ""
       );
 
       const matchedCat =
@@ -618,8 +626,8 @@ export function VoiceExpenseWorkbench({
     if (!currentResult) return;
     setErrorMsg(null);
 
-    const parsedAmount = Number.parseInt(editAmount.replace(/[^\d]/g, ""), 10);
-    if (!Number.isInteger(parsedAmount) || parsedAmount <= 0) {
+    const parsedAmount = parseVndInput(editAmount);
+    if (parsedAmount === null) {
       setErrorMsg("Vui lòng nhập số tiền nguyên dương (VND).");
       return;
     }
@@ -772,7 +780,7 @@ export function VoiceExpenseWorkbench({
               : "Đã xác nhận và lưu giao dịch thành công"}
           </p>
           <p className="mt-1 text-xl font-bold">
-            {savedSummary.amountVnd.toLocaleString("vi-VN")} đ
+            {formatVnd(savedSummary.amountVnd)}
           </p>
           {savedSummary.note && (
             <p className="mt-0.5 text-sm text-emerald-800">
@@ -1149,17 +1157,20 @@ export function VoiceExpenseWorkbench({
               >
                 Số tiền (VND — số nguyên dương)
               </label>
-              <input
-                id="draft-amount"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                step={1}
-                value={editAmount}
-                onChange={(e) => setEditAmount(e.target.value)}
-                placeholder="Ví dụ: 10000"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
-              />
+              <div className="relative">
+                <input
+                  id="draft-amount"
+                  type="text"
+                  inputMode="numeric"
+                  value={editAmount}
+                  onChange={(e) => setEditAmount(formatVndInput(e.target.value))}
+                  placeholder="Ví dụ: 50.000"
+                  className="w-full rounded-xl border border-slate-300 py-2 pl-3.5 pr-14 text-sm font-semibold tabular-nums text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+                />
+                <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">
+                  VND
+                </span>
+              </div>
             </div>
 
             <div>

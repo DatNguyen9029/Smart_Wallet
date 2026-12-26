@@ -69,4 +69,70 @@ describe("date-normalizer (INV-03, Asia/Ho_Chi_Minh)", () => {
       warnings: [],
     });
   });
+
+  it("chuẩn hóa đúng các cách nói thứ trong tuần tiếng Việt (INV-03)", () => {
+    // 2026-12-26 là Thứ Bảy (isoDow=6)
+    const satCaptured = "2026-12-26T05:00:00.000Z";
+    for (const expr of ["hôm thứ năm này", "thứ 5 tuần này", "tối thứ 5 này"]) {
+      expect(normalizeVietnameseDate(expr, satCaptured), `expr="${expr}"`).toEqual({
+        status: "ok",
+        transactionDate: "2026-12-24",
+        dateStatus: "exact",
+        warnings: [],
+      });
+    }
+
+    expect(normalizeVietnameseDate("thứ năm tuần trước", satCaptured)).toEqual({
+      status: "ok",
+      transactionDate: "2026-12-17",
+      dateStatus: "exact",
+      warnings: [],
+    });
+    expect(normalizeVietnameseDate("chủ nhật tuần rồi", satCaptured)).toEqual({
+      status: "ok",
+      transactionDate: "2026-12-20",
+      dateStatus: "exact",
+      warnings: [],
+    });
+
+    // 2026-12-22 là Thứ Ba (isoDow=2)
+    const tueCaptured = "2026-12-22T05:00:00.000Z";
+    expect(normalizeVietnameseDate("hôm thứ năm", tueCaptured)).toEqual({
+      status: "ok",
+      transactionDate: "2026-12-17",
+      dateStatus: "exact",
+      warnings: [],
+    });
+    expect(normalizeVietnameseDate("thứ sáu tuần này", tueCaptured)).toMatchObject({
+      status: "future_blocked",
+      errorCode: "FUTURE_DATE_BLOCKED",
+    });
+    expect(normalizeVietnameseDate("thứ năm tới", tueCaptured)).toMatchObject({
+      status: "future_blocked",
+      errorCode: "FUTURE_DATE_BLOCKED",
+    });
+
+    // 2026-12-24 là Thứ Năm (isoDow=4)
+    const thuCaptured = "2026-12-24T05:00:00.000Z";
+    expect(normalizeVietnameseDate("thứ năm vừa rồi", thuCaptured)).toEqual({
+      status: "ok",
+      transactionDate: "2026-12-17",
+      dateStatus: "exact",
+      warnings: [],
+    });
+    expect(normalizeVietnameseDate("sáng thứ năm", thuCaptured)).toEqual({
+      status: "ok",
+      transactionDate: "2026-12-24",
+      dateStatus: "exact",
+      warnings: [],
+    });
+
+    // "tuần rồi" không kèm thứ vẫn phải là unknown
+    expect(normalizeVietnameseDate("tuần rồi", satCaptured)).toEqual({
+      status: "ok",
+      transactionDate: null,
+      dateStatus: "unknown",
+      warnings: ["DATE_UNKNOWN"],
+    });
+  });
 });

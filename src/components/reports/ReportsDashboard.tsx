@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { formatVnd } from "@/lib/format/currency";
 
 interface CategoryBreakdownItem {
   categoryId: string;
@@ -101,19 +102,19 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
               <p className="text-[11px] font-medium text-emerald-800">Tổng thu</p>
               <p className="mt-1 text-sm font-bold tabular-nums text-emerald-900">
-                {report.totalIncomeVnd.toLocaleString("vi-VN")} đ
+                {formatVnd(report.totalIncomeVnd)}
               </p>
             </div>
             <div className="rounded-xl border border-rose-200 bg-rose-50 p-3">
               <p className="text-[11px] font-medium text-rose-800">Tổng chi</p>
               <p className="mt-1 text-sm font-bold tabular-nums text-rose-900">
-                {report.totalExpenseVnd.toLocaleString("vi-VN")} đ
+                {formatVnd(report.totalExpenseVnd)}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white p-3">
               <p className="text-[11px] font-medium text-slate-600">Chênh lệch</p>
               <p className="mt-1 text-sm font-bold tabular-nums text-slate-900">
-                {report.netVnd.toLocaleString("vi-VN")} đ
+                {formatVnd(report.netVnd)}
               </p>
             </div>
           </section>
@@ -121,8 +122,8 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
           {report.unknownCount > 0 && (
             <section className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
               <strong>Giao dịch chưa xác định ngày ({report.unknownCount}):</strong>{" "}
-              Chi {report.unknownExpenseVnd.toLocaleString("vi-VN")} đ · Thu{" "}
-              {report.unknownIncomeVnd.toLocaleString("vi-VN")} đ —{" "}
+              Chi {formatVnd(report.unknownExpenseVnd)} · Thu{" "}
+              {formatVnd(report.unknownIncomeVnd)} —{" "}
               <em>không cộng vào tổng tháng ở trên</em>.
             </section>
           )}
@@ -145,7 +146,7 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
                         {item.categoryName} ({item.count})
                       </span>
                       <span className="font-semibold tabular-nums text-slate-900">
-                        {item.totalVnd.toLocaleString("vi-VN")} đ ·{" "}
+                        {formatVnd(item.totalVnd)} ·{" "}
                         {item.percent}%
                       </span>
                     </div>
@@ -191,7 +192,7 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
                 return (
                   <div
                     key={d.date}
-                    title={`${d.date}: Thu ${d.incomeVnd.toLocaleString("vi-VN")}đ | Chi ${d.expenseVnd.toLocaleString("vi-VN")}đ`}
+                    title={`${d.date}: Thu ${formatVnd(d.incomeVnd)} | Chi ${formatVnd(d.expenseVnd)}`}
                     className="flex h-full min-w-[10px] flex-1 flex-col items-center justify-end gap-1"
                   >
                     <div className="flex h-full w-full items-end justify-center gap-[1px]">
