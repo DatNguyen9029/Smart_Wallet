@@ -9,6 +9,7 @@ export interface ReportTransactionInput {
   amountVnd: number;
   categoryId: string;
   categoryName: string;
+  categoryIcon?: string | null;
   transactionDate: string | null;
   dateStatus: "exact" | "unknown";
 }
@@ -16,6 +17,7 @@ export interface ReportTransactionInput {
 export interface CategoryBreakdownItem {
   categoryId: string;
   categoryName: string;
+  categoryIcon?: string | null;
   totalVnd: number;
   percent: number;
   count: number;
@@ -60,7 +62,13 @@ export function computeMonthlyReport(
 
   const categoryMap = new Map<
     string,
-    { categoryId: string; categoryName: string; totalVnd: number; count: number }
+    {
+      categoryId: string;
+      categoryName: string;
+      categoryIcon: string | null;
+      totalVnd: number;
+      count: number;
+    }
   >();
 
   const daysInMonth = getDaysInMonth(monthKey);
@@ -92,9 +100,13 @@ export function computeMonthlyReport(
       const catEntry = categoryMap.get(tx.categoryId) ?? {
         categoryId: tx.categoryId,
         categoryName: tx.categoryName,
+        categoryIcon: tx.categoryIcon ?? null,
         totalVnd: 0,
         count: 0,
       };
+      if (!catEntry.categoryIcon && tx.categoryIcon) {
+        catEntry.categoryIcon = tx.categoryIcon;
+      }
       catEntry.totalVnd += tx.amountVnd;
       catEntry.count += 1;
       categoryMap.set(tx.categoryId, catEntry);

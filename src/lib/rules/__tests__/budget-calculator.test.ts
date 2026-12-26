@@ -20,6 +20,7 @@ describe("budget-calculator (SPEC.md §5.3)", () => {
           id: "b1",
           categoryId: "c-food",
           categoryName: "Ăn uống",
+          categoryIcon: "utensils",
           monthKey: "2026-12",
           limitVnd: 1_000_000,
         },
@@ -63,6 +64,7 @@ describe("budget-calculator (SPEC.md §5.3)", () => {
       remainingVnd: 200_000,
       percent: 80,
       alertLevel: "warning_80",
+      categoryIcon: "utensils",
     });
   });
 });

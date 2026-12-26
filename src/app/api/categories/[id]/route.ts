@@ -4,6 +4,11 @@ import {
   createSuccessResponse,
 } from "@/lib/api/errors";
 import {
+  CATEGORY_ICON_KEYS,
+  resolveCategoryIconKey,
+} from "@/lib/categories/icon-catalog";
+import { isMissingSchemaFeatureError } from "@/lib/supabase/schema-compat";
+import {
   createServerSupabaseClient,
   getServerAuthContext,
 } from "@/lib/supabase/server";
@@ -12,9 +17,14 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const uuidSchema = z.string().uuid();
-const renameSchema = z.object({
-  name: z.string().trim().min(1).max(60),
-});
+const updateCategorySchema = z
+  .object({
+    name: z.string().trim().min(1).max(60).optional(),
+    icon: z.enum(CATEGORY_ICON_KEYS).optional(),
+  })
+  .refine((val) => val.name !== undefined || val.icon !== undefined, {
+    message: "Cần cung cấp tên hoặc icon để cập nhật.",
+  });
 
 export async function PATCH(
   request: Request,
@@ -56,11 +66,11 @@ export async function PATCH(
     });
   }
 
-  const parsed = renameSchema.safeParse(body);
+  const parsed = updateCategorySchema.safeParse(body);
   if (!parsed.success) {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Tên danh mục phải từ 1–60 ký tự.",
+      message: "Tên danh mục (1–60 ký tự) hoặc icon không hợp lệ.",
       retryable: false,
     });
   }
@@ -74,26 +84,78 @@ export async function PATCH(
     });
   }
 
-  const { data, error } = await supabase
+  const updatePayload: { name?: string; icon?: string } = {};
+  if (parsed.data.name !== undefined) updatePayload.name = parsed.data.name;
+  if (parsed.data.icon !== undefined) updatePayload.icon = parsed.data.icon;
+
+  const updateRes = await supabase
     .from("categories")
-    .update({ name: parsed.data.name })
+    .update(updatePayload)
     .eq("id", id)
     .eq("user_id", auth.userId)
     .eq("is_default", false)
-    .select("id, name, type, is_default")
+    .select("id, name, type, is_default, icon")
     .maybeSingle();
 
-  if (error) {
+  if (updateRes.error) {
+    if (isMissingSchemaFeatureError(updateRes.error)) {
+      if (parsed.data.name === undefined) {
+        return createSuccessResponse({
+          category: { id, icon: parsed.data.icon },
+          iconPersisted: false,
+        });
+      }
+      const fallbackRes = await supabase
+        .from("categories")
+        .update({ name: parsed.data.name })
+        .eq("id", id)
+        .eq("user_id", auth.userId)
+        .eq("is_default", false)
+        .select("id, name, type, is_default")
+        .maybeSingle();
+
+      if (fallbackRes.error) {
+        return createErrorResponse({
+          code: fallbackRes.error.code === "23505" ? "VALIDATION_ERROR" : "INTERNAL_ERROR",
+          message:
+            fallbackRes.error.code === "23505"
+              ? "Tên danh mục đã tồn tại."
+              : "Không thể sửa danh mục.",
+          retryable: false,
+        });
+      }
+      if (!fallbackRes.data) {
+        return createErrorResponse({
+          code: "FORBIDDEN",
+          message: "Không thể sửa danh mục mặc định hoặc không thuộc quyền sở hữu.",
+          retryable: false,
+        });
+      }
+      return createSuccessResponse({
+        category: {
+          ...fallbackRes.data,
+          icon:
+            parsed.data.icon ??
+            resolveCategoryIconKey(
+              null,
+              String(fallbackRes.data.name),
+              fallbackRes.data.type === "income" ? "income" : "expense"
+            ),
+        },
+        iconPersisted: false,
+      });
+    }
+
     return createErrorResponse({
-      code: error.code === "23505" ? "VALIDATION_ERROR" : "INTERNAL_ERROR",
+      code: updateRes.error.code === "23505" ? "VALIDATION_ERROR" : "INTERNAL_ERROR",
       message:
-        error.code === "23505"
+        updateRes.error.code === "23505"
           ? "Tên danh mục đã tồn tại."
           : "Không thể sửa danh mục.",
       retryable: false,
     });
   }
-  if (!data) {
+  if (!updateRes.data) {
     return createErrorResponse({
       code: "FORBIDDEN",
       message: "Không thể sửa danh mục mặc định hoặc không thuộc quyền sở hữu.",
@@ -101,7 +163,17 @@ export async function PATCH(
     });
   }
 
-  return createSuccessResponse({ category: data });
+  return createSuccessResponse({
+    category: {
+      ...updateRes.data,
+      icon: resolveCategoryIconKey(
+        typeof updateRes.data.icon === "string" ? updateRes.data.icon : null,
+        String(updateRes.data.name),
+        updateRes.data.type === "income" ? "income" : "expense"
+      ),
+    },
+    iconPersisted: true,
+  });
 }
 
 export async function DELETE(

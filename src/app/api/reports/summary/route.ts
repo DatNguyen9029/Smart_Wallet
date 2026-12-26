@@ -3,8 +3,10 @@ import {
   createErrorResponse,
   createSuccessResponse,
 } from "@/lib/api/errors";
+import { resolveCategoryIconKey } from "@/lib/categories/icon-catalog";
 import { getTodayVnDate } from "@/lib/rules/date-normalizer";
 import { computeMonthlyReport } from "@/lib/rules/report-calculator";
+import { isMissingSchemaFeatureError } from "@/lib/supabase/schema-compat";
 import {
   createServerSupabaseClient,
   getServerAuthContext,
@@ -51,32 +53,69 @@ export async function GET(request: Request) {
     });
   }
 
-  const { data, error } = await supabase
+  const withIconRes = await supabase
     .from("transactions")
     .select(
-      "transaction_type, amount_vnd, category_id, transaction_date, date_status, categories(name)"
+      "transaction_type, amount_vnd, category_id, transaction_date, date_status, categories(name, icon)"
     );
 
-  if (error) {
-    return createErrorResponse({
-      code: "INTERNAL_ERROR",
-      message: "Không thể tải dữ liệu thống kê.",
-      retryable: true,
-    });
+  let rawRows: Array<{
+    transaction_type: unknown;
+    amount_vnd: unknown;
+    category_id: unknown;
+    transaction_date: unknown;
+    date_status: unknown;
+    categories: unknown;
+  }> = [];
+
+  if (withIconRes.error) {
+    if (!isMissingSchemaFeatureError(withIconRes.error)) {
+      return createErrorResponse({
+        code: "INTERNAL_ERROR",
+        message: "Không thể tải dữ liệu thống kê.",
+        retryable: true,
+      });
+    }
+    const fallbackRes = await supabase
+      .from("transactions")
+      .select(
+        "transaction_type, amount_vnd, category_id, transaction_date, date_status, categories(name)"
+      );
+    if (fallbackRes.error) {
+      return createErrorResponse({
+        code: "INTERNAL_ERROR",
+        message: "Không thể tải dữ liệu thống kê.",
+        retryable: true,
+      });
+    }
+    rawRows = fallbackRes.data ?? [];
+  } else {
+    rawRows = withIconRes.data ?? [];
   }
 
-  const inputs = (data ?? []).map((row) => {
-    const cat = Array.isArray(row.categories)
+  const inputs = rawRows.map((row) => {
+    const catRaw = Array.isArray(row.categories)
       ? row.categories[0]
       : row.categories;
+    const cat =
+      catRaw && typeof catRaw === "object"
+        ? (catRaw as { name?: unknown; icon?: unknown })
+        : null;
+    const catName = cat?.name ? String(cat.name) : "Không rõ";
+    const txType =
+      row.transaction_type === "income"
+        ? ("income" as const)
+        : ("expense" as const);
     return {
-      transactionType:
-        row.transaction_type === "income"
-          ? ("income" as const)
-          : ("expense" as const),
+      transactionType: txType,
       amountVnd: Number(row.amount_vnd),
       categoryId: String(row.category_id),
-      categoryName: cat?.name ? String(cat.name) : "Không rõ",
+      categoryName: catName,
+      categoryIcon: resolveCategoryIconKey(
+        typeof cat?.icon === "string" ? cat.icon : null,
+        catName,
+        txType
+      ),
       transactionDate: row.transaction_date
         ? String(row.transaction_date)
         : null,

@@ -26,6 +26,7 @@ describe("report-calculator (SPEC.md §5.4)", () => {
           amountVnd: 200_000,
           categoryId: "c-move",
           categoryName: "Di chuyển",
+          categoryIcon: "car",
           transactionDate: "2026-12-10",
           dateStatus: "exact",
         },
@@ -50,6 +51,7 @@ describe("report-calculator (SPEC.md §5.4)", () => {
     expect(summary.dailySeries).toHaveLength(31);
     expect(summary.expenseByCategory[0]).toMatchObject({
       categoryId: "c-move",
+      categoryIcon: "car",
       totalVnd: 200_000,
     });
   });
