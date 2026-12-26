@@ -4,8 +4,8 @@ import {
   createSuccessResponse,
 } from "@/lib/api/errors";
 import { isResearchCollectionEnabled } from "@/lib/env";
+import { getResearchBatchByIndex } from "@/lib/research/prompt-bank";
 import {
-  DEV_PILOT_PROMPT_SET,
   generateParticipantCode,
   generateWithdrawalCode,
   hashWithdrawalCode,
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
       message:
-        "Cổng thu thập nghiên cứu đang tạm khóa chờ GVHD xác nhận đồng thuận (S-03) và điều khoản Vercel Hobby (S-04).",
+        "Cổng thu thập nghiên cứu đang tạm khóa (chưa bật biến môi trường RESEARCH_COLLECTION_ENABLED).",
       retryable: false,
     });
   }
@@ -62,6 +62,14 @@ export async function POST(request: Request) {
 
   try {
     const admin = createAdminSupabaseClient();
+    const { count } = await admin
+      .schema("research")
+      .from("participants")
+      .select("participant_code", { count: "exact", head: true })
+      .is("withdrawn_at", null);
+
+    const assignedBatch = getResearchBatchByIndex(count ?? 0);
+
     const { error } = await admin
       .schema("research")
       .from("participants")
@@ -72,7 +80,7 @@ export async function POST(request: Request) {
         consent_research_accepted: parsed.data.consent_research_accepted,
         age_18_confirmed: true,
         accent_region: parsed.data.accent_region ?? null,
-        split: "pilot",
+        split: assignedBatch.split,
       });
 
     if (error) {
@@ -88,7 +96,9 @@ export async function POST(request: Request) {
         participantCode,
         withdrawalCode, // chỉ trả 1 lần duy nhất!
         consentResearchAccepted: parsed.data.consent_research_accepted,
-        prompts: DEV_PILOT_PROMPT_SET,
+        split: assignedBatch.split,
+        batchIndex: assignedBatch.batchIndex,
+        prompts: assignedBatch.prompts,
       },
       201
     );

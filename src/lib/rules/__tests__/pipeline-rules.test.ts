@@ -209,4 +209,54 @@ describe("pipeline-rules (Zod + B3 deterministic engine)", () => {
     expect(blockedFuture.warnings).toContain("FUTURE_DATE_BLOCKED");
     expect(blockedFuture.draft.transactionDate).toBeNull();
   });
+
+  it("nâng AMBIGUOUS_SLANG hợp lệ (một chai rưỡi không mơ hồ) và chuẩn hóa 'Mới đóng ... tháng mười hai' về hôm nay", () => {
+    const slangRes = applyDeterministicRules({
+      raw: {
+        outcome: "clarify",
+        reason_code: "AMBIGUOUS_SLANG",
+        transaction_type: "expense",
+        amount_raw: "một chai rưỡi",
+        amount_vnd: 1500000,
+        date_expression: "hôm kia",
+        category_name: "Di chuyển",
+        merchant: null,
+        keyword: "sửa phanh xe",
+        note: "Sửa bộ phanh xe máy",
+        clarification_question: "Bạn sửa xe hết bao nhiêu tiền?",
+      },
+      transcript: "Hôm kia sửa bộ phanh xe máy hết một chai rưỡi lận",
+      capturedAt: "2026-12-26T05:00:00.000Z",
+      allowedCategories: CATS,
+      mappings: MAPS,
+    });
+    expect(slangRes.pipelineStatus).toBe("ready_for_review");
+    expect(slangRes.outcome).toBe("extract");
+    expect(slangRes.reasonCode).toBe("OK");
+    expect(slangRes.draft.amountVnd).toBe(1500000);
+    expect(slangRes.draft.transactionDate).toBe("2026-12-24");
+
+    const wifiRes = applyDeterministicRules({
+      raw: {
+        outcome: "extract",
+        reason_code: "OK",
+        transaction_type: "expense",
+        amount_raw: "hai trăm hai mươi ngàn",
+        amount_vnd: 220000,
+        date_expression: "tháng mười hai",
+        category_name: "Chi khác",
+        merchant: null,
+        keyword: "wifi",
+        note: "Đóng tiền mạng wifi",
+        clarification_question: null,
+      },
+      transcript: "Mới đóng tiền mạng wifi tháng mười hai hai trăm hai mươi ngàn",
+      capturedAt: "2026-12-26T05:00:00.000Z",
+      allowedCategories: CATS,
+      mappings: MAPS,
+    });
+    expect(wifiRes.pipelineStatus).toBe("ready_for_review");
+    expect(wifiRes.draft.transactionDate).toBe("2026-12-26");
+    expect(wifiRes.draft.dateStatus).toBe("exact");
+  });
 });
