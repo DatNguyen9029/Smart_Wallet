@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
+import { CategoryIconBadge } from "@/components/categories/CategoryIconBadge";
 import { formatVnd } from "@/lib/format/currency";
 import {
   getCategoryColor,
@@ -32,7 +33,7 @@ export function CategoryDonutChart({
   return (
     <div className="space-y-4">
       <div
-        className="evil-dot-grid relative mx-auto h-60 w-full min-w-0 rounded-xl border border-slate-100 bg-slate-50/40"
+        className="relative mx-auto h-60 w-full min-w-0 rounded-xl border border-slate-100 bg-slate-50/50"
         onMouseLeave={() => setActiveIndex(null)}
       >
         <ResponsiveContainer width="100%" height="100%">
@@ -73,11 +74,20 @@ export function CategoryDonutChart({
           </PieChart>
         </ResponsiveContainer>
 
-        {/* Interactive center readout replaces overlapping floating tooltip */}
+        {/* Interactive center readout with category icon */}
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-12 text-center">
           {activeItem && activeColor ? (
-            <div key={activeItem.categoryId} className="t-page-enter space-y-0.5">
-              <span className="inline-flex max-w-[116px] items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-600">
+            <div
+              key={activeItem.categoryId}
+              className="t-page-enter flex flex-col items-center space-y-1"
+            >
+              <CategoryIconBadge
+                icon={activeItem.categoryIcon}
+                categoryName={activeItem.categoryName}
+                categoryType="expense"
+                size="xs"
+              />
+              <span className="inline-flex max-w-[116px] items-center justify-center gap-1 text-[11px] font-semibold text-slate-600">
                 <span
                   className="h-2 w-2 shrink-0 rounded-full"
                   style={{ backgroundColor: activeColor }}
@@ -134,11 +144,15 @@ export function CategoryDonutChart({
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="flex min-w-0 items-center gap-2 font-medium text-slate-800">
-                    <span
-                      className="h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: color }}
+                    <CategoryIconBadge
+                      icon={item.categoryIcon}
+                      categoryName={item.categoryName}
+                      categoryType="expense"
+                      size="xs"
                     />
-                    <span className="truncate">{item.categoryName}</span>
+                    <span className="truncate font-semibold">
+                      {item.categoryName}
+                    </span>
                     <span className="shrink-0 text-[11px] text-slate-400">
                       ({item.count})
                     </span>

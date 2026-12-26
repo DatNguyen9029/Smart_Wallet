@@ -57,6 +57,7 @@ export default async function HomePage() {
           <SignOutButton />
         ) : (
           <Link
+            id="btn-home-login-header"
             href="/login"
             className="t-press rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800"
           >
@@ -73,12 +74,13 @@ export default async function HomePage() {
             Quản lý chi tiêu bằng giọng nói tiếng Việt
           </h2>
           <p className="text-sm leading-relaxed text-slate-600">
-            Ghi âm ngắn 3–7 giây, AI trích xuất thành{" "}
+            Ghi âm ngắn 3–7 giây kèm <strong>chữ hiện trực tiếp</strong>, AI trích xuất thành{" "}
             <strong>bản nháp</strong> để bạn kiểm tra, chỉnh sửa và xác nhận
             trước khi lưu dữ liệu.
           </p>
           <div className="pt-1">
             <Link
+              id="btn-home-login-cta"
               href="/login"
               className="t-press inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800"
             >

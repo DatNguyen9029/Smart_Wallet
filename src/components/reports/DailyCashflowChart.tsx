@@ -12,6 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { SlidingTabs } from "@/components/ui/SlidingTabs";
 import { formatVnd } from "@/lib/format/currency";
 import { formatVnDateWithWeekday } from "@/lib/format/date";
 import {
@@ -72,33 +73,20 @@ export function DailyCashflowChart({ data }: { data: DailySeriesItem[] }) {
           </span>
         </div>
 
-        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-semibold">
-          <button
-            type="button"
-            onClick={() => setChartMode("area")}
-            className={`t-press rounded-md px-2.5 py-1 ${
-              chartMode === "area"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            Miền (Area)
-          </button>
-          <button
-            type="button"
-            onClick={() => setChartMode("bar")}
-            className={`t-press rounded-md px-2.5 py-1 ${
-              chartMode === "bar"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            Cột (Bar)
-          </button>
-        </div>
+        <SlidingTabs
+          size="sm"
+          ariaLabel="Chuyển loại biểu đồ dòng tiền"
+          value={chartMode}
+          onChange={setChartMode}
+          className="w-44"
+          items={[
+            { value: "area", label: "Miền" },
+            { value: "bar", label: "Cột" },
+          ]}
+        />
       </div>
 
-      <div className="evil-dot-grid h-56 w-full min-w-0 rounded-xl border border-slate-100 bg-slate-50/40 pt-2 pr-2">
+      <div className="h-56 w-full min-w-0 rounded-xl border border-slate-100 bg-slate-50/50 pt-2 pr-2">
         <ResponsiveContainer width="100%" height="100%">
           {chartMode === "area" ? (
             <AreaChart

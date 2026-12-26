@@ -30,8 +30,8 @@ export function AppShellNav({ isAdmin, children }: AppShellNavProps) {
   const pathname = usePathname();
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-22">
-      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <div className="min-h-screen pb-24">
+      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-lg items-center justify-between gap-2 px-4 py-3">
           <Link href="/" className="t-press flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-600 to-emerald-600 text-white shadow-sm shadow-teal-600/20">
@@ -50,7 +50,7 @@ export function AppShellNav({ isAdmin, children }: AppShellNavProps) {
             {isAdmin && (
               <Link
                 href="/admin"
-                className="t-press inline-flex items-center gap-1 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100"
+                className="t-press inline-flex items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100"
               >
                 <ShieldCheck className="h-3.5 w-3.5" />
                 Admin
@@ -69,9 +69,9 @@ export function AppShellNav({ isAdmin, children }: AppShellNavProps) {
 
       <nav
         aria-label="Điều hướng chính"
-        className="fixed bottom-0 left-0 right-0 z-20 border-t border-slate-200/90 bg-white/92 backdrop-blur-md"
+        className="fixed right-0 bottom-0 left-0 z-20 border-t border-slate-200/85 bg-white/92 pb-[max(0.375rem,env(safe-area-inset-bottom))] backdrop-blur-md"
       >
-        <ul className="mx-auto grid w-full max-w-lg grid-cols-5 px-1.5 py-1.5">
+        <ul className="mx-auto grid w-full max-w-lg grid-cols-5 px-1.5 pt-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active =
@@ -80,7 +80,8 @@ export function AppShellNav({ isAdmin, children }: AppShellNavProps) {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className={`t-press t-nav-pill flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold ${
+                  aria-current={active ? "page" : undefined}
+                  className={`t-press t-nav-pill flex flex-col items-center gap-0.5 rounded-xl py-1 text-[11px] font-semibold ${
                     active
                       ? "text-teal-700"
                       : "text-slate-500 hover:text-slate-800"
@@ -88,10 +89,15 @@ export function AppShellNav({ isAdmin, children }: AppShellNavProps) {
                 >
                   <span
                     className={`t-nav-pill flex h-7 w-11 items-center justify-center rounded-full ${
-                      active ? "scale-105 bg-teal-50 text-teal-700" : "bg-transparent"
+                      active
+                        ? "scale-105 bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-200/70"
+                        : "bg-transparent"
                     }`}
                   >
-                    <Icon className="h-4.5 w-4.5" strokeWidth={active ? 2.3 : 1.9} />
+                    <Icon
+                      className="h-4.5 w-4.5"
+                      strokeWidth={active ? 2.3 : 1.9}
+                    />
                   </span>
                   <span>{item.label}</span>
                 </Link>
