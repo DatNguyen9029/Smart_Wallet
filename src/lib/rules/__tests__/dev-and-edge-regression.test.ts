@@ -64,4 +64,26 @@ describe("dev & edge regression suite (0 Neurons offline)", () => {
       }
     }
   });
+
+  it("không báo nhầm 'mấy' trong danh từ hoặc thời gian khi amount_raw rỗng, nhưng vẫn chặn 0đ/miễn phí", () => {
+    expect(
+      normalizeVietnameseMoney(
+        null,
+        "Sáng nay mua mấy hộp sữa tươi uống dần hết chín mươi lăm ngàn"
+      )
+    ).toEqual({ status: "empty" });
+    expect(
+      normalizeVietnameseMoney(
+        null,
+        "Mấy hôm trước bán sách cũ được một trăm hai mươi ngàn"
+      )
+    ).toEqual({ status: "empty" });
+    expect(
+      normalizeVietnameseMoney(null, "Hôm nay uống trà sữa miễn phí")
+    ).toMatchObject({ status: "clarify", reasonCode: "MISSING_AMOUNT" });
+    expect(normalizeVietnameseMoney("mấy xị", "Hôm qua nhậu hết mấy xị")).toMatchObject({
+      status: "clarify",
+      reasonCode: "AMBIGUOUS_SLANG",
+    });
+  });
 });
