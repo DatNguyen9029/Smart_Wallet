@@ -13,7 +13,7 @@
 
         <!-- Step 1: Input -->
         <mxCell id="act_input" value="Ghi âm WAV 16kHz / Nhập chữ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Arial;fontSize=15;fontStyle=1;arcSize=15;" vertex="1" parent="1">
-          <mxGeometry x="170" y="50" width="280" height="50" as="geometry" />
+          <mxGeometry x="160" y="50" width="300" height="50" as="geometry" />
         </mxCell>
 
         <!-- Decision: Online? -->
@@ -28,12 +28,12 @@
 
         <!-- Step 2: Auth & STT -->
         <mxCell id="act_stt" value="Kiểm tra phiên &amp; STT Whisper" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontFamily=Arial;fontSize=15;arcSize=15;" vertex="1" parent="1">
-          <mxGeometry x="170" y="210" width="280" height="50" as="geometry" />
+          <mxGeometry x="160" y="210" width="300" height="50" as="geometry" />
         </mxCell>
 
-        <!-- Step 3: LLM + Zod + Rules -->
-        <mxCell id="act_llm" value="LLM JSON Schema&#xa;+ Zod &amp; Quy tắc nghiệp vụ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Arial;fontSize=15;arcSize=15;" vertex="1" parent="1">
-          <mxGeometry x="170" y="280" width="280" height="50" as="geometry" />
+        <!-- Step 3: LLM + Zod + Rules + ai_logs (INV-01) -->
+        <mxCell id="act_llm" value="LLM JSON Schema + Zod,&#xa;Quy tắc &amp; ghi ai_logs (sạch PII)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Arial;fontSize=15;arcSize=15;" vertex="1" parent="1">
+          <mxGeometry x="160" y="280" width="300" height="50" as="geometry" />
         </mxCell>
 
         <!-- Decision: Result -->
@@ -61,8 +61,8 @@
           <mxGeometry x="190" y="530" width="240" height="50" as="geometry" />
         </mxCell>
 
-        <!-- Persist to Supabase -->
-        <mxCell id="act_save" value="Lưu Supabase &amp; ghi ai_logs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Arial;fontSize=15;fontStyle=1;arcSize=15;" vertex="1" parent="1">
+        <!-- Persist to Supabase (idempotent after confirmation) -->
+        <mxCell id="act_save" value="Lưu giao dịch idempotent&#xa;(Supabase transactions)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Arial;fontSize=15;fontStyle=1;arcSize=15;" vertex="1" parent="1">
           <mxGeometry x="190" y="600" width="240" height="50" as="geometry" />
         </mxCell>
 
