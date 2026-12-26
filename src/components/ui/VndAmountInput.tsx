@@ -56,7 +56,7 @@ export function VndAmountInput({
           ref={inputRef}
           id={id}
           type="text"
-          inputMode="text"
+          inputMode="decimal"
           autoComplete="off"
           required={required}
           value={value}
@@ -68,6 +68,16 @@ export function VndAmountInput({
             if (e.key === "Enter" && showExpr && previewVnd !== null) {
               e.preventDefault();
               commitResult();
+              return;
+            }
+            if (
+              e.key.length === 1 &&
+              !e.ctrlKey &&
+              !e.metaKey &&
+              !e.altKey &&
+              !/[\d,+\-*/×÷\s]/.test(e.key)
+            ) {
+              e.preventDefault();
             }
           }}
           placeholder={placeholder}
