@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Kết xuất tự động 10 sơ đồ chuẩn UML/KTPM thành ảnh PNG độ nét cao trong docs/thesis/figures/
- * qua dịch vụ Kroki (PlantUML + Mermaid).
- * - Đọc 2 tệp PlantUML: docs/thesis/diagrams/uc_overview.puml, uc_ai_flow.puml
+ * Kết xuất tự động 8 sơ đồ Mermaid chuẩn UML/KTPM thành ảnh PNG độ nét cao trong docs/thesis/figures/
+ * qua dịch vụ Kroki.
  * - Trích 8 khối Mermaid theo thứ tự từ docs/thesis/dac_ta_use_case.md
+ * (Các sơ đồ Use Case Hình 3.2, 3.3, 3.9, 3.10 được xuất trực tiếp từ .drawio qua scripts/export-drawio-png.py)
  */
 
 import fs from "node:fs";
@@ -68,17 +68,7 @@ function extractMermaidBlocks(mdPath) {
 }
 
 async function main() {
-  // 1. PlantUML (Hình 3.2 & Hình 3.3)
-  const pumlJobs = [
-    ["docs/thesis/diagrams/uc_overview.puml", "hinh_3_2_uc_overview.png"],
-    ["docs/thesis/diagrams/uc_ai_flow.puml", "hinh_3_3_uc_ai_flow.png"],
-  ];
-  for (const [srcPath, outFile] of pumlJobs) {
-    const src = fs.readFileSync(path.resolve(process.cwd(), srcPath), "utf8");
-    await renderViaKroki("plantuml", src, outFile);
-  }
-
-  // 2. 8 khối Mermaid theo đúng thứ tự mục 5.1 .. 5.8 trong dac_ta_use_case.md
+  // 8 khối Mermaid theo đúng thứ tự mục 5.1 .. 5.8 trong dac_ta_use_case.md
   const blocks = extractMermaidBlocks(
     path.resolve(process.cwd(), "docs/thesis/dac_ta_use_case.md")
   );
@@ -100,7 +90,7 @@ async function main() {
   for (let i = 0; i < blocks.length; i += 1) {
     await renderViaKroki("mermaid", blocks[i], expectedMermaidFiles[i]);
   }
-  console.log(`\nHoàn tất kết xuất ${pumlJobs.length + expectedMermaidFiles.length} hình PNG vào docs/thesis/figures/.`);
+  console.log(`\nHoàn tất kết xuất ${expectedMermaidFiles.length} hình PNG vào docs/thesis/figures/.`);
 }
 
 main().catch((err) => {
