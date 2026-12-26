@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram name="Sequence-Auth-RLS">
+    <mxGraphModel dx="800" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="630" pageHeight="660" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Lifeline 1: Client PWA / PC -->
+        <mxCell id="p_client" value="Client PWA&#xa;/ PC" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=54;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Arial;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="10" y="10" width="120" height="570" as="geometry" />
+        </mxCell>
+        <mxCell id="act_c1" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="p_client">
+          <mxGeometry x="54" y="140" width="12" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="act_c2" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="p_client">
+          <mxGeometry x="54" y="390" width="12" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- Lifeline 2: Next.js proxy.ts -->
+        <mxCell id="p_proxy" value="Next.js&#xa;proxy.ts" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=54;fillColor=#e1d5e7;strokeColor=#9673a6;fontFamily=Arial;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="170" y="10" width="120" height="570" as="geometry" />
+        </mxCell>
+        <mxCell id="act_p1" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="p_proxy">
+          <mxGeometry x="54" y="140" width="12" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Lifeline 3: Route Handler -->
+        <mxCell id="p_api" value="Route&#xa;Handler" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=54;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Arial;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="330" y="10" width="120" height="570" as="geometry" />
+        </mxCell>
+        <mxCell id="act_a1" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="p_api">
+          <mxGeometry x="54" y="190" width="12" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="act_a2" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="p_api">
+          <mxGeometry x="54" y="390" width="12" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- Lifeline 4: Supabase DB (RLS) -->
+        <mxCell id="p_db" value="Supabase DB&#xa;(RLS)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=54;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Arial;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="490" y="10" width="120" height="570" as="geometry" />
+        </mxCell>
+        <mxCell id="act_d1" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="p_db">
+          <mxGeometry x="54" y="240" width="12" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="act_d2" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="p_db">
+          <mxGeometry x="54" y="440" width="12" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Part A Banner -->
+        <mxCell id="note_a" value="&lt;b&gt;Phần A (INV-06 / SEC-03):&lt;/b&gt; Xác thực SSR &amp;amp; quyền Admin" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontFamily=Arial;fontSize=15;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="10" y="70" width="600" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Part B Banner -->
+        <mxCell id="note_b" value="&lt;b&gt;Phần B (INV-05 / SEC-01, SEC-04):&lt;/b&gt; Cô lập dữ liệu RLS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontFamily=Arial;fontSize=15;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="10" y="330" width="600" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Bottom Security Note -->
+        <mxCell id="note_foot" value="&lt;b&gt;Nguyên tắc:&lt;/b&gt; Admin cũng không có policy đọc giao dịch cá nhân (transactions)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontFamily=Arial;fontSize=15;align=center;verticalAlign=middle;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="10" y="590" width="600" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Part A Messages -->
+        <mxCell id="m1" value="1. GET /admin&#xa;(cookie SSR)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="76" y="160" as="sourcePoint" />
+            <mxPoint x="224" y="160" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m2" value="2. getClaims()&#xa;xác thực JWT" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="236" y="210" as="sourcePoint" />
+            <mxPoint x="384" y="210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m3" value="3. Kiểm tra&#xa;is_admin()" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="396" y="260" as="sourcePoint" />
+            <mxPoint x="544" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m4" value="4. Chặn user thường (HTTP 403)" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;endSize=8;dashed=1;strokeColor=#b85450;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#8a2e2b;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="384" y="310" as="sourcePoint" />
+            <mxPoint x="76" y="310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Part B Messages -->
+        <mxCell id="m5" value="5. GET /api/transactions (JWT)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="76" y="410" as="sourcePoint" />
+            <mxPoint x="384" y="410" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m6" value="6. Truyền JWT&#xa;người dùng" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;endSize=8;strokeColor=#333333;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="396" y="460" as="sourcePoint" />
+            <mxPoint x="544" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m7" value="7. RLS lọc:&#xa;auth.uid() = user_id" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;endSize=8;dashed=1;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#1f4e27;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="544" y="520" as="sourcePoint" />
+            <mxPoint x="396" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="m8" value="8. Chỉ trả dữ liệu chủ sở hữu (200)" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;endSize=8;dashed=1;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#1f4e27;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="384" y="570" as="sourcePoint" />
+            <mxPoint x="76" y="570" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
