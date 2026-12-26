@@ -3,6 +3,18 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  AlertTriangle,
+  CheckCircle2,
+  Keyboard,
+  Mic,
+  RotateCcw,
+  Send,
+  Sparkles,
+  Square,
+  Trash2,
+  WifiOff,
+} from "lucide-react";
+import {
   formatVnd,
   formatVndInput,
   formatVndNumber,
@@ -729,27 +741,29 @@ export function VoiceExpenseWorkbench({
   return (
     <div className="space-y-5">
       {/* Chuyển nhanh chế độ Giọng nói / Câu chữ dự phòng */}
-      <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1">
+      <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200/80 bg-slate-200/60 p-1">
         <button
           type="button"
           onClick={() => setMode("voice")}
-          className={`rounded-lg py-2 text-sm font-semibold transition ${
+          className={`t-press inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-semibold ${
             mode === "voice"
-              ? "bg-white text-teal-800 shadow-sm"
+              ? "bg-white text-teal-800 shadow-xs"
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
+          <Mic className="h-4 w-4" />
           Ghi âm AI (3–7s)
         </button>
         <button
           type="button"
           onClick={() => setMode("text")}
-          className={`rounded-lg py-2 text-sm font-semibold transition ${
+          className={`t-press inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-semibold ${
             mode === "text"
-              ? "bg-white text-teal-800 shadow-sm"
+              ? "bg-white text-teal-800 shadow-xs"
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
+          <Keyboard className="h-4 w-4" />
           Nhập câu chữ
         </button>
       </div>
@@ -757,29 +771,33 @@ export function VoiceExpenseWorkbench({
       {errorMsg && (
         <div
           role="alert"
-          className={`rounded-xl border p-3.5 text-sm ${
+          className={`t-fade-up flex items-start gap-2.5 rounded-2xl border p-3.5 text-sm ${
             errorCode === "PROVIDER_QUOTA_EXCEEDED"
               ? "border-amber-300 bg-amber-50 text-amber-900"
               : "border-red-200 bg-red-50 text-red-700"
           }`}
         >
-          {errorCode && (
-            <p className="mb-0.5 text-xs font-semibold opacity-80">
-              {errorCode}
-            </p>
-          )}
-          <p>{errorMsg}</p>
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div>
+            {errorCode && (
+              <p className="mb-0.5 text-xs font-semibold opacity-80">
+                {errorCode}
+              </p>
+            )}
+            <p>{errorMsg}</p>
+          </div>
         </div>
       )}
 
       {stage === "saved" && savedSummary && (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950">
-          <p className="text-sm font-semibold text-emerald-800">
+        <div className="t-fade-up rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950 shadow-xs">
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-emerald-800">
+            <CheckCircle2 className="h-4.5 w-4.5 text-emerald-600" />
             {savedSummary.replayed
               ? "Giao dịch đã được lưu trước đó (chống trùng thành công)"
               : "Đã xác nhận và lưu giao dịch thành công"}
           </p>
-          <p className="mt-1 text-xl font-bold">
+          <p className="mt-1.5 text-2xl font-bold tabular-nums">
             {formatVnd(savedSummary.amountVnd)}
           </p>
           {savedSummary.note && (
@@ -793,13 +811,14 @@ export function VoiceExpenseWorkbench({
               setSavedSummary(null);
               setStage("idle");
             }}
-            className="mt-4 w-full rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
+            className="t-press mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-800"
           >
+            <Mic className="h-4 w-4" />
             Ghi giao dịch mới
           </button>
           <Link
             href="/app/transactions"
-            className="mt-2 inline-flex w-full items-center justify-center rounded-xl border border-emerald-300 bg-white py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
+            className="t-press mt-2 inline-flex w-full items-center justify-center rounded-xl border border-emerald-300 bg-white py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
           >
             Xem lịch sử giao dịch →
           </Link>
@@ -809,30 +828,30 @@ export function VoiceExpenseWorkbench({
       {/* Khu vực Ghi âm */}
       {(stage === "idle" || isActiveMic || stage === "saved") &&
         mode === "voice" && (
-          <section className="flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+          <section className="t-fade-up t-stagger-1 flex flex-col items-center rounded-2xl border border-slate-200/90 bg-white p-6 text-center shadow-sm">
             <p className="text-sm text-slate-600">
               Ví dụ: <em>&ldquo;Sáng nay quất ly cafe hết 10 ngàn&rdquo;</em>
             </p>
 
-            <div className="my-5">
+            <div className="my-6">
               {stage === "preparing" ? (
-                <div className="flex h-28 w-28 flex-col items-center justify-center rounded-full bg-amber-500 text-white shadow-lg ring-8 ring-amber-100">
-                  <span className="text-xs font-semibold">Đang mở</span>
-                  <span className="text-xs font-semibold">micro...</span>
+                <div className="flex h-28 w-28 flex-col items-center justify-center rounded-full bg-amber-500 text-white shadow-lg ring-8 ring-amber-100 transition">
+                  <Mic className="mb-1 h-5 w-5 animate-pulse" />
+                  <span className="text-xs font-semibold">Đang mở...</span>
                 </div>
               ) : stage === "finishing" ? (
-                <div className="flex h-28 w-28 flex-col items-center justify-center rounded-full bg-teal-600 text-white shadow-lg ring-8 ring-teal-100">
-                  <span className="text-xs font-semibold">Đang kết</span>
-                  <span className="text-xs font-semibold">thúc...</span>
+                <div className="flex h-28 w-28 flex-col items-center justify-center rounded-full bg-teal-600 text-white shadow-lg ring-8 ring-teal-100 transition">
+                  <Sparkles className="mb-1 h-5 w-5 animate-pulse" />
+                  <span className="text-xs font-semibold">Đang chốt...</span>
                 </div>
               ) : stage === "recording" ? (
                 <button
                   type="button"
                   onClick={handleStopRecording}
-                  className="flex h-28 w-28 flex-col items-center justify-center rounded-full bg-red-600 text-white shadow-lg ring-8 ring-red-100 transition hover:bg-red-700"
+                  className="t-press flex h-28 w-28 animate-pulse flex-col items-center justify-center rounded-full bg-rose-600 text-white shadow-lg shadow-rose-600/30 ring-[10px] ring-rose-100 hover:bg-rose-700"
                 >
-                  <span className="text-xs font-semibold uppercase">Dừng</span>
-                  <span className="mt-1 text-lg font-bold tabular-nums">
+                  <Square className="mb-1 h-5 w-5 fill-current" />
+                  <span className="text-base font-bold tabular-nums">
                     {(elapsedMs / 1000).toFixed(1)}s
                   </span>
                 </button>
@@ -840,12 +859,11 @@ export function VoiceExpenseWorkbench({
                 <button
                   type="button"
                   onClick={() => void handleStartRecording()}
-                  className="flex h-28 w-28 flex-col items-center justify-center rounded-full bg-teal-700 text-white shadow-lg ring-8 ring-teal-50 transition hover:bg-teal-800 active:scale-95"
+                  className="t-press flex h-28 w-28 flex-col items-center justify-center rounded-full bg-gradient-to-br from-teal-600 to-emerald-600 text-white shadow-lg shadow-teal-700/25 ring-[10px] ring-teal-50 hover:from-teal-700 hover:to-emerald-700"
                 >
+                  <Mic className="mb-1 h-6 w-6" strokeWidth={2.2} />
                   <span className="text-sm font-bold">Bấm nói</span>
-                  <span className="mt-0.5 text-[11px] opacity-90">
-                    3–7 giây
-                  </span>
+                  <span className="text-[10px] opacity-90">3–7 giây</span>
                 </button>
               )}
             </div>
@@ -890,7 +908,7 @@ export function VoiceExpenseWorkbench({
         )}
 
       {(stage === "idle" || stage === "saved") && mode === "text" && (
-        <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <section className="t-fade-up t-stagger-1 space-y-3 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
           <label
             htmlFor="ai-text-input"
             className="block text-sm font-semibold text-slate-800"
@@ -909,8 +927,9 @@ export function VoiceExpenseWorkbench({
           <button
             type="button"
             onClick={() => void submitTextQuery(textInput)}
-            className="w-full rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800"
+            className="t-press inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-800"
           >
+            <Sparkles className="h-4 w-4" />
             Phân tích giao dịch
           </button>
         </section>
@@ -952,8 +971,9 @@ export function VoiceExpenseWorkbench({
 
       {/* Kết quả Từ chối ngoài phạm vi (reject) */}
       {stage === "rejected" && currentResult && (
-        <section className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
+        <section className="t-fade-up space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-5 shadow-xs">
+          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-800">
+            <AlertTriangle className="h-3.5 w-3.5" />
             Không thể tạo bản nháp ({currentResult.reasonCode})
           </p>
           <p className="text-sm font-medium text-amber-950">
@@ -1005,8 +1025,9 @@ export function VoiceExpenseWorkbench({
               revokePreviewUrl();
               setStage("idle");
             }}
-            className="w-full rounded-xl bg-amber-700 py-2.5 text-sm font-semibold text-white hover:bg-amber-800"
+            className="t-press inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-amber-700 py-2.5 text-sm font-semibold text-white hover:bg-amber-800"
           >
+            <RotateCcw className="h-4 w-4" />
             Ghi âm lại
           </button>
         </section>
@@ -1014,7 +1035,7 @@ export function VoiceExpenseWorkbench({
 
       {/* Bản nháp & Hỏi làm rõ (Human-in-the-loop — INV-01) */}
       {(stage === "review" || stage === "confirming") && currentResult && (
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <section className="t-fade-up space-y-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
@@ -1255,7 +1276,7 @@ export function VoiceExpenseWorkbench({
                 setStage("idle");
                 setErrorMsg(null);
               }}
-              className="w-1/3 rounded-xl border border-slate-300 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              className="t-press w-1/3 rounded-xl border border-slate-300 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
             >
               Hủy
             </button>
@@ -1263,8 +1284,9 @@ export function VoiceExpenseWorkbench({
               type="button"
               disabled={stage === "confirming"}
               onClick={() => void handleConfirmSave()}
-              className="w-2/3 rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:opacity-60"
+              className="t-press inline-flex w-2/3 items-center justify-center gap-1.5 rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 disabled:opacity-60"
             >
+              <CheckCircle2 className="h-4 w-4" />
               {stage === "confirming" ? "Đang lưu..." : "Xác nhận lưu"}
             </button>
           </div>
@@ -1273,23 +1295,25 @@ export function VoiceExpenseWorkbench({
 
       {/* Danh sách bản nháp ngoại tuyến (IndexedDB TTL ≤ 24h — chỉ gửi khi người dùng bấm) */}
       {offlineDrafts.length > 0 && (
-        <section className="space-y-2 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-amber-900">
+        <section className="t-fade-up space-y-2 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+          <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-900">
+            <WifiOff className="h-3.5 w-3.5" />
             Bản nháp chưa đồng bộ ({offlineDrafts.length})
           </h2>
           <ul className="space-y-2">
             {offlineDrafts.map((item) => (
               <li
                 key={item.requestId}
-                className="rounded-xl border border-amber-200 bg-white p-3 text-sm"
+                className="t-card-hover rounded-xl border border-amber-200 bg-white p-3 text-sm"
               >
                 <p className="text-slate-800">{item.text}</p>
                 <div className="mt-2 flex gap-2">
                   <button
                     type="button"
                     onClick={() => void submitTextQuery(item.text, item.requestId)}
-                    className="rounded-lg bg-teal-700 px-3 py-1 text-xs font-semibold text-white hover:bg-teal-800"
+                    className="t-press inline-flex items-center gap-1 rounded-lg bg-teal-700 px-3 py-1 text-xs font-semibold text-white hover:bg-teal-800"
                   >
+                    <Send className="h-3 w-3" />
                     Gửi lại
                   </button>
                   <button
@@ -1298,8 +1322,9 @@ export function VoiceExpenseWorkbench({
                       await deleteOfflineTextDraft(item.requestId);
                       await refreshOfflineDrafts();
                     }}
-                    className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                    className="t-press inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
                   >
+                    <Trash2 className="h-3 w-3" />
                     Xóa
                   </button>
                 </div>
