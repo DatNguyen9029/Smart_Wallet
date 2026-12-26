@@ -10,7 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { VndAmountInput } from "@/components/ui/VndAmountInput";
-import { formatVnd, parseVndInput } from "@/lib/format/currency";
+import { formatVnd, parseVndThousandsInput } from "@/lib/format/currency";
 
 interface ExpenseCategory {
   id: string;
@@ -78,7 +78,7 @@ export function BudgetsManager({
     e.preventDefault();
     setErrorMsg(null);
     setInfoMsg(null);
-    const limit = parseVndInput(limitInput);
+    const limit = parseVndThousandsInput(limitInput);
     if (limit === null) {
       setErrorMsg("Hạn mức phải là số nguyên dương (VND).");
       return;
@@ -179,7 +179,7 @@ export function BudgetsManager({
           required
           value={limitInput}
           onChange={setLimitInput}
-          placeholder="Hạn mức (vd: 2.000.000 hoặc 500.000 * 4)"
+          placeholder="Hạn mức nghìn đồng (vd: 2.000 = 2 triệu)"
         />
         <button
           type="submit"
