@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram name="Core-ERD-Schemas">
+    <mxGraphModel dx="1000" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="640" pageHeight="760" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Top container: schema public -->
+        <mxCell id="sch_pub" value="schema: public (Ứng dụng nghiệp vụ, RLS)" style="swimlane;startSize=40;rounded=1;arcSize=4;html=1;fontFamily=Arial;fontSize=16;fontStyle=1;align=left;spacingLeft=12;fillColor=#f2f7fd;strokeColor=#6c8ebf;strokeWidth=1.5;fontColor=#1a1a1a;swimlaneFillColor=#f8fbff;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="10" y="10" width="600" height="460" as="geometry" />
+        </mxCell>
+
+        <!-- Row 1 of public: user_roles, categories (hub), ai_logs -->
+        <mxCell id="t_roles" value="user_roles" style="swimlane;startSize=30;fontStyle=1;align=center;verticalAlign=middle;rounded=0;html=1;fontFamily=Arial;fontSize=15;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontColor=#1a1a1a;swimlaneFillColor=#ffffff;" vertex="1" parent="sch_pub">
+          <mxGeometry x="10" y="50" width="170" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="t_roles_r1" value="&lt;b&gt;PK&lt;/b&gt; user_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_roles">
+          <mxGeometry x="0" y="30" width="170" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="t_roles_r2" value="role (user|admin)" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_roles">
+          <mxGeometry x="0" y="70" width="170" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="t_roles_r3" value="updated_at" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#333333;" vertex="1" parent="t_roles">
+          <mxGeometry x="0" y="110" width="170" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t_cats" value="categories" style="swimlane;startSize=30;fontStyle=1;align=center;verticalAlign=middle;rounded=0;html=1;fontFamily=Arial;fontSize=15;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;fontColor=#1a1a1a;swimlaneFillColor=#ffffff;" vertex="1" parent="sch_pub">
+          <mxGeometry x="200" y="50" width="190" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="t_cats_r1" value="&lt;b&gt;PK&lt;/b&gt; id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_cats">
+          <mxGeometry x="0" y="30" width="190" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t_cats_r2" value="&lt;b&gt;FK&lt;/b&gt; user_id (NULL*)" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_cats">
+          <mxGeometry x="0" y="60" width="190" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t_cats_r3" value="name, type" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_cats">
+          <mxGeometry x="0" y="90" width="190" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t_cats_r4" value="is_default (bool)" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#333333;" vertex="1" parent="t_cats">
+          <mxGeometry x="0" y="120" width="190" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t_logs" value="ai_logs" style="swimlane;startSize=30;fontStyle=1;align=center;verticalAlign=middle;rounded=0;html=1;fontFamily=Arial;fontSize=15;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;fontColor=#1a1a1a;swimlaneFillColor=#ffffff;" vertex="1" parent="sch_pub">
+          <mxGeometry x="410" y="50" width="180" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="t_logs_r1" value="&lt;b&gt;PK&lt;/b&gt; id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_logs">
+          <mxGeometry x="0" y="30" width="180" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t_logs_r2" value="&lt;b&gt;FK&lt;/b&gt; user_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_logs">
+          <mxGeometry x="0" y="60" width="180" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t_logs_r3" value="request_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_logs">
+          <mxGeometry x="0" y="90" width="180" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t_logs_r4" value="outcome, error_code" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#333333;" vertex="1" parent="t_logs">
+          <mxGeometry x="0" y="120" width="180" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Row 2 of public: category_mappings, transactions, budgets -->
+        <mxCell id="t_maps" value="category_mappings" style="swimlane;startSize=30;fontStyle=1;align=center;verticalAlign=middle;rounded=0;html=1;fontFamily=Arial;fontSize=15;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontColor=#1a1a1a;swimlaneFillColor=#ffffff;" vertex="1" parent="sch_pub">
+          <mxGeometry x="10" y="250" width="170" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="t_maps_r1" value="&lt;b&gt;PK&lt;/b&gt; id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_maps">
+          <mxGeometry x="0" y="30" width="170" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_maps_r2" value="&lt;b&gt;FK&lt;/b&gt; category_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_maps">
+          <mxGeometry x="0" y="62" width="170" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_maps_r3" value="&lt;b&gt;FK&lt;/b&gt; user_id (NULL*)" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_maps">
+          <mxGeometry x="0" y="94" width="170" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_maps_r4" value="match_type, pattern" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#333333;" vertex="1" parent="t_maps">
+          <mxGeometry x="0" y="126" width="170" height="32" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t_tx" value="transactions" style="swimlane;startSize=30;fontStyle=1;align=center;verticalAlign=middle;rounded=0;html=1;fontFamily=Arial;fontSize=15;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontColor=#1a1a1a;swimlaneFillColor=#ffffff;" vertex="1" parent="sch_pub">
+          <mxGeometry x="200" y="250" width="190" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tx_r1" value="&lt;b&gt;PK&lt;/b&gt; id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_tx">
+          <mxGeometry x="0" y="30" width="190" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tx_r2" value="&lt;b&gt;FK&lt;/b&gt; category_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_tx">
+          <mxGeometry x="0" y="56" width="190" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tx_r3" value="&lt;b&gt;UQ&lt;/b&gt; user_id, req_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_tx">
+          <mxGeometry x="0" y="82" width="190" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tx_r4" value="amount_vnd (&amp;gt; 0)" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#333333;" vertex="1" parent="t_tx">
+          <mxGeometry x="0" y="108" width="190" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tx_r5" value="date_status" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#333333;" vertex="1" parent="t_tx">
+          <mxGeometry x="0" y="134" width="190" height="26" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t_bud" value="budgets" style="swimlane;startSize=30;fontStyle=1;align=center;verticalAlign=middle;rounded=0;html=1;fontFamily=Arial;fontSize=15;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontColor=#1a1a1a;swimlaneFillColor=#ffffff;" vertex="1" parent="sch_pub">
+          <mxGeometry x="410" y="250" width="180" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bud_r1" value="&lt;b&gt;PK&lt;/b&gt; id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_bud">
+          <mxGeometry x="0" y="30" width="180" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bud_r2" value="&lt;b&gt;FK&lt;/b&gt; category_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_bud">
+          <mxGeometry x="0" y="62" width="180" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bud_r3" value="&lt;b&gt;UQ&lt;/b&gt; user, cat, month" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_bud">
+          <mxGeometry x="0" y="94" width="180" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bud_r4" value="limit_vnd (&amp;gt; 0)" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#333333;" vertex="1" parent="t_bud">
+          <mxGeometry x="0" y="126" width="180" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- Footnote inside public -->
+        <mxCell id="pub_note" value="*NULL khi is_default = true. Toàn bộ bảng bật RLS theo auth.uid()." style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=15;fontColor=#444444;" vertex="1" parent="sch_pub">
+          <mxGeometry x="10" y="420" width="580" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- FK relationships inside public (clean 50px corridor y=200..250, zero crossings) -->
+        <mxCell id="fk_cat_map" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeWidth=1.5;strokeColor=#444444;exitX=0.15;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="sch_pub" source="t_cats" target="t_maps">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="228" y="225" />
+              <mxPoint x="95" y="225" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk_cat_tx" value="" style="edgeStyle=none;html=1;startArrow=ERmandOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeWidth=1.5;strokeColor=#444444;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="sch_pub" source="t_cats" target="t_tx">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fk_cat_bud" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeWidth=1.5;strokeColor=#444444;exitX=0.85;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="sch_pub" source="t_cats" target="t_bud">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="362" y="225" />
+              <mxPoint x="500" y="225" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Bottom container: schema research -->
+        <mxCell id="sch_res" value="schema: research (Cô lập thực nghiệm, chặn anon/auth)" style="swimlane;startSize=40;rounded=1;arcSize=4;html=1;fontFamily=Arial;fontSize=16;fontStyle=1;align=left;spacingLeft=12;fillColor=#f5eef8;strokeColor=#9673a6;strokeWidth=1.5;fontColor=#1a1a1a;swimlaneFillColor=#fbf9fc;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="10" y="490" width="600" height="250" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t_part" value="participants" style="swimlane;startSize=30;fontStyle=1;align=center;verticalAlign=middle;rounded=0;html=1;fontFamily=Arial;fontSize=15;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontColor=#1a1a1a;swimlaneFillColor=#ffffff;" vertex="1" parent="sch_res">
+          <mxGeometry x="10" y="50" width="170" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="t_part_r1" value="&lt;b&gt;PK&lt;/b&gt; participant_code" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_part">
+          <mxGeometry x="0" y="30" width="170" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t_part_r2" value="split (dev|test)" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_part">
+          <mxGeometry x="0" y="60" width="170" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t_part_r3" value="consent_research" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#333333;" vertex="1" parent="t_part">
+          <mxGeometry x="0" y="90" width="170" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t_part_r4" value="accent_region" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#333333;" vertex="1" parent="t_part">
+          <mxGeometry x="0" y="120" width="170" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t_clips" value="clips" style="swimlane;startSize=30;fontStyle=1;align=center;verticalAlign=middle;rounded=0;html=1;fontFamily=Arial;fontSize=15;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontColor=#1a1a1a;swimlaneFillColor=#ffffff;" vertex="1" parent="sch_res">
+          <mxGeometry x="220" y="50" width="170" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="t_clips_r1" value="&lt;b&gt;PK&lt;/b&gt; id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_clips">
+          <mxGeometry x="0" y="30" width="170" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t_clips_r2" value="&lt;b&gt;FK&lt;/b&gt; participant_code" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_clips">
+          <mxGeometry x="0" y="60" width="170" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t_clips_r3" value="storage_path" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#333333;" vertex="1" parent="t_clips">
+          <mxGeometry x="0" y="90" width="170" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t_clips_r4" value="difficulty, gold" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#333333;" vertex="1" parent="t_clips">
+          <mxGeometry x="0" y="120" width="170" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t_study" value="user_study_*" style="swimlane;startSize=30;fontStyle=1;align=center;verticalAlign=middle;rounded=0;html=1;fontFamily=Arial;fontSize=15;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;fontColor=#1a1a1a;swimlaneFillColor=#ffffff;" vertex="1" parent="sch_res">
+          <mxGeometry x="410" y="50" width="180" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="t_study_r1" value="&lt;b&gt;PK&lt;/b&gt; id | user_code" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_study">
+          <mxGeometry x="0" y="30" width="180" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t_study_r2" value="order_group (AB|BA)" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#1a1a1a;" vertex="1" parent="t_study">
+          <mxGeometry x="0" y="60" width="180" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t_study_r3" value="task_id, method" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#333333;" vertex="1" parent="t_study">
+          <mxGeometry x="0" y="90" width="180" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t_study_r4" value="q1..q5 (Likert 1-5)" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontFamily=Arial;fontSize=15;fontColor=#333333;" vertex="1" parent="t_study">
+          <mxGeometry x="0" y="120" width="180" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Footnote inside research -->
+        <mxCell id="res_note" value="Chỉ service_role truy cập. Bảng withdrawal_requests lưu hash rút dữ liệu." style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=15;fontColor=#444444;" vertex="1" parent="sch_res">
+          <mxGeometry x="10" y="210" width="580" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- FK inside research: participants (1) -> clips (0..*) -->
+        <mxCell id="fk_part_clip" value="" style="edgeStyle=none;html=1;startArrow=ERmandOne;startFill=0;startSize=10;endArrow=ERzeroToMany;endFill=0;endSize=10;strokeWidth=1.5;strokeColor=#444444;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="sch_res" source="t_part" target="t_clips">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
