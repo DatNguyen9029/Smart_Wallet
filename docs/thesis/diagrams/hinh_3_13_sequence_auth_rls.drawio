@@ -44,7 +44,7 @@
           <mxGeometry x="54" y="240" width="12" height="40" as="geometry" />
         </mxCell>
         <mxCell id="act_d2" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="p_db">
-          <mxGeometry x="54" y="440" width="12" height="80" as="geometry" />
+          <mxGeometry x="54" y="440" width="12" height="85" as="geometry" />
         </mxCell>
 
         <!-- Part A Banner -->
@@ -84,6 +84,13 @@
           </mxGeometry>
         </mxCell>
 
+        <mxCell id="m3_ret" value="false" style="html=1;verticalAlign=bottom;spacingBottom=2;endArrow=open;endFill=0;endSize=8;dashed=1;strokeColor=#b85450;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#8a2e2b;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="544" y="288" as="sourcePoint" />
+            <mxPoint x="396" y="288" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
         <mxCell id="m4" value="4. Chặn user thường (HTTP 403)" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;endSize=8;dashed=1;strokeColor=#b85450;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#8a2e2b;labelBackgroundColor=#ffffff;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="384" y="310" as="sourcePoint" />
@@ -106,10 +113,10 @@
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="m7" value="7. RLS lọc:&#xa;auth.uid() = user_id" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;endSize=8;dashed=1;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#1f4e27;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+        <mxCell id="m7" value="7. RLS lọc:&#xa;auth.uid() = user_id" style="html=1;verticalAlign=bottom;spacingBottom=6;endArrow=open;endFill=0;endSize=8;dashed=1;strokeColor=#82b366;strokeWidth=1.5;fontFamily=Arial;fontSize=15;fontColor=#1f4e27;labelBackgroundColor=#ffffff;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="544" y="520" as="sourcePoint" />
-            <mxPoint x="396" y="520" as="targetPoint" />
+            <mxPoint x="544" y="525" as="sourcePoint" />
+            <mxPoint x="396" y="525" as="targetPoint" />
           </mxGeometry>
         </mxCell>
 
