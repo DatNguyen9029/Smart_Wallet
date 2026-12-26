@@ -49,7 +49,7 @@ CHAPTER_MERMAID_MAP = {
 ANCHOR_FIGURES = {
     "chuong_3_phan_tich_thiet_ke.md": {
         "## 3.4. Thiết kế quy trình AI hai tầng": [
-            ("hinh_3_2_uc_overview.png", "Hình 3.2. Sơ đồ Use Case tổng quát các nhóm chức năng chính của hệ thống Ví Thông Minh"),
+            ("hinh_3_2_uc_overview.png", "Hình 3.2. Sơ đồ Use Case tổng quát 18 ca sử dụng và các tác nhân của hệ thống Ví Thông Minh"),
             ("hinh_3_3_uc_ai_flow.png", "Hình 3.3. Sơ đồ Use Case phân rã cụm Nhập giao dịch bằng AI (UC-03 đến UC-06)"),
         ],
         "### 3.6.2. Luồng quy tắc xác định và kiểm soát ngân sách, xuất CSV": [
