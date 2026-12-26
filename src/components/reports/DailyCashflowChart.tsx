@@ -13,6 +13,7 @@ import {
   YAxis,
 } from "recharts";
 import { formatVnd } from "@/lib/format/currency";
+import { formatVnDateWithWeekday } from "@/lib/format/date";
 import {
   formatShortVndAxis,
   type DailySeriesItem,
@@ -33,7 +34,9 @@ function CashflowTooltip({ active, payload }: CashflowTooltipProps) {
   const net = item.incomeVnd - item.expenseVnd;
   return (
     <div className="rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2 text-xs shadow-lg backdrop-blur">
-      <p className="font-semibold text-slate-900">Ngày {item.date}</p>
+      <p className="font-semibold text-slate-900">
+        {formatVnDateWithWeekday(item.date)}
+      </p>
       <div className="mt-1 space-y-0.5 tabular-nums">
         <p className="flex items-center justify-between gap-4 text-emerald-700">
           <span>Thu</span>

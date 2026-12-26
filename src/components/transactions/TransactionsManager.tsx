@@ -11,12 +11,13 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
+import { VndAmountInput } from "@/components/ui/VndAmountInput";
 import {
   formatVnd,
-  formatVndInput,
   formatVndNumber,
   parseVndInput,
 } from "@/lib/format/currency";
+import { formatVnDateWithWeekday } from "@/lib/format/date";
 
 export interface CategoryOption {
   id: string;
@@ -270,8 +271,10 @@ export function TransactionsManager({
               </p>
               <p className="mt-0.5 text-xs text-slate-500">
                 {tx.category_name} ·{" "}
-                {tx.date_status === "exact" ? tx.transaction_date : "Chưa rõ ngày"} ·{" "}
-                {SOURCE_LABELS[tx.input_source] ?? tx.input_source}
+                {tx.date_status === "exact"
+                  ? formatVnDateWithWeekday(tx.transaction_date, { short: true })
+                  : "Chưa rõ ngày"}{" "}
+                · {SOURCE_LABELS[tx.input_source] ?? tx.input_source}
               </p>
             </div>
           </div>
@@ -454,20 +457,12 @@ export function TransactionsManager({
               Thu nhập
             </button>
           </div>
-          <div className="relative">
-            <input
-              type="text"
-              inputMode="numeric"
-              required
-              placeholder="Ví dụ: 50.000"
-              value={formAmount}
-              onChange={(e) => setFormAmount(formatVndInput(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-3 pr-14 text-sm tabular-nums"
-            />
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">
-              VND
-            </span>
-          </div>
+          <VndAmountInput
+            required
+            value={formAmount}
+            onChange={setFormAmount}
+            placeholder="Ví dụ: 50.000 hoặc 35.000 + 15.000"
+          />
           <select
             value={formCategoryId}
             onChange={(e) => setFormCategoryId(e.target.value)}
@@ -491,13 +486,20 @@ export function TransactionsManager({
               Chưa xác định ngày
             </label>
             {formDateStatus === "exact" && (
-              <input
-                type="date"
-                value={formDate}
-                max={todayVn}
-                onChange={(e) => setFormDate(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-              />
+              <div className="space-y-1">
+                <input
+                  type="date"
+                  value={formDate}
+                  max={todayVn}
+                  onChange={(e) => setFormDate(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                />
+                {formDate && (
+                  <p className="text-[11px] font-medium text-teal-700">
+                    {formatVnDateWithWeekday(formDate)}
+                  </p>
+                )}
+              </div>
             )}
           </div>
           <input
