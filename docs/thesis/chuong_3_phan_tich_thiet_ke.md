@@ -28,7 +28,7 @@ Bên cạnh yêu cầu chức năng, Bảng 3.2 xác lập các yêu cầu phi c
 
 ## 3.2. Phân tích tác nhân và mô hình Use Case
 
-Hệ thống có bốn tác nhân gồm: **Người dùng (`User`)**, **Quản trị viên (`Admin`)**, **Tình nguyện viên nghiên cứu (`Research Participant`)** và nhóm hệ thống ngoài **Cloudflare Workers AI cùng Supabase**. Toàn bộ mô hình ca sử dụng được thiết kế chuẩn UML 2.5 bằng PlantUML gồm Hình 3.2 (sơ đồ Use Case tổng quát lưu tại [uc_overview.puml](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/docs/thesis/diagrams/uc_overview.puml)) và Hình 3.3 (sơ đồ phân rã cụm nhập giao dịch AI lưu tại [uc_ai_flow.puml](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/docs/thesis/diagrams/uc_ai_flow.puml)). Bảng 3.3 tóm tắt đầy đủ 18 Use Cases của hệ thống.
+Hệ thống có bốn tác nhân gồm: **Người dùng (`User`)**, **Quản trị viên (`Admin`)**, **Tình nguyện viên nghiên cứu (`Research Participant`)** và nhóm hệ thống ngoài **Cloudflare Workers AI cùng Supabase**. Toàn bộ mô hình ca sử dụng được thiết kế chuẩn UML 2.5 bằng draw.io gồm Hình 3.2 (sơ đồ Use Case tổng quát 7 nhóm chức năng chính lưu tại [hinh_3_2_uc_overview.drawio](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/docs/thesis/diagrams/hinh_3_2_uc_overview.drawio)) và Hình 3.3 (sơ đồ phân rã cụm nhập giao dịch AI lưu tại [hinh_3_3_uc_ai_flow.drawio](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/docs/thesis/diagrams/hinh_3_3_uc_ai_flow.drawio)). Bảng 3.3 tóm tắt đầy đủ 18 Use Cases của hệ thống.
 
 | Nhóm nghiệp vụ | Danh sách Use Cases | Tác nhân chính | Ghi chú thiết kế |
 |---|---|---|---|
@@ -250,7 +250,7 @@ Bên trong `DeterministicRulesEngine`, bốn thuật toán tất định chính 
 
 ## 3.5. Thiết kế cơ sở dữ liệu vật lý và bảo mật RLS
 
-Lược đồ cơ sở dữ liệu được tách thành hai không gian tên (schema) độc lập: schema `public` phục vụ ứng dụng nghiệp vụ (6 bảng qua migrations `0001` đến `0003`) và schema `research` cô lập toàn bộ dữ liệu thực nghiệm cùng khảo sát người dùng (5 bảng qua migrations `0001` và `0004`). Hình 3.8 minh họa đầy đủ 11 bảng, khóa chính, khóa ngoại và quan hệ giữa chúng.
+Lược đồ cơ sở dữ liệu được tách thành hai không gian tên (schema) độc lập: schema `public` phục vụ ứng dụng nghiệp vụ (6 bảng qua migrations `0001` đến `0003`) và schema `research` cô lập toàn bộ dữ liệu thực nghiệm cùng khảo sát người dùng (5 bảng qua migrations `0001` và `0004`). Hình 3.8 trình bày các bảng cốt lõi, khóa chính, khóa ngoại và các ràng buộc quan trọng giữa chúng (danh sách đầy đủ từng cột được lưu trong các tệp migration và phần phụ lục).
 
 ```mermaid
 erDiagram

@@ -35,7 +35,7 @@ CHAPTER_MERMAID_MAP = {
         ("hinh_3_5_sequence_confirm.png", "Hình 3.5. Sơ đồ tuần tự luồng Voice AI và xác nhận lưu idempotent"),
         ("hinh_3_6_state_draft.png", "Hình 3.6. Sơ đồ máy trạng thái vòng đời bản nháp giao dịch AI"),
         ("hinh_3_7_class_adapter.png", "Hình 3.7. Sơ đồ lớp kiến trúc Adapter và bộ quy tắc xác định"),
-        ("hinh_3_8_erd_schemas.png", "Hình 3.8. Sơ đồ thực thể kết hợp vật lý hai schema public và research"),
+        ("hinh_3_8_erd_schemas.png", "Hình 3.8. Sơ đồ thực thể kết hợp các bảng cốt lõi hai schema public và research"),
     ],
     "chuong_4_trien_khai_kiem_thu.md": [
         ("hinh_4_1_wav_pipeline.png", "Hình 4.1. Luồng tiền xử lý âm thanh WAV PCM 16-bit 16 kHz mono trên trình duyệt"),
@@ -49,7 +49,7 @@ CHAPTER_MERMAID_MAP = {
 ANCHOR_FIGURES = {
     "chuong_3_phan_tich_thiet_ke.md": {
         "## 3.3. Kiến trúc tổng thể và bốn biên tin cậy": [
-            ("hinh_3_2_uc_overview.png", "Hình 3.2. Sơ đồ Use Case tổng quát hệ thống Ví Thông Minh (18 Use Cases, 4 Actors)"),
+            ("hinh_3_2_uc_overview.png", "Hình 3.2. Sơ đồ Use Case tổng quát các nhóm chức năng chính của hệ thống Ví Thông Minh"),
             ("hinh_3_3_uc_ai_flow.png", "Hình 3.3. Sơ đồ Use Case phân rã cụm Nhập giao dịch bằng AI (UC-03 đến UC-06)"),
         ]
     },
@@ -223,8 +223,13 @@ def add_picture_with_caption(doc: Document, filename: str, caption: str, max_wid
 
     with Image.open(img_path) as im:
         w_px, h_px = im.size
+        dpi_info = im.info.get("dpi")
+    if dpi_info and float(dpi_info[0]) >= 250.0:
+        natural_w_cm = (w_px / float(dpi_info[0])) * 2.54
+    else:
+        natural_w_cm = (w_px / 288.0) * 2.54
     ratio = h_px / max(1, w_px)
-    width_cm = max_width_cm
+    width_cm = min(max_width_cm, natural_w_cm * 1.05)
     height_cm = width_cm * ratio
     if height_cm > max_height_cm:
         height_cm = max_height_cm
