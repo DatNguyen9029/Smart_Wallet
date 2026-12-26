@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram name="AB/BA User Study">
+    <mxGraphModel dx="800" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="620" pageHeight="580" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Diagram title -->
+        <mxCell id="2" value="&lt;b&gt;Thiết kế khảo sát đối chứng chéo AB/BA (RQ3)&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontColor=#1e293b;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="560" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Tier 1: Participants & Tasks -->
+        <mxCell id="3" value="&lt;b&gt;10 người tham gia (U-01..U-10)&lt;/b&gt;&lt;br&gt;Cùng 5 tác vụ chuẩn (T1..T5)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="60" width="440" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Tier 2: Balanced Crossover Groups -->
+        <mxCell id="4" value="&lt;b&gt;Nhóm AB (mã lẻ)&lt;/b&gt;&lt;br&gt;Pha 1: Nhập tay&lt;br&gt;→ Pha 2: Giọng nói AI" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+          <mxGeometry x="20" y="190" width="260" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="5" value="&lt;b&gt;Nhóm BA (mã chẵn)&lt;/b&gt;&lt;br&gt;Pha 1: Giọng nói AI&lt;br&gt;→ Pha 2: Nhập tay" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+          <mxGeometry x="320" y="190" width="260" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- Tier 3: Post-test Survey -->
+        <mxCell id="6" value="&lt;b&gt;Khảo sát sau thử nghiệm&lt;/b&gt;&lt;br&gt;5 câu Likert (1-5) &amp;amp; phản hồi mở" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="340" width="440" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Tier 4: Isolated Logging & Descriptive Statistics -->
+        <mxCell id="7" value="&lt;b&gt;Ghi log cô lập (schema research, service_role)&lt;/b&gt;&lt;br&gt;Thống kê mô tả: Median (IQR) &amp;amp; Mean (SD)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="470" width="520" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Symmetric dead-straight vertical connectors -->
+        <mxCell id="8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;endSize=8;exitX=0.1591;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="3" target="4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;endSize=8;exitX=0.8409;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="3" target="5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.1591;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="4" target="6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.8409;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="5" target="6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="6" target="7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram name="Testing Pipeline">
+    <mxGraphModel dx="800" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="620" pageHeight="540" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Diagram title -->
+        <mxCell id="2" value="&lt;b&gt;Quy trình kiểm thử 4 tầng (INV-11)&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontColor=#1e293b;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="560" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Tier 1: Static & Unit -->
+        <mxCell id="3" value="&lt;b&gt;Tầng 1: Tĩnh &amp;amp; Đơn vị (Local)&lt;/b&gt;&lt;br&gt;ESLint (0 lỗi) • TS 6.0 (0 lỗi)&lt;br&gt;Vitest 61/61 PASS • Build 36 routes" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="20" y="50" width="560" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Tier 2: Security & Privacy -->
+        <mxCell id="4" value="&lt;b&gt;Tầng 2: Bảo mật &amp;amp; Riêng tư&lt;/b&gt;&lt;br&gt;SEC-01..07 • RLS chéo A/B&lt;br&gt;0 secret bundle • ai_logs sạch PII" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="20" y="160" width="560" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Tier 3: Integration & Production -->
+        <mxCell id="5" value="&lt;b&gt;Tầng 3: Tích hợp API &amp;amp; Production (sin1)&lt;/b&gt;&lt;br&gt;Magic bytes • Idempotent 201/200&lt;br&gt;CSV UTF-8 BOM • research 42501" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="20" y="270" width="560" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Tier 4: Real Device & Gate 4 -->
+        <mxCell id="6" value="&lt;b&gt;Tầng 4: Thiết bị thật &amp;amp; Gate 4&lt;/b&gt;&lt;br&gt;Android Chrome: Đã kiểm thử thực tế&lt;br&gt;iOS Safari / PWA: Chờ mượn máy (D-03)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=15;fontColor=#1e293b;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="20" y="380" width="560" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Directional Connectors: 1 -> 2 -> 3 -> 4 -->
+        <mxCell id="7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="3" target="4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="4" target="5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="5" target="6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Compact Legend -->
+        <mxCell id="10" value="" style="rounded=1;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="30" y="480" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="" style="rounded=1;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="60" y="480" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="" style="rounded=1;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="90" y="480" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="PASS tự động (Tầng 1-3)" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=15;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="120" y="480" width="190" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="14" value="" style="rounded=1;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="330" y="480" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="Cổng kiểm thử máy thật" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=15;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="360" y="480" width="190" height="20" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
