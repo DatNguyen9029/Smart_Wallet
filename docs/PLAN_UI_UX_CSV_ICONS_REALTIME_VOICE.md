@@ -165,13 +165,14 @@ Chạy đầy đủ các cổng chất lượng và đọc toàn bộ `stdout`/`
 - [x] **Hệ thống 34 icon danh mục & Migration `0005`:** `supabase/migrations/0005_category_icons_and_order.sql`, `schema-compat.ts`, `icon-catalog.ts` (+ 4 unit tests), `server-categories.ts`, `CategoryIconBadge`, `CategoryIconPicker`, `CategorySelector`, `SortableCategoryList` (kéo thả mượt + nút mũi tên bàn phím), API `/api/categories/reorder` và đồng bộ icon qua toàn bộ API/page (commit `1f910f8`).
 - [x] **Xuất CSV chỉnh chu chuẩn kế toán (`D-14`, `INV-03`):** `csv-exporter.ts` (+ 6 unit tests, chặn formula injection kể cả khoảng trắng đầu dòng, giữ nguyên `UTF-8 BOM` ở 3 byte đầu, chế độ `report`/`raw`, dấu phân cách `,`/`;`, 12 cột chi tiết, tổng cộng số nguyên tĩnh không công thức Excel), API `/api/reports/export-csv` validate Zod đầy đủ, và `CsvExportSheet` (commit `a42effe`).
 - [x] **Ghi âm thời gian thực 2 lớp & Audio Dropzone (`D-08`, `P-01`, `INV-07`):** `live-speech-preview.ts` (+ 4 unit tests), `live-pcm-sampler.ts`, API `/api/ai/stt-preview` (không ghi `ai_logs`), `AudioFileDropzone`, nâng cấp `VoiceExpenseWorkbench` với sóng âm 16 cột, vòng xung pulse, hộp phụ đề thời gian thực (toggle bật/tắt + `.t-stream-w`), `.t-think` shimmer, chip câu mẫu nhanh, khôi phục an toàn khi micro bị lặng (commit `3bbb048`).
-- [x] **Đồng bộ UI/UX toàn app:** `AppShellNav` (safe-area iOS), `TransactionsManager` (nhóm theo ngày, icon, Bottom Sheet, lọc nhanh `SlidingTabs`, nút xuất CSV, Toast), `BudgetsManager` (tổng quan ngân sách tháng, vạch mốc 80%, sửa nhanh 1 chạm, Bottom Sheet, icon, Toast), `ReportsDashboard` / `CategoryDonutChart` / `DailyCashflowChart` (icon danh mục, `SlidingTabs`, thẻ Xuất CSV), `LoginForm` / `login/page.tsx` (hiện/ẩn mật khẩu + rung lỗi), `AdminConsole` (chọn & hiển thị icon danh mục mặc định), `app/page.tsx`.
+- [x] **Đồng bộ UI/UX toàn app:** `AppShellNav` (safe-area iOS), `TransactionsManager` (nhóm theo ngày, icon, Bottom Sheet, lọc nhanh `SlidingTabs`, nút xuất CSV, Toast), `BudgetsManager` (tổng quan ngân sách tháng, vạch mốc 80%, sửa nhanh 1 chạm, Bottom Sheet, icon, Toast), `ReportsDashboard` / `CategoryDonutChart` / `DailyCashflowChart` (icon danh mục, `SlidingTabs`, thẻ Xuất CSV), `LoginForm` / `login/page.tsx` (hiện/ẩn mật khẩu + rung lỗi), `AdminConsole` (chọn & hiển thị icon danh mục mặc định), `app/page.tsx` (commit `8e9e7af`).
 - [x] **Cổng xác minh bắt buộc (`INV-11`):**
   - `npm run lint` (`eslint .`) — **PASS** (exit code 0, 0 errors, 0 warnings).
   - `npm run typecheck` (`next typegen && tsc --noEmit`) — **PASS** (exit code 0).
   - `npm run test` (`vitest run`) — **PASS** (**22/22 test files, 82/82 tests**).
-  - `npm run build` (`next build` Turbopack) — **PASS** (exit code 0, biên dịch toàn bộ 38 routes).
-- [ ] **Việc chờ người dùng thực hiện sau khi kiểm tra:**
-  - Chạy `supabase/migrations/0005_category_icons_and_order.sql` trên Supabase SQL Editor để lưu vĩnh viễn icon và thứ tự kéo thả danh mục.
-  - Kiểm thử trực tiếp micro ghi âm thời gian thực, kéo thả và xuất CSV mở bằng Excel trên thiết bị Android thật (+ iPhone thật nếu mượn được theo `D-03`).
-  - Xem xét và merge nhánh `feat/ui-ux-csv-icons-realtime-voice` vào `main`.
+  - `npm run build` (`next build` Turbopack) — **PASS** (exit code 0, biên dịch 38 route ứng dụng / 39 mục kể cả `/_not-found`).
+- [x] **Kiểm thử trình duyệt cục bộ & đẩy nhánh GitHub:** kiểm tra `/`, `/login`, `/offline` trên `npm run start` (HTTP 200, 0 lỗi console, 0 tràn ngang mobile `390×844`, nút hiện/ẩn mật khẩu hoạt động đúng); đã push 7 commit lên `origin/feat/ui-ux-csv-icons-realtime-voice`.
+- [ ] Chạy `supabase/migrations/0005_category_icons_and_order.sql` trên Supabase SQL Editor để lưu vĩnh viễn icon và thứ tự kéo thả danh mục.
+- [ ] Chạy lại `npm run verify:security` và `npm run verify:e2e` sau khi áp dụng migration `0005` (xác minh RLS bảng mới `public.user_category_preferences`).
+- [ ] Kiểm thử trực tiếp micro ghi âm thời gian thực, kéo thả và xuất CSV mở bằng Excel trên thiết bị Android thật (+ iPhone thật nếu mượn được theo `D-03`).
+- [ ] Mở Pull Request, xem xét diff và merge nhánh `feat/ui-ux-csv-icons-realtime-voice` vào `main`.

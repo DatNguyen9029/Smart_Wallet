@@ -1,7 +1,7 @@
 # TEST_PLAN.md — Kế hoạch Kiểm thử Hệ thống & Giao thức Đánh giá AI
 
 > **Tên đề tài:** Xây dựng ứng dụng PWA quản lý chi tiêu cá nhân tích hợp AI nhận dạng giọng nói và trích xuất thông tin giao dịch tiếng Việt  
-> **Đồng bộ với:** `AGENTS.md`, `DECISION_REGISTER.md`, `SPEC.md`, `IMPLEMENTATION_ROADMAP.md` (25/12/2026)  
+> **Đồng bộ với:** `AGENTS.md`, `DECISION_REGISTER.md`, `SPEC.md`, `IMPLEMENTATION_ROADMAP.md` (Cập nhật tiến độ: **26/12/2026** — `INV-11` PASS: 22/22 test files, 82/82 unit tests, 0 lỗi `lint`/`typecheck`/`build`)  
 > **Nguyên tắc:** Không báo cáo *Pass* khi chưa chạy thực tế; không loại mẫu lỗi kỹ thuật khỏi bảng kết quả chính; mọi hạn chế phần cứng (đặc biệt thiết bị iPhone thật) phải ghi nhận trung thực.
 
 ---
@@ -26,52 +26,56 @@ Trước khi kết luận xong bất kỳ task hoặc phase mã nguồn nào, l�
 ## 2. Unit & Integration Test Cases (Bắt buộc tự động hóa)
 
 ### 2.1. Chuẩn hóa số tiền & từ lóng (`money-normalizer.test.ts`)
-- [ ] Số viết bằng chữ & đơn vị chuẩn: `"bốn lăm ngàn"` → `45000`, `"45k"` → `45000`, `"1 triệu rưỡi"` → `1500000`, `"hai trăm năm mươi nghìn"` → `250000`, `"120.000đ"` → `120000`.
-- [ ] Từ lóng có ngữ cảnh rõ theo `LEXICON_VERSION`: `"2 xị"` → `200000`, `"50 cành"` → `50000`, `"1 củ"` → `1000000`.
-- [ ] Từ lóng mơ hồ / trùng đơn vị vật lý: `"đổ 2 lít xăng"`, `"mua 2 chai nước"` → **không đoán thành 200.000đ / 2.000.000đ**, trả `outcome = 'clarify'`, `reason_code = 'AMBIGUOUS_SLANG'`.
-- [ ] Giá trị không hợp lệ (`0`, số âm, số thực không chuẩn) → bị chặn (`INV-02`).
-- [ ] Ngoài ngưỡng tham chiếu (`< 1.000` hoặc `> 10.000.000` VND, vd `500đ` hoặc `15.000.000đ`) → giữ nguyên giá trị, đính kèm cảnh báo `AMOUNT_OUT_OF_REFERENCE_RANGE`, không âm thầm xóa.
+- [x] Số viết bằng chữ & đơn vị chuẩn: `"bốn lăm ngàn"` → `45000`, `"45k"` → `45000`, `"1 triệu rưỡi"` → `1500000`, `"hai trăm năm mươi nghìn"` → `250000`, `"120.000đ"` → `120000`. *(PASS — `money-normalizer.test.ts`, `dev-and-edge-regression.test.ts`.)*
+- [x] Từ lóng có ngữ cảnh rõ theo `LEXICON_VERSION`: `"2 xị"` → `200000`, `"50 cành"` → `50000`, `"1 củ"` → `1000000`. *(PASS — `money-normalizer.test.ts`.)*
+- [x] Từ lóng mơ hồ / trùng đơn vị vật lý: `"đổ 2 lít xăng"`, `"mua 2 chai nước"` → **không đoán thành 200.000đ / 2.000.000đ**, trả `outcome = 'clarify'`, `reason_code = 'AMBIGUOUS_SLANG'`. *(PASS — `money-normalizer.test.ts`, `pipeline-rules.test.ts`.)*
+- [x] Giá trị không hợp lệ (`0`, số âm, số thực không chuẩn) → bị chặn (`INV-02`). *(`0`/miễn phí được test trong `money-normalizer.test.ts`; số âm/số thực bị chặn bởi Zod `int().positive()` và DB `CHECK (amount_vnd > 0)`.)*
+- [x] Ngoài ngưỡng tham chiếu (`< 1.000` hoặc `> 10.000.000` VND, vd `500đ` hoặc `15.000.000đ`) → giữ nguyên giá trị, đính kèm cảnh báo `AMOUNT_OUT_OF_REFERENCE_RANGE`, không âm thầm xóa. *(PASS — `money-normalizer.test.ts`.)*
 
 ### 2.2. Chuẩn hóa thời gian (`date-normalizer.test.ts`)
-- [ ] Quy đổi xác định theo `Asia/Ho_Chi_Minh` (kể cả sát mốc 00:00 giờ VN / 17:00 UTC): `"hôm nay"`, `"sáng nay"`, `"hôm qua"`, `"hôm kia"` trả đúng `YYYY-MM-DD` và `date_status = 'exact'`.
-- [ ] Cụm mơ hồ (`"tuần rồi"`, `"tháng trước"`, `"hôm bữa"`) → trả `transaction_date = null`, `date_status = 'unknown'`, không tự suy đoán ngày cụ thể (`INV-03`).
-- [ ] Ngày tương lai (`"ngày mai"`, ngày > hôm nay theo giờ VN) → bị chặn với mã `FUTURE_DATE_BLOCKED`.
+- [x] Quy đổi xác định theo `Asia/Ho_Chi_Minh` (kể cả sát mốc 00:00 giờ VN / 17:00 UTC): `"hôm nay"`, `"sáng nay"`, `"hôm qua"`, `"hôm kia"` trả đúng `YYYY-MM-DD` và `date_status = 'exact'`. *(PASS — đã test thêm thứ trong tuần tiếng Việt và cụm `"mới đóng"`/`"vừa mua"`.)*
+- [x] Cụm mơ hồ (`"tuần rồi"`, `"tháng trước"`, `"hôm bữa"`) → trả `transaction_date = null`, `date_status = 'unknown'`, không tự suy đoán ngày cụ thể (`INV-03`). *(PASS — `date-normalizer.test.ts`, `dev-and-edge-regression.test.ts`.)*
+- [x] Ngày tương lai (`"ngày mai"`, ngày > hôm nay theo giờ VN) → bị chặn với mã `FUTURE_DATE_BLOCKED`. *(PASS — `date-normalizer.test.ts`, `pipeline-rules.test.ts`.)*
 
 ### 2.3. Lược đồ Zod, Mapping & Kiểm soát `extract / clarify / reject`
-- [ ] JSON sai kiểu / thiếu khóa bắt buộc / vượt enum → Zod từ chối; kích hoạt retry tối đa 1 lần; lỗi sau retry trả `SCHEMA_VALIDATION_FAILED` và ghi nhóm `(d)`.
-- [ ] Danh mục ngoài whitelist → không chấp nhận trực tiếp, chuyển đối chiếu mapping hoặc fallback an toàn.
-- [ ] Ưu tiên `merchant > keyword`: câu chứa cả merchant lẫn keyword xung đột → chọn `merchant`, ghi `category_source = 'merchant_mapping'`.
-- [ ] Ranh giới từ tiếng Việt: từ khóa `"xe"` **không** khớp vào `"xem phim"`; từ khóa `"ăn"` **không** khớp vào `"khăn giấy"`.
-- [ ] Xung đột mapping cùng độ ưu tiên trỏ 2 danh mục khác nhau → gắn `mapping_conflict = true` kèm danh sách lựa chọn; không tự chọn ngẫu nhiên.
-- [ ] Mapping tuyệt đối không làm thay đổi `amount_vnd`, `transaction_date`, `transaction_type`.
-- [ ] Nhiều giao dịch trong một câu (`"Sáng ăn phở 45k, chiều uống cà phê 30k"`) → `outcome = 'reject'`, `reason_code = 'MULTIPLE_TRANSACTIONS'`.
-- [ ] Thiếu số tiền (`"Hôm nay đi ăn phở"`) → `outcome = 'clarify'`, `reason_code = 'MISSING_AMOUNT'`.
+- [ ] JSON sai kiểu / thiếu khóa bắt buộc / vượt enum → Zod từ chối; kích hoạt retry tối đa 1 lần; lỗi sau retry trả `SCHEMA_VALIDATION_FAILED` và ghi nhóm `(d)`. *(Hoàn thành một phần: đã có unit test Zod trong `pipeline-rules.test.ts` và HTTP `502 SCHEMA_VALIDATION_FAILED` trong `errors.test.ts`; cơ chế retry 1 lần & ghi nhóm `(d)` đã cài trong `cloudflare-extraction.ts`/`orchestrator.ts`, chưa có unit test mock retry đầu-cuối riêng.)*
+- [x] Danh mục ngoài whitelist → không chấp nhận trực tiếp, chuyển đối chiếu mapping hoặc fallback an toàn. *(PASS — `category-mapper.test.ts`.)*
+- [x] Ưu tiên `merchant > keyword`: câu chứa cả merchant lẫn keyword xung đột → chọn `merchant`, ghi `category_source = 'merchant_mapping'`. *(PASS — `category-mapper.test.ts`.)*
+- [x] Ranh giới từ tiếng Việt: từ khóa `"xe"` **không** khớp vào `"xem phim"`; từ khóa `"ăn"` **không** khớp vào `"khăn giấy"`. *(PASS — `category-mapper.test.ts`, kèm cụm ghép dài hơn `"nồi cơm điện" > "cơm"`.)*
+- [x] Xung đột mapping cùng độ ưu tiên trỏ 2 danh mục khác nhau → gắn `mapping_conflict = true` kèm danh sách lựa chọn; không tự chọn ngẫu nhiên. *(PASS — `category-mapper.test.ts`.)*
+- [x] Mapping tuyệt đối không làm thay đổi `amount_vnd`, `transaction_date`, `transaction_type`. *(PASS — thiết kế hàm thuần `resolveCategory()` chỉ trả `categoryId`/`categorySource`, kiểm chứng trong `category-mapper.test.ts` & `pipeline-rules.test.ts`.)*
+- [x] Nhiều giao dịch trong một câu (`"Sáng ăn phở 45k, chiều uống cà phê 30k"`) → `outcome = 'reject'`, `reason_code = 'MULTIPLE_TRANSACTIONS'`. *(PASS — `pipeline-rules.test.ts`.)*
+- [ ] Thiếu số tiền (`"Hôm nay đi ăn phở"`) → `outcome = 'clarify'`, `reason_code = 'MISSING_AMOUNT'`. *(Hoàn thành một phần: đã test `MISSING_AMOUNT` cho `"không đồng"`/`"miễn phí"` trong `money-normalizer.test.ts` & `dev-and-edge-regression.test.ts`; chưa có ca unit test riêng cho câu thiếu số tiền dạng `"Hôm nay đi ăn phở"` trong `pipeline-rules.test.ts`.)*
 
 ### 2.4. Nghiệp vụ Ngân sách, CSV & Idempotency
-- [ ] Ngân sách tháng chỉ cộng giao dịch `expense`, đã xác nhận, `date_status = 'exact'`; giao dịch `date_status = 'unknown'` và `income` **không** làm tăng mức chi tiêu ngân sách.
-- [ ] Ngưỡng cảnh báo: `79.9%` → `ok`, `80.0%` → `warning_80`, `100.0%` → `exceeded_100`.
-- [ ] Xuất CSV: kiểm tra 3 byte đầu là UTF-8 BOM (`EF BB BF`); ghi chú bắt đầu bằng `=SUM(A1)`, `+1+1`, `-10`, `@cmd` được escape an toàn chống formula injection (`D-14`).
-- [ ] Idempotency (`INV-04`): gọi `POST /api/transactions/confirm` 2 lần liên tiếp (hoặc song song) cùng `(user_id, request_id)` → chỉ tồn tại **đúng 1 bản ghi** trong `transactions`, không phát sinh lỗi vỡ UI khi retry sau timeout.
+- [x] Ngân sách tháng chỉ cộng giao dịch `expense`, đã xác nhận, `date_status = 'exact'`; giao dịch `date_status = 'unknown'` và `income` **không** làm tăng mức chi tiêu ngân sách. *(PASS — `budget-calculator.test.ts`.)*
+- [x] Ngưỡng cảnh báo: `79.9%` → `ok`, `80.0%` → `warning_80`, `100.0%` → `exceeded_100`. *(PASS — `budget-calculator.test.ts`.)*
+- [x] Xuất CSV: kiểm tra 3 byte đầu là UTF-8 BOM (`EF BB BF`); ghi chú bắt đầu bằng `=SUM(A1)`, `+1+1`, `-10`, `@cmd` được escape an toàn chống formula injection (`D-14`). *(PASS — `csv-exporter.test.ts` 6 tests, bao gồm cả khoảng trắng đầu dòng, chế độ `report`/`raw` và dấu phân cách `,`/`;`.)*
+- [x] Idempotency (`INV-04`): gọi `POST /api/transactions/confirm` 2 lần liên tiếp (hoặc song song) cùng `(user_id, request_id)` → chỉ tồn tại **đúng 1 bản ghi** trong `transactions`, không phát sinh lỗi vỡ UI khi retry sau timeout. *(PASS trên `main`/Production qua `verify-api-e2e.mjs`: lần 1 `201`, lần 2 `200 replay=true`; cần chạy lại `verify:e2e` trên nhánh mới khi có `.env.local`.)*
 
 ### 2.5. Kiểm tra Audio & Xử lý lỗi hạ tầng
-- [ ] File rỗng (0 byte) → `400 AUDIO_EMPTY`.
-- [ ] File vượt 2 MB → `413 AUDIO_TOO_LARGE`.
-- [ ] File đổi đuôi giả mạo (ví dụ `.txt` đổi thành `.webm` kèm header `audio/webm`) → kiểm tra magic bytes phát hiện và trả `400 INVALID_AUDIO_MIME`.
-- [ ] Mô phỏng Cloudflare trả `429` / mã `3036` → API trả `503 PROVIDER_QUOTA_EXCEEDED`, UI hiển thị thông báo rõ và mở ô nhập câu chữ/nhập tay, không tự đổi provider.
+- [x] File rỗng (0 byte) → `400 AUDIO_EMPTY`. *(PASS — `audio-validator.test.ts`, `errors.test.ts`.)*
+- [x] File vượt 2 MB → `413 AUDIO_TOO_LARGE`. *(PASS — `audio-validator.test.ts`, `errors.test.ts`.)*
+- [x] File đổi đuôi giả mạo (ví dụ `.txt` đổi thành `.webm` kèm header `audio/webm`) → kiểm tra magic bytes phát hiện và trả `400 INVALID_AUDIO_MIME`. *(PASS — `audio-validator.test.ts` & `verify-api-e2e.mjs`.)*
+- [ ] Mô phỏng Cloudflare trả `429` / mã `3036` → API trả `503 PROVIDER_QUOTA_EXCEEDED`, UI hiển thị thông báo rõ và mở ô nhập câu chữ/nhập tay, không tự đổi provider. *(Hoàn thành một phần: đã cài đặt `isCloudflareQuotaError()` tại `src/lib/ai/types.ts`, test contract HTTP `503` tại `errors.test.ts` và luồng mở ô nhập chữ ở `VoiceExpenseWorkbench.tsx`; chưa có unit/integration test mock phản hồi `429`/`3036` trực tiếp.)*
+
+*(Bộ test mở rộng mới trên nhánh `feat/ui-ux-csv-icons-realtime-voice`: bổ sung `icon-catalog.test.ts` (4 tests), `live-speech-preview.test.ts` (4 tests) và mở rộng `csv-exporter.test.ts` lên 6 tests — tổng `22/22` test files, `82/82` tests PASS.)*
 
 ---
 
 ## 3. Kiểm thử Bảo mật & Quyền riêng tư (Bắt buộc trước Gate 4)
 
-| Mã | Kịch bản kiểm thử | Kết quả mong đợi |
-|---|---|---|
-| `SEC-01` | User A thử đọc/sửa/xóa `transactions`, `budgets`, `categories` cá nhân của User B qua API và trực tiếp qua Supabase client với JWT của User A | Bị RLS chặn hoàn toàn (0 dòng trả về / lỗi phân quyền). |
-| `SEC-02` | User A gửi request tới `POST /api/transactions/confirm` kèm `user_id` giả mạo của User B trong body | Server bỏ qua `user_id` client, gán `user_id` từ phiên JWT của User A (hoặc từ chối). |
-| `SEC-03` | Tài khoản thường (không có `role = 'admin'` trong `user_roles`) truy cập `/admin` và gọi trực tiếp `GET/POST /api/admin/*` | Mọi endpoint trả `403 FORBIDDEN`; trang `/admin` chặn phía server. |
-| `SEC-04` | Tài khoản Admin thử truy vấn bảng `transactions` của User A | Bị chặn (Admin không mặc định có quyền xem giao dịch cá nhân). |
-| `SEC-05` | Quét toàn bộ client bundle sau `next build` (`.next/static`) | Không chứa `SUPABASE_SERVICE_ROLE_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. |
-| `SEC-06` | Kiểm tra tất cả bản ghi trong `ai_logs` và log server sau một phiên chạy thử | Không chứa chuỗi audio base64, không chứa transcript gốc, không chứa email/SĐT, không chứa signed URL. |
-| `SEC-07` | Kiểm tra signed URL của bucket `app-audio` / `research-audio` | Thời hạn ≤ 5 phút; truy cập sau khi hết hạn trả lỗi `400/403`; file không truy cập công khai được nếu thiếu chữ ký. |
+| Mã | Kịch bản kiểm thử | Kết quả mong đợi | Trạng thái (26/12/2026) |
+|---|---|---|---|
+| `SEC-01` | User A thử đọc/sửa/xóa `transactions`, `budgets`, `categories` cá nhân của User B qua API và trực tiếp qua Supabase client với JWT của User A | Bị RLS chặn hoàn toàn (0 dòng trả về / lỗi phân quyền). | `PASS (main)` — `verify:security` (19/19) |
+| `SEC-02` | User A gửi request tới `POST /api/transactions/confirm` kèm `user_id` giả mạo của User B trong body | Server bỏ qua `user_id` client, gán `user_id` từ phiên JWT của User A (hoặc từ chối). | `PASS (main)` — `verify:security` |
+| `SEC-03` | Tài khoản thường (không có `role = 'admin'` trong `user_roles`) truy cập `/admin` và gọi trực tiếp `GET/POST /api/admin/*` | Mọi endpoint trả `403 FORBIDDEN`; trang `/admin` chặn phía server. | `PASS (main / Production)` — `verify:e2e` |
+| `SEC-04` | Tài khoản Admin thử truy vấn bảng `transactions` của User A | Bị chặn (Admin không mặc định có quyền xem giao dịch cá nhân). | `PASS (main)` — `verify:security` |
+| `SEC-05` | Quét toàn bộ client bundle sau `next build` (`.next/static`) | Không chứa `SUPABASE_SERVICE_ROLE_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. | `PASS (main)` — `0` khóa lộ |
+| `SEC-06` | Kiểm tra tất cả bản ghi trong `ai_logs` và log server sau một phiên chạy thử | Không chứa chuỗi audio base64, không chứa transcript gốc, không chứa email/SĐT, không chứa signed URL. | `PASS (main)` — `verify:security` (19/19) |
+| `SEC-07` | Kiểm tra signed URL của bucket `app-audio` / `research-audio` | Thời hạn ≤ 5 phút; truy cập sau khi hết hạn trả lỗi `400/403`; file không truy cập công khai được nếu thiếu chữ ký. | `PASS (main)` — `verify:security` (`public = false`) |
+
+*(Lưu ý: Cần chạy lại `npm run verify:security` và `npm run verify:e2e` sau khi thực thi migration `0005_category_icons_and_order.sql` để xác minh thêm chính sách RLS của bảng mới `public.user_category_preferences`.)*
 
 ---
 
