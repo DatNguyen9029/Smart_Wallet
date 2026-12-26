@@ -2,7 +2,7 @@
 
 > **Tên đề tài:** Xây dựng ứng dụng PWA quản lý chi tiêu cá nhân tích hợp AI nhận dạng giọng nói và trích xuất thông tin giao dịch tiếng Việt  
 > **Học phần:** Luận văn tốt nghiệp — Ngành Kỹ thuật phần mềm, Trường CNTT&TT, Đại học Cần Thơ  
-> **Cập nhật lần cuối:** 25/12/2026  
+> **Cập nhật lần cuối:** 26/12/2026  
 > **Nguyên tắc sử dụng:** Mọi thay đổi đối với quyết định có trạng thái `ACCEPTED / LOCKED` hoặc bất biến `INV-xx` phải nêu rõ bằng chứng, lý do và được chủ dự án phê duyệt trước khi cập nhật mã nguồn hay tài liệu liên quan (`AGENTS.md`, `SPEC.md`, `IMPLEMENTATION_ROADMAP.md`, `TEST_PLAN.md`, `docs/ĐỀ CƯƠNG LUẬN VĂN TỐT NGHIỆP_FINAL.docx`).
 
 ---
@@ -68,7 +68,7 @@
 | `P-03` | **Groq Free (STT + LLM)** | Phương án dự phòng 0 VNĐ có điều kiện | `PENDING / NEEDS PROTOTYPE` | Không tích hợp làm multi-provider trong MVP; chỉ kích hoạt đánh giá thay thế nếu `P-01`/`P-02` gặp blocker kỹ thuật không khắc phục được (ví dụ codec không tương thích hoặc ngừng miễn phí) và phải xác minh không yêu cầu thẻ/nạp tiền + GVHD duyệt. |
 | `P-04` | **Gemini API (Free Tier & Paid Tier / Google AI Pro)** | Ứng viên từng cân nhắc | `REJECTED` | **Loại ngày 25/12/2026:** Gemini API Free Tier tại Việt Nam dùng nội dung để cải thiện sản phẩm và có thể có người đọc (không phù hợp dữ liệu tình nguyện viên); dùng 10 USD/tháng credit từ Google AI Pro bắt buộc gắn thẻ thanh toán/Google Cloud Billing (trái `D-12`). |
 | `P-05` | **OpenAI API / Google STT V2 / Vercel Pro / Supabase Pro / Custom Domain / SMS OTP / Custom SMTP trả phí** | Dịch vụ trả phí | `REJECTED` | Trái ràng buộc cứng 0 VNĐ/tháng (`D-12`). |
-| `P-06` | **Vercel Hobby + Supabase Free** | Hosting Backend/PWA + DB/Auth/Storage | `PENDING / NEEDS PROTOTYPE` | Xác minh trên tài khoản thật tại Gate 1: vùng triển khai Vercel (`sin1` Singapore nếu hỗ trợ), tạo Supabase tại `ap-southeast-1` (Singapore) ngay từ đầu, tắt Model Training opt-out trên Vercel Hobby + lưu bằng chứng, và quy trình giữ Supabase không bị pause sau 7 ngày không hoạt động + tự `pg_dump` backup định kỳ. |
+| `P-06` | **Vercel Hobby + Supabase Free** | Hosting Backend/PWA + DB/Auth/Storage | `ACCEPTED / LOCKED` | **Đã xác minh trên tài khoản thật ngày 26/12/2026:** Vercel Hobby (`0 VNĐ`, không gắn thẻ), domain Production `https://smart-wallet-td.vercel.app`, `Node.js 24.x`, Function Region `sin1` (Singapore), đã tắt AI Training opt-out và lưu ảnh minh chứng tại `docs/Ảnh minh chứng/Tắt data_preference trên vercel.jpg`; Supabase Free vùng `ap-southeast-1` (Singapore), đã chạy migrations `0001..0004`, đã expose schema `research` chỉ cho `service_role` (chặn `anon` `401/42501` và `authenticated` `403/42501`), 2 bucket `app-audio` và `research-audio` đều `public=false`. Hạ tầng đã sẵn sàng; riêng việc mở `RESEARCH_COLLECTION_ENABLED=true` vẫn chờ GVHD xác nhận `S-02..S-04`. Tiếp tục duy trì chống tạm dừng Supabase 7 ngày và `pg_dump` backup định kỳ. |
 
 ---
 
