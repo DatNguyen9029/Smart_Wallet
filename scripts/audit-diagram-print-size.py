@@ -24,8 +24,17 @@ ALL_DIAGRAM_NAMES = (
     "hinh_3_6_state_draft",
     "hinh_3_7_class_adapter",
     "hinh_3_8_erd_schemas",
+    "hinh_3_9_uc_finance_core",
+    "hinh_3_10_uc_admin_research",
+    "hinh_3_11_activity_rules_engine",
+    "hinh_3_12_activity_budget_csv",
+    "hinh_3_13_sequence_auth_rls",
+    "hinh_3_14_activity_research_consent",
     "hinh_4_1_wav_pipeline",
+    "hinh_4_2_deployment_topology",
+    "hinh_4_3_testing_pipeline",
     "hinh_5_1_eval_protocol",
+    "hinh_5_4_abba_user_study",
 )
 
 MIN_FONT_PX = 15.0

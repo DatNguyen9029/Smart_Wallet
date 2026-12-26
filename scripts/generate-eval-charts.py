@@ -63,7 +63,7 @@ def build_dev_ablation_chart():
     x = np.arange(len(modes))
     width = 0.2
 
-    fig, ax = plt.subplots(figsize=(6.0, 4.0), dpi=300)
+    fig, ax = plt.subplots(figsize=(5.95, 4.0), dpi=300)
     series = [
         ("(a) Đúng đủ (kèm ngày)", a_pct, "#0f766e"),
         ("Tiền Exact-match", amt_pct, "#2563eb"),
@@ -82,7 +82,7 @@ def build_dev_ablation_chart():
                 ha="center",
                 va="bottom",
                 rotation=90,
-                fontsize=10.0,
+                fontsize=10.5,
                 fontweight="bold",
                 color="#1e293b",
             )
@@ -96,9 +96,9 @@ def build_dev_ablation_chart():
         pad=10,
     )
     ax.set_xticks(x)
-    ax.set_xticklabels(labels, fontsize=10.0, color="#0f172a")
-    ax.tick_params(axis="y", labelsize=10.0)
-    ax.set_ylim(0, 132)
+    ax.set_xticklabels(labels, fontsize=10.5, color="#0f172a")
+    ax.tick_params(axis="y", labelsize=10.5)
+    ax.set_ylim(0, 134)
     ax.set_yticks([0, 20, 40, 60, 80, 100])
     ax.grid(axis="y", linestyle="--", alpha=0.45, color="#94a3b8")
     ax.set_axisbelow(True)
@@ -106,17 +106,17 @@ def build_dev_ablation_chart():
     ax.spines["right"].set_visible(False)
     ax.legend(
         loc="upper center",
-        bbox_to_anchor=(0.48, -0.21),
+        bbox_to_anchor=(0.48, -0.22),
         ncol=2,
         frameon=True,
         facecolor="#f8fafc",
         edgecolor="#cbd5e1",
-        fontsize=10.0,
-        columnspacing=1.2,
-        handletextpad=0.5,
+        fontsize=10.5,
+        columnspacing=1.0,
+        handletextpad=0.4,
     )
 
-    fig.subplots_adjust(left=0.12, right=0.98, top=0.90, bottom=0.31)
+    fig.subplots_adjust(left=0.13, right=0.98, top=0.90, bottom=0.33)
     out_path = OUT_DIR / "hinh_5_2_dev_ablation.png"
     fig.savefig(out_path, dpi=300)
     plt.close(fig)
@@ -130,7 +130,7 @@ def build_oos_safety_chart():
     oos_b3 = load_summary("oos_b3_full20.json")
 
     fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(6.0, 4.3), dpi=300, gridspec_kw={"width_ratios": [1.35, 1.0]}
+        1, 2, figsize=(5.95, 4.3), dpi=300, gridspec_kw={"width_ratios": [1.35, 1.0]}
     )
 
     # Khung trái: Phân bố 4 nhóm (a)(b)(c)(d) trên Dev-50
@@ -161,7 +161,7 @@ def build_oos_safety_chart():
                     ha="center",
                     va="center",
                     color="white",
-                    fontsize=10.0,
+                    fontsize=10.5,
                     fontweight="bold",
                 )
             elif val > 0 and bot >= 45:
@@ -172,15 +172,15 @@ def build_oos_safety_chart():
                     ha="center",
                     va="bottom",
                     color=seg_color,
-                    fontsize=10.0,
+                    fontsize=10.5,
                     fontweight="bold",
                 )
 
-    ax1.set_title("Phân bố Dev (n = 50)", fontsize=10.5, fontweight="bold", color="#0f172a", pad=8)
-    ax1.set_ylabel("Số câu", fontsize=10.0, fontweight="bold")
+    ax1.set_title("Phân bố Dev (n = 50)", fontsize=10.8, fontweight="bold", color="#0f172a", pad=8)
+    ax1.set_ylabel("Số câu", fontsize=10.5, fontweight="bold")
     ax1.set_xticks(x)
-    ax1.set_xticklabels(modes, fontsize=10.0)
-    ax1.tick_params(axis="y", labelsize=10.0)
+    ax1.set_xticklabels(modes, fontsize=10.5)
+    ax1.tick_params(axis="y", labelsize=10.5)
     ax1.set_ylim(0, 60)
     ax1.grid(axis="y", linestyle="--", alpha=0.4, color="#94a3b8")
     ax1.set_axisbelow(True)
@@ -188,11 +188,11 @@ def build_oos_safety_chart():
     ax1.spines["right"].set_visible(False)
     ax1.legend(
         loc="upper center",
-        bbox_to_anchor=(0.50, -0.17),
+        bbox_to_anchor=(0.52, -0.17),
         ncol=2,
         frameon=False,
-        fontsize=10.0,
-        columnspacing=0.9,
+        fontsize=10.5,
+        columnspacing=0.8,
         handletextpad=0.4,
     )
 
@@ -210,22 +210,22 @@ def build_oos_safety_chart():
             f"{val:.1f}%\n({raw['b_safe_clarify_reject']}/{raw['n']})",
             ha="center",
             va="bottom",
-            fontsize=10.0,
+            fontsize=10.5,
             fontweight="bold",
             color="#0f172a",
         )
-    ax2.set_title("Từ chối OOS (n = 20)", fontsize=10.5, fontweight="bold", color="#0f172a", pad=8)
-    ax2.set_ylabel("Tỷ lệ (%)", fontsize=10.0, fontweight="bold")
-    ax2.tick_params(axis="x", labelsize=10.0)
-    ax2.tick_params(axis="y", labelsize=10.0)
-    ax2.set_ylim(0, 130)
+    ax2.set_title("Từ chối OOS (n = 20)", fontsize=10.8, fontweight="bold", color="#0f172a", pad=8)
+    ax2.set_ylabel("Tỷ lệ (%)", fontsize=10.5, fontweight="bold")
+    ax2.tick_params(axis="x", labelsize=10.5)
+    ax2.tick_params(axis="y", labelsize=10.5)
+    ax2.set_ylim(0, 132)
     ax2.set_yticks([0, 20, 40, 60, 80, 100])
     ax2.grid(axis="y", linestyle="--", alpha=0.4, color="#94a3b8")
     ax2.set_axisbelow(True)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
 
-    fig.subplots_adjust(left=0.11, right=0.98, top=0.90, bottom=0.29, wspace=0.36)
+    fig.subplots_adjust(left=0.12, right=0.98, top=0.90, bottom=0.30, wspace=0.40)
     out_path = OUT_DIR / "hinh_5_3_oos_safety.png"
     fig.savefig(out_path, dpi=300)
     plt.close(fig)

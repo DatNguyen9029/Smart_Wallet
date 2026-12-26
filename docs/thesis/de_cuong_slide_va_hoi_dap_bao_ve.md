@@ -14,16 +14,16 @@ Tài liệu này giúp chuẩn bị trọn vẹn buổi bảo vệ luận văn t
 | 4 | Mục tiêu và 3 câu hỏi nghiên cứu | Mục tiêu tổng thể; phát biểu ngắn gọn `RQ1` (STT), `RQ2` (Trích xuất & Ablation `B0-B3`), `RQ3` (Khảo sát AB/BA) | 45 giây |
 | 5 | Phạm vi và ràng buộc cứng | AI cốt lõi sâu, quản lý thu chi đủ dùng; ngân sách 0 VNĐ không thẻ; trung thực trạng thái thiết bị Android thật và iOS (`D-03`) | 40 giây |
 | 6 | Kiến trúc tổng thể 4 biên tin cậy | Chèn **Hình 3.1** (`hinh_3_1_architecture.png`): PWA Client, Vercel Functions `sin1`, Cloudflare Workers AI, Supabase `ap-southeast-1` | 60 giây |
-| 7 | Mô hình Use Case và phân quyền | Chèn **Hình 3.2** (`hinh_3_2_uc_overview.png`) và **Hình 3.3** (`hinh_3_3_uc_ai_flow.png`): 4 tác nhân, 18 Use Cases, Admin không xem giao dịch cá nhân | 50 giây |
-| 8 | Pipeline AI 2 tầng và quy tắc xác định | Chèn **Hình 3.4** (`hinh_3_4_activity_ai.png`): STT Whisper, LLM JSON Schema, Zod, chuẩn hóa tiền/từ lóng/ngày/thứ/mapping/ghi chú | 60 giây |
+| 7 | Mô hình Use Case và phân quyền | Chèn **Hình 3.2** (`hinh_3_2_uc_overview.png`) và **Hình 3.3** (`hinh_3_3_uc_ai_flow.png`); tham chiếu **Hình 3.9**, **Hình 3.10** cho phân hệ thu chi, quản trị và thực nghiệm | 50 giây |
+| 8 | Pipeline AI 2 tầng và quy tắc xác định | Chèn **Hình 3.4** (`hinh_3_4_activity_ai.png`) và **Hình 3.11** (`hinh_3_11_activity_rules_engine.png`): STT Whisper, LLM JSON Schema, Zod, chuẩn hóa tiền/từ lóng/ngày/thứ/mapping/ghi chú | 60 giây |
 | 9 | Đảm bảo không tự lưu và Idempotency | Chèn **Hình 3.5** (`hinh_3_5_sequence_confirm.png`) và **Hình 3.6** (`hinh_3_6_state_draft.png`): nhấn mạnh `INV-01` và `INV-04` | 50 giây |
-| 10 | Thiết kế CSDL vật lý và cô lập RLS | Chèn **Hình 3.8** (`hinh_3_8_erd_schemas.png`): 6 bảng `public` + 5 bảng `research`, khóa `service_role`, 2 bucket private | 45 giây |
+| 10 | Thiết kế CSDL vật lý và cô lập RLS | Chèn **Hình 3.8** (`hinh_3_8_erd_schemas.png`) và tham chiếu **Hình 3.12** (ngân sách/CSV), **Hình 3.13** (SSR/RLS): 6 bảng `public` + 5 bảng `research`, khóa `service_role`, 2 bucket private | 45 giây |
 | 11 | Cải tiến kỹ thuật thực tế: WAV 16 kHz & khẩu ngữ | Chèn **Hình 4.1** (`hinh_4_1_wav_pipeline.png`); minh họa trước/sau `"quất ly cafe"` -> `"đá tô phở"` (`3,0s`, `146 KB`), `"Đá phở"` -> `"Ăn phở"`, `"hôm thứ năm này"` -> `24/12/2026`, `50.000 VND` | 60 giây |
 | 12 | Giao diện sản phẩm thực tế | Ghép 4 ảnh chụp thật từ Android (`voice`, `review 50.000 VND`, `budgets 80%/100%`, `reports`) và 1 ảnh PC `/admin` | 50 giây |
-| 13 | Kiểm thử phần mềm và bảo mật 4 tầng | Tóm tắt `61/61` unit tests, `19/19` RLS (`SEC-01..SEC-07`), `16/16` E2E local + Production `sin1`, `0` secret rò rỉ | 45 giây |
-| 14 | Thiết kế thực nghiệm và chống rò rỉ | Chèn **Hình 5.1** (`hinh_5_1_eval_protocol.png`): `100` clip (`50` Dev / `50` Test speaker-disjoint), `50` edge, `20` OOS, khóa Gate 5 chạy 1 lần | 50 giây |
+| 13 | Kiểm thử phần mềm và bảo mật 4 tầng | Chèn **Hình 4.3** (`hinh_4_3_testing_pipeline.png`), tham chiếu **Hình 4.2** (triển khai 0 VNĐ): `61/61` unit tests, `19/19` RLS (`SEC-01..SEC-07`), `16/16` E2E local + Production `sin1`, `0` secret rò rỉ | 45 giây |
+| 14 | Thiết kế thực nghiệm và chống rò rỉ | Chèn **Hình 5.1** (`hinh_5_1_eval_protocol.png`), tham chiếu **Hình 3.14** (đồng thuận A/B): `100` clip (`50` Dev / `50` Test speaker-disjoint), `50` edge, `20` OOS, khóa Gate 5 chạy 1 lần | 50 giây |
 | 15 | Kết quả Ablation `B0 - B3` và an toàn OOS | Chèn **Hình 5.2** (`hinh_5_2_dev_ablation.png`) và **Hình 5.3** (`hinh_5_3_oos_safety.png`); nêu rõ ghi chú dữ liệu Dev và cập nhật Test sau Gate 5 | 75 giây |
-| 16 | Phân tích lỗi điển hình và khảo sát RQ3 | Nêu cơ chế 4 ca lỗi `DEV-023/035/038/045` (trung thực học thuật) và bảng kết quả `RQ3` AB/BA sau khi hoàn tất Gate 5 | 55 giây |
+| 16 | Phân tích lỗi điển hình và khảo sát RQ3 | Nêu cơ chế 4 ca lỗi `DEV-023/035/038/045` (trung thực học thuật) và tham chiếu **Hình 5.4** (`hinh_5_4_abba_user_study.png`) cho khảo sát `RQ3` AB/BA sau khi hoàn tất Gate 5 | 55 giây |
 | 17 | Kết luận, hạn chế và hướng phát triển | Chốt theo `RQ1-RQ3`, nhấn mạnh 5 hạn chế thực tế (đặc biệt iOS, cỡ mẫu, độ trễ) và hướng mở rộng tách nhiều giao dịch | 45 giây |
 | 18 | Cảm ơn và mời Hội đồng đặt câu hỏi | Hiển thị URL live `https://smart-wallet-td.vercel.app` và mã QR mở nhanh | 15 giây |
 

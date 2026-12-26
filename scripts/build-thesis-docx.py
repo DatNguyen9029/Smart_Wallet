@@ -4,7 +4,7 @@ theo quy chuẩn Trường CNTT&TT, Đại học Cần Thơ:
   - Khổ A4 (210 x 297 mm), lề trái 3,5 cm, phải 2,0 cm, trên 2,5 cm, dưới 2,5 cm
   - Font Times New Roman 13 pt (gán đầy đủ ascii / hAnsi / cs / eastAsia), giãn dòng 1.35
   - Bảng Word native theo chuẩn booktabs (kẻ ngang trên / dưới tiêu đề / đáy, lặp tiêu đề w:tblHeader, w:cantSplit)
-  - Nhúng tự động 12 hình PNG (10 sơ đồ UML/KTPM + 2 biểu đồ thực nghiệm 300 DPI)
+  - Nhúng tự động 21 hình PNG (19 sơ đồ UML/KTPM + 2 biểu đồ thực nghiệm 300 DPI) theo thứ tự tăng dần nghiêm ngặt
   - Trường Mục lục tự động Word (TOC) ở phần đầu báo cáo
 """
 
@@ -45,19 +45,42 @@ CHAPTER_MERMAID_MAP = {
     ],
 }
 
-# Hình chèn theo neo mục/tiêu đề
+# Hình chèn theo neo mục/tiêu đề (giữ thứ tự đánh số tăng dần nghiêm ngặt 3.1..3.14, 4.1..4.3, 5.1..5.4)
 ANCHOR_FIGURES = {
     "chuong_3_phan_tich_thiet_ke.md": {
-        "## 3.3. Kiến trúc tổng thể và bốn biên tin cậy": [
+        "## 3.4. Thiết kế quy trình AI hai tầng": [
             ("hinh_3_2_uc_overview.png", "Hình 3.2. Sơ đồ Use Case tổng quát các nhóm chức năng chính của hệ thống Ví Thông Minh"),
             ("hinh_3_3_uc_ai_flow.png", "Hình 3.3. Sơ đồ Use Case phân rã cụm Nhập giao dịch bằng AI (UC-03 đến UC-06)"),
-        ]
+        ],
+        "### 3.6.2. Luồng quy tắc xác định và kiểm soát ngân sách, xuất CSV": [
+            ("hinh_3_9_uc_finance_core.png", "Hình 3.9. Sơ đồ Use Case cụm Quản lý thu chi, ngân sách và báo cáo (UC-07 đến UC-13)"),
+            ("hinh_3_10_uc_admin_research.png", "Hình 3.10. Sơ đồ Use Case phân hệ Quản trị PC và Thực nghiệm nghiên cứu (UC-14 đến UC-18)"),
+        ],
+        "### 3.6.3. Xác thực phân quyền SSR/RLS và luồng đồng thuận nghiên cứu": [
+            ("hinh_3_11_activity_rules_engine.png", "Hình 3.11. Sơ đồ hoạt động bộ quy tắc xác định DeterministicRulesEngine"),
+            ("hinh_3_12_activity_budget_csv.png", "Hình 3.12. Sơ đồ hoạt động kiểm soát ngân sách tháng và xuất CSV an toàn"),
+        ],
+        "## 3.7. Thiết kế hợp đồng API và chuẩn hóa mã lỗi": [
+            ("hinh_3_13_sequence_auth_rls.png", "Hình 3.13. Sơ đồ tuần tự xác thực SSR, kiểm tra quyền Admin và cô lập RLS"),
+            ("hinh_3_14_activity_research_consent.png", "Hình 3.14. Sơ đồ hoạt động thu mẫu nghiên cứu với đồng thuận A/B tách biệt và rút dữ liệu"),
+        ],
+    },
+    "chuong_4_trien_khai_kiem_thu.md": {
+        "## 4.4. Kết quả kiểm thử phần mềm toàn diện": [
+            ("hinh_4_2_deployment_topology.png", "Hình 4.2. Sơ đồ triển khai vật lý và cấu trúc chi phí 0 VNĐ/tháng của hệ thống"),
+        ],
+        "Trước hết, Bảng 4.3": [
+            ("hinh_4_3_testing_pipeline.png", "Hình 4.3. Quy trình kiểm thử xác minh bốn tầng độc lập theo bất biến INV-11"),
+        ],
     },
     "chuong_5_khung_thuc_nghiem.md": {
         "## 5.4. Khung bảng kết quả chính thức": [
             ("hinh_5_2_dev_ablation.png", "Hình 5.2. So sánh hiệu năng Ablation B0 đến B3 trên tập phát triển (Dev, n = 50)"),
             ("hinh_5_3_oos_safety.png", "Hình 5.3. Phân bố bốn nhóm kết quả trên Dev-50 và tỷ lệ từ chối đúng trên OOS-20"),
-        ]
+        ],
+        "## 5.5. Thảo luận kết quả": [
+            ("hinh_5_4_abba_user_study.png", "Hình 5.4. Thiết kế khảo sát người dùng đối chứng chéo AB/BA cho câu hỏi nghiên cứu RQ3"),
+        ],
     },
 }
 

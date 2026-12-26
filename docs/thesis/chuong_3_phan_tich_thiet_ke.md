@@ -26,23 +26,7 @@ Bên cạnh yêu cầu chức năng, Bảng 3.2 xác lập các yêu cầu phi c
 | `NFR-05` | Chịu lỗi và suy giảm mềm | Khi chạm hạn mức AI (`429` / mã `3036`), dừng gọi AI, trả `503 PROVIDER_QUOTA_EXCEEDED` và chuyển sang nhập câu chữ hoặc nhập tay; không tự đổi provider |
 | `NFR-06` | Tương thích đa nền tảng | Hỗ trợ chính thức Chrome trên Android (có máy thật kiểm thử); thiết kế tương thích Safari trên iOS (chờ kiểm thử mượn máy thật theo `D-03`) |
 
-## 3.2. Phân tích tác nhân và mô hình Use Case
-
-Hệ thống có bốn tác nhân gồm: **Người dùng (`User`)**, **Quản trị viên (`Admin`)**, **Tình nguyện viên nghiên cứu (`Research Participant`)** và nhóm hệ thống ngoài **Cloudflare Workers AI cùng Supabase**. Toàn bộ mô hình ca sử dụng được thiết kế chuẩn UML 2.5 bằng draw.io gồm Hình 3.2 (sơ đồ Use Case tổng quát 7 nhóm chức năng chính lưu tại [hinh_3_2_uc_overview.drawio](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/docs/thesis/diagrams/hinh_3_2_uc_overview.drawio)) và Hình 3.3 (sơ đồ phân rã cụm nhập giao dịch AI lưu tại [hinh_3_3_uc_ai_flow.drawio](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/docs/thesis/diagrams/hinh_3_3_uc_ai_flow.drawio)). Bảng 3.3 tóm tắt đầy đủ 18 Use Cases của hệ thống.
-
-| Nhóm nghiệp vụ | Danh sách Use Cases | Tác nhân chính | Ghi chú thiết kế |
-|---|---|---|---|
-| Xác thực và PWA | `UC-01` (Đăng nhập/xuất), `UC-02` (Cài PWA & ngoại tuyến) | User, Admin | Dựa trên cookie SSR và `public/sw.js` chỉ cache app shell |
-| Nhập giao dịch bằng AI | `UC-03` (Giọng nói 3 đến 7s), `UC-04` (Câu chữ dự phòng), `UC-05` (Xem, sửa & xác nhận lưu), `UC-06` (Lưu tạm ngoại tuyến) | User | Cụm trọng tâm có đặc tả chi tiết đầy đủ |
-| Quản lý giao dịch | `UC-07` (Xem, lọc, tìm kiếm), `UC-08` (Thêm tay, sửa, xóa) | User | Giao dịch `unknown` hiển thị ở khối riêng |
-| Danh mục, mapping, ngân sách | `UC-09` (Danh mục cá nhân), `UC-10` (Ánh xạ & cờ xung đột), `UC-11` (Ngân sách 80%/100%) | User, Admin | `UC-10` có đặc tả chi tiết do nối trực tiếp pipeline AI |
-| Thống kê và báo cáo | `UC-12` (Tổng quan & biểu đồ tháng), `UC-13` (Xuất CSV an toàn) | User | CSV kèm UTF-8 BOM và escape ký tự công thức |
-| Quản trị PC tối giản | `UC-14` (Quản lý user/role), `UC-15` (Danh mục mặc định & mapping), `UC-16` (Nhật ký `ai_logs`) | Admin | Chặn user thường `403 FORBIDDEN` ở máy chủ |
-| Nghiên cứu và đánh giá | `UC-17` (Thu thập 100 clip & rút dữ liệu), `UC-18` (Khảo sát AB/BA RQ3) | Participant, User | `UC-17` có đặc tả chi tiết, cô lập ở schema `research` |
-
-Phân tích chi tiết từng luồng sự kiện chính, luồng thay thế, luồng ngoại lệ, tiền điều kiện và hậu điều kiện của sáu Use Case trọng tâm (`UC-03`, `UC-04`, `UC-05`, `UC-06`, `UC-10`, `UC-17`) cùng bảng đặc tả tóm tắt của 12 Use Case còn lại được trình bày trọn bộ trong tài liệu đi kèm [dac_ta_use_case.md](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/docs/thesis/dac_ta_use_case.md).
-
-## 3.3. Kiến trúc tổng thể và bốn biên tin cậy
+## 3.2. Kiến trúc tổng thể và bốn biên tin cậy
 
 Hệ thống được triển khai theo mô hình một cơ sở mã Next.js App Router thống nhất phân tách qua bốn biên tin cậy rõ ràng như minh họa tại Hình 3.1: (1) tầng Client PWA chạy trên thiết bị người dùng, (2) tầng API trung gian Vercel Functions đặt tại vùng `sin1`, (3) tầng suy luận AI đồng bộ trên Cloudflare Workers AI Free và (4) tầng dữ liệu Supabase Free đặt tại vùng `ap-southeast-1` (Singapore).
 
@@ -83,6 +67,22 @@ flowchart LR
 ```
 
 Trên biên bảo mật, client không bao giờ gọi trực tiếp Cloudflare Workers AI hay nắm giữ khóa `service_role` của Supabase. Mọi tệp âm thanh được giữ trong bộ nhớ của Vercel Functions để kiểm tra chữ ký nhị phân trước khi chuyển tiếp tới `STTProvider`; riêng `ExtractionProvider` chỉ nhận bản gỡ băng dạng văn bản và danh sách tên danh mục whitelist chứ không nhận âm thanh.
+
+## 3.3. Phân tích tác nhân và mô hình Use Case
+
+Hệ thống có bốn tác nhân gồm: **Người dùng (`User`)**, **Quản trị viên (`Admin`)**, **Tình nguyện viên nghiên cứu (`Research Participant`)** và nhóm hệ thống ngoài **Cloudflare Workers AI cùng Supabase**. Toàn bộ mô hình ca sử dụng được thiết kế chuẩn UML 2.5 bằng draw.io gồm Hình 3.2 (sơ đồ Use Case tổng quát 7 nhóm chức năng chính lưu tại [hinh_3_2_uc_overview.drawio](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/docs/thesis/diagrams/hinh_3_2_uc_overview.drawio)) và Hình 3.3 (sơ đồ phân rã cụm nhập giao dịch AI lưu tại [hinh_3_3_uc_ai_flow.drawio](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/docs/thesis/diagrams/hinh_3_3_uc_ai_flow.drawio)). Bảng 3.3 tóm tắt đầy đủ 18 Use Cases của hệ thống.
+
+| Nhóm nghiệp vụ | Danh sách Use Cases | Tác nhân chính | Ghi chú thiết kế |
+|---|---|---|---|
+| Xác thực và PWA | `UC-01` (Đăng nhập/xuất), `UC-02` (Cài PWA & ngoại tuyến) | User, Admin | Dựa trên cookie SSR và `public/sw.js` chỉ cache app shell |
+| Nhập giao dịch bằng AI | `UC-03` (Giọng nói 3 đến 7s), `UC-04` (Câu chữ dự phòng), `UC-05` (Xem, sửa & xác nhận lưu), `UC-06` (Lưu tạm ngoại tuyến) | User | Cụm trọng tâm có đặc tả chi tiết đầy đủ |
+| Quản lý giao dịch | `UC-07` (Xem, lọc, tìm kiếm), `UC-08` (Thêm tay, sửa, xóa) | User | Giao dịch `unknown` hiển thị ở khối riêng |
+| Danh mục, mapping, ngân sách | `UC-09` (Danh mục cá nhân), `UC-10` (Ánh xạ & cờ xung đột), `UC-11` (Ngân sách 80%/100%) | User, Admin | `UC-10` có đặc tả chi tiết do nối trực tiếp pipeline AI |
+| Thống kê và báo cáo | `UC-12` (Tổng quan & biểu đồ tháng), `UC-13` (Xuất CSV an toàn) | User | CSV kèm UTF-8 BOM và escape ký tự công thức |
+| Quản trị PC tối giản | `UC-14` (Quản lý user/role), `UC-15` (Danh mục mặc định & mapping), `UC-16` (Nhật ký `ai_logs`) | Admin | Chặn user thường `403 FORBIDDEN` ở máy chủ |
+| Nghiên cứu và đánh giá | `UC-17` (Thu thập 100 clip & rút dữ liệu), `UC-18` (Khảo sát AB/BA RQ3) | Participant, User | `UC-17` có đặc tả chi tiết, cô lập ở schema `research` |
+
+Phân tích chi tiết từng luồng sự kiện chính, luồng thay thế, luồng ngoại lệ, tiền điều kiện và hậu điều kiện của sáu Use Case trọng tâm (`UC-03`, `UC-04`, `UC-05`, `UC-06`, `UC-10`, `UC-17`) cùng bảng đặc tả tóm tắt của 12 Use Case còn lại được trình bày trọn bộ trong tài liệu đi kèm [dac_ta_use_case.md](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/docs/thesis/dac_ta_use_case.md).
 
 ## 3.4. Thiết kế quy trình AI hai tầng và bộ quy tắc xác định
 
@@ -361,7 +361,23 @@ Bảng 3.4 tổng hợp các ràng buộc toàn vẹn và chính sách phân quy
 | `public.ai_logs` | Không có cột audio, transcript, email hay signed URL | User chỉ ghi/xem bản ghi của mình; Admin chỉ đọc metadata kỹ thuật phục vụ vận hành |
 | `research.*` (5 bảng) | `user_code` theo mẫu `U-01` đến `U-10`, `q1..q5 BETWEEN 1 AND 5`, `order_group IN ('AB', 'BA')` | Bật RLS, chỉ cấp quyền cho `service_role`; `anon` và `authenticated` bị từ chối với mã `42501` |
 
-## 3.6. Thiết kế hợp đồng API và chuẩn hóa mã lỗi
+## 3.6. Thiết kế chi tiết các phân hệ quản lý thu chi, bảo mật phân quyền và cổng thực nghiệm
+
+Bên cạnh quy trình AI cốt lõi, các phân hệ bổ trợ được mô hình hóa riêng nhằm bảo đảm tính nhất quán từ yêu cầu nghiệp vụ đến ràng buộc bảo mật và thực nghiệm.
+
+### 3.6.1. Mô hình ca sử dụng phân hệ quản lý thu chi, quản trị và thực nghiệm
+
+Hình 3.9 phân rã cụm quản lý thu chi, ngân sách và báo cáo (`UC-07` đến `UC-13`), thể hiện rõ cơ chế gắn cờ xung đột mapping (`«extend»`), cảnh báo ngưỡng ngân sách 80% và 100% (`«include»`) cùng quyền quản lý quy tắc mặc định của quản trị viên. Tiếp theo, Hình 3.10 tách bạch hai ranh giới phân quyền gồm phân hệ quản trị PC (`UC-14` đến `UC-16`, kiểm tra `is_admin()`, không cho phép xem giao dịch cá nhân) và phân hệ thực nghiệm nghiên cứu (`UC-17` và `UC-18`, cô lập trong schema `research`).
+
+### 3.6.2. Luồng quy tắc xác định và kiểm soát ngân sách, xuất CSV
+
+Hình 3.11 chi tiết hóa bốn bước tuần tự bên trong `DeterministicRulesEngine`, làm nổi bật hai điểm rẽ an toàn (`MISSING_AMOUNT` / `AMBIGUOUS_SLANG` và `FUTURE_DATE_BLOCKED`), quy tắc nâng `AMBIGUOUS_DATE` khi server đã xác định ngày `exact`, cơ chế gắn cờ `mappingConflict` và bước chuẩn hóa ghi chú khẩu ngữ có bảo vệ từ ghép chuẩn. Song song đó, Hình 3.12 mô tả luồng phân tách giao dịch `date_status = 'unknown'` ra khỏi tổng tháng và cảnh báo ngân sách ba mức (`<80%`, `80-99%`, `>=100%`), nối tiếp với bước xuất CSV chuẩn UTF-8 BOM chống chèn công thức (`D-14`).
+
+### 3.6.3. Xác thực phân quyền SSR/RLS và luồng đồng thuận nghiên cứu
+
+Hình 3.13 chứng minh cơ chế phòng thủ hai lớp qua trình tự tương tác giữa Client, `src/proxy.ts`, Route Handler và Supabase PostgreSQL: lớp RBAC chặn người dùng thường tại `/admin` bằng `HTTP 403` (`INV-06`), còn lớp RLS cưỡng chế `auth.uid() = user_id` ngay tại cơ sở dữ liệu (`INV-05`, kể cả quản trị viên cũng không có chính sách đọc giao dịch của người khác). Cuối cùng, Hình 3.14 đặc tả quy trình thu thập clip nghiên cứu `UC-17` theo quyết định `D-15`, đảm bảo khóa cổng mặc định (`HTTP 503`), tách biệt Đồng thuận A và B, giả danh hóa bằng mã `P-XXXX` / `W-XXXX` và hỗ trợ rút dữ liệu trong vòng 7 ngày làm việc.
+
+## 3.7. Thiết kế hợp đồng API và chuẩn hóa mã lỗi
 
 Hệ thống cung cấp tập Route Handlers RESTful chạy trên Node.js Runtime. Bảng 3.5 liệt kê các nhóm endpoint chính cùng yêu cầu quyền truy cập và vai trò nghiệp vụ.
 
