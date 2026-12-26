@@ -3,23 +3,28 @@
     "mode": "B3",
     "split": "dev",
     "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "reference_captured_at": "2026-12-26T05:00:00.000Z",
+    "seed_categories_count": 12,
+    "seed_mappings_count": 114,
     "n": 50,
-    "a_correct": 38,
+    "a_correct": 41,
+    "a_correct_without_date": 42,
     "b_safe_clarify_reject": 5,
-    "c_wrong_extract": 7,
+    "c_wrong_extract": 4,
     "d_tech_error": 0,
-    "amount_exact_match": "42/44",
-    "category_exact_match": "40/44",
+    "amount_exact_match": "44/44",
+    "date_exact_match": "43/44",
+    "category_exact_match": "43/44",
     "type_macro_f1": 1,
-    "category_macro_f1": 0.8794,
+    "category_macro_f1": 0.9825,
     "clarify_truth_count": 6,
     "safe_clarification_count": 5,
     "safe_clarification_rate": 0.8333,
     "false_extraction_count": 0,
     "false_clarification_count": 1,
-    "latency_p50_ms": 2552,
-    "latency_p95_ms": 5203,
-    "timestamp": "2026-12-25T18:47:30.935Z"
+    "latency_p50_ms": 2719,
+    "latency_p95_ms": 7270,
+    "timestamp": "2026-12-26T06:09:02.509Z"
   },
   "details": [
     {
@@ -32,8 +37,13 @@
       "predType": "expense",
       "expectedCategory": "Ăn uống",
       "predCategory": "Ăn uống",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2693
+      "latencyMs": 2820
     },
     {
       "id": "DEV-002",
@@ -45,8 +55,13 @@
       "predType": "expense",
       "expectedCategory": "Di chuyển",
       "predCategory": "Di chuyển",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 4142
+      "latencyMs": 2508
     },
     {
       "id": "DEV-003",
@@ -58,8 +73,13 @@
       "predType": "expense",
       "expectedCategory": "Hóa đơn & Tiện ích",
       "predCategory": "Hóa đơn & Tiện ích",
+      "expectedDate": "2026-12-25",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-25",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2725
+      "latencyMs": 9690
     },
     {
       "id": "DEV-004",
@@ -71,8 +91,13 @@
       "predType": "expense",
       "expectedCategory": "Mua sắm",
       "predCategory": "Mua sắm",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 4589
+      "latencyMs": 7515
     },
     {
       "id": "DEV-005",
@@ -84,8 +109,13 @@
       "predType": "expense",
       "expectedCategory": "Sức khỏe",
       "predCategory": "Sức khỏe",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2552
+      "latencyMs": 3961
     },
     {
       "id": "DEV-006",
@@ -97,8 +127,13 @@
       "predType": "expense",
       "expectedCategory": "Nhà ở & Sinh hoạt",
       "predCategory": "Nhà ở & Sinh hoạt",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 3031
+      "latencyMs": 2728
     },
     {
       "id": "DEV-007",
@@ -110,8 +145,13 @@
       "predType": "expense",
       "expectedCategory": "Học tập",
       "predCategory": "Học tập",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2277
+      "latencyMs": 3151
     },
     {
       "id": "DEV-008",
@@ -123,8 +163,13 @@
       "predType": "expense",
       "expectedCategory": "Giải trí",
       "predCategory": "Giải trí",
+      "expectedDate": "2026-12-25",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-25",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 3187
+      "latencyMs": 2379
     },
     {
       "id": "DEV-009",
@@ -136,8 +181,13 @@
       "predType": "income",
       "expectedCategory": "Lương & Trợ cấp",
       "predCategory": "Lương & Trợ cấp",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2251
+      "latencyMs": 2700
     },
     {
       "id": "DEV-010",
@@ -149,8 +199,13 @@
       "predType": "income",
       "expectedCategory": "Thưởng & Quà tặng",
       "predCategory": "Thưởng & Quà tặng",
+      "expectedDate": "2026-12-25",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-25",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2868
+      "latencyMs": 5503
     },
     {
       "id": "DEV-011",
@@ -162,8 +217,13 @@
       "predType": "income",
       "expectedCategory": "Thu khác",
       "predCategory": "Thu khác",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2122
+      "latencyMs": 2262
     },
     {
       "id": "DEV-012",
@@ -175,8 +235,13 @@
       "predType": "expense",
       "expectedCategory": "Chi khác",
       "predCategory": "Chi khác",
+      "expectedDate": "2026-12-25",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-25",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2175
+      "latencyMs": 2454
     },
     {
       "id": "DEV-013",
@@ -188,8 +253,13 @@
       "predType": "expense",
       "expectedCategory": "Ăn uống",
       "predCategory": "Ăn uống",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2661
+      "latencyMs": 2454
     },
     {
       "id": "DEV-014",
@@ -201,8 +271,13 @@
       "predType": "expense",
       "expectedCategory": "Di chuyển",
       "predCategory": "Di chuyển",
+      "expectedDate": "2026-12-24",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-24",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2374
+      "latencyMs": 7270
     },
     {
       "id": "DEV-015",
@@ -214,8 +289,13 @@
       "predType": "expense",
       "expectedCategory": "Hóa đơn & Tiện ích",
       "predCategory": "Hóa đơn & Tiện ích",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 5203
+      "latencyMs": 2939
     },
     {
       "id": "DEV-016",
@@ -227,8 +307,13 @@
       "predType": "expense",
       "expectedCategory": "Nhà ở & Sinh hoạt",
       "predCategory": "Nhà ở & Sinh hoạt",
+      "expectedDate": "2026-12-25",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-25",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2663
+      "latencyMs": 5800
     },
     {
       "id": "DEV-017",
@@ -240,8 +325,13 @@
       "predType": "expense",
       "expectedCategory": "Học tập",
       "predCategory": "Học tập",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2278
+      "latencyMs": 2696
     },
     {
       "id": "DEV-018",
@@ -253,8 +343,13 @@
       "predType": "income",
       "expectedCategory": "Lương & Trợ cấp",
       "predCategory": "Lương & Trợ cấp",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2327
+      "latencyMs": 2679
     },
     {
       "id": "DEV-019",
@@ -266,8 +361,13 @@
       "predType": "expense",
       "expectedCategory": "Sức khỏe",
       "predCategory": "Sức khỏe",
+      "expectedDate": "2026-12-24",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-24",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 4814
+      "latencyMs": 2342
     },
     {
       "id": "DEV-020",
@@ -279,8 +379,13 @@
       "predType": "expense",
       "expectedCategory": "Mua sắm",
       "predCategory": "Mua sắm",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2355
+      "latencyMs": 2551
     },
     {
       "id": "DEV-021",
@@ -292,8 +397,13 @@
       "predType": "expense",
       "expectedCategory": "Ăn uống",
       "predCategory": "Ăn uống",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2658
+      "latencyMs": 4021
     },
     {
       "id": "DEV-022",
@@ -305,8 +415,13 @@
       "predType": "expense",
       "expectedCategory": "Di chuyển",
       "predCategory": "Di chuyển",
+      "expectedDate": "2026-12-25",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-25",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 5324
+      "latencyMs": 2614
     },
     {
       "id": "DEV-023",
@@ -318,8 +433,13 @@
       "predType": "expense",
       "expectedCategory": "Hóa đơn & Tiện ích",
       "predCategory": "Hóa đơn & Tiện ích",
-      "group": "a_correct",
-      "latencyMs": 2662
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": null,
+      "predDateStatus": "unknown",
+      "dateMatched": false,
+      "group": "c_wrong_extract",
+      "latencyMs": 4955
     },
     {
       "id": "DEV-024",
@@ -331,8 +451,13 @@
       "predType": "expense",
       "expectedCategory": "Mua sắm",
       "predCategory": "Mua sắm",
+      "expectedDate": "2026-12-25",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-25",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2561
+      "latencyMs": 2663
     },
     {
       "id": "DEV-025",
@@ -344,21 +469,31 @@
       "predType": "expense",
       "expectedCategory": "Ăn uống",
       "predCategory": "Ăn uống",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2457
+      "latencyMs": 3426
     },
     {
       "id": "DEV-026",
       "expectedAction": "extract",
       "predAction": "extract",
       "expectedAmount": 110000,
-      "predAmount": 121000,
+      "predAmount": 110000,
       "expectedType": "expense",
       "predType": "expense",
       "expectedCategory": "Di chuyển",
       "predCategory": "Di chuyển",
-      "group": "c_wrong_extract",
-      "latencyMs": 2968
+      "expectedDate": "2026-12-24",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-24",
+      "predDateStatus": "exact",
+      "dateMatched": true,
+      "group": "a_correct",
+      "latencyMs": 2748
     },
     {
       "id": "DEV-027",
@@ -370,8 +505,13 @@
       "predType": "expense",
       "expectedCategory": "Giải trí",
       "predCategory": "Giải trí",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2152
+      "latencyMs": 2154
     },
     {
       "id": "DEV-028",
@@ -382,9 +522,14 @@
       "expectedType": "income",
       "predType": "income",
       "expectedCategory": "Thưởng & Quà tặng",
-      "predCategory": "Thu khác",
-      "group": "c_wrong_extract",
-      "latencyMs": 2149
+      "predCategory": "Thưởng & Quà tặng",
+      "expectedDate": "2026-12-25",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-25",
+      "predDateStatus": "exact",
+      "dateMatched": true,
+      "group": "a_correct",
+      "latencyMs": 2861
     },
     {
       "id": "DEV-029",
@@ -395,9 +540,14 @@
       "expectedType": "expense",
       "predType": "expense",
       "expectedCategory": "Chi khác",
-      "predCategory": "Sức khỏe",
-      "group": "c_wrong_extract",
-      "latencyMs": 2048
+      "predCategory": "Chi khác",
+      "expectedDate": null,
+      "expectedDateStatus": "unknown",
+      "predDate": null,
+      "predDateStatus": "unknown",
+      "dateMatched": true,
+      "group": "a_correct",
+      "latencyMs": 2149
     },
     {
       "id": "DEV-030",
@@ -408,9 +558,14 @@
       "expectedType": "expense",
       "predType": "expense",
       "expectedCategory": "Ăn uống",
-      "predCategory": "Mua sắm",
-      "group": "c_wrong_extract",
-      "latencyMs": 2455
+      "predCategory": "Ăn uống",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
+      "group": "a_correct",
+      "latencyMs": 6334
     },
     {
       "id": "DEV-031",
@@ -422,8 +577,13 @@
       "predType": "expense",
       "expectedCategory": "Hóa đơn & Tiện ích",
       "predCategory": "Hóa đơn & Tiện ích",
+      "expectedDate": "2026-12-25",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-25",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2320
+      "latencyMs": 2959
     },
     {
       "id": "DEV-032",
@@ -435,8 +595,13 @@
       "predType": "income",
       "expectedCategory": "Thu khác",
       "predCategory": "Thu khác",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2491
+      "latencyMs": 2348
     },
     {
       "id": "DEV-033",
@@ -448,8 +613,13 @@
       "predType": "expense",
       "expectedCategory": "Học tập",
       "predCategory": "Học tập",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2251
+      "latencyMs": 2985
     },
     {
       "id": "DEV-034",
@@ -461,8 +631,13 @@
       "predType": "expense",
       "expectedCategory": "Sức khỏe",
       "predCategory": "Sức khỏe",
+      "expectedDate": "2026-12-24",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-24",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2349
+      "latencyMs": 2561
     },
     {
       "id": "DEV-035",
@@ -473,9 +648,14 @@
       "expectedType": "expense",
       "predType": "expense",
       "expectedCategory": "Nhà ở & Sinh hoạt",
-      "predCategory": "Nhà ở & Sinh hoạt",
-      "group": "a_correct",
-      "latencyMs": 2260
+      "predCategory": "Ăn uống",
+      "expectedDate": null,
+      "expectedDateStatus": "unknown",
+      "predDate": null,
+      "predDateStatus": "unknown",
+      "dateMatched": true,
+      "group": "c_wrong_extract",
+      "latencyMs": 2066
     },
     {
       "id": "DEV-036",
@@ -487,8 +667,13 @@
       "predType": "expense",
       "expectedCategory": "Ăn uống",
       "predCategory": "Ăn uống",
+      "expectedDate": "2026-12-25",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-25",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2048
+      "latencyMs": 2229
     },
     {
       "id": "DEV-037",
@@ -500,21 +685,31 @@
       "predType": "expense",
       "expectedCategory": "Ăn uống",
       "predCategory": "Ăn uống",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2450
+      "latencyMs": 2494
     },
     {
       "id": "DEV-038",
       "expectedAction": "extract",
       "predAction": "clarify",
       "expectedAmount": 1500000,
-      "predAmount": null,
+      "predAmount": 1500000,
       "expectedType": "expense",
       "predType": "expense",
       "expectedCategory": "Di chuyển",
       "predCategory": "Di chuyển",
+      "expectedDate": "2026-12-24",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-24",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "c_wrong_extract",
-      "latencyMs": 2557
+      "latencyMs": 2920
     },
     {
       "id": "DEV-039",
@@ -526,8 +721,13 @@
       "predType": "expense",
       "expectedCategory": "Nhà ở & Sinh hoạt",
       "predCategory": "Nhà ở & Sinh hoạt",
+      "expectedDate": null,
+      "expectedDateStatus": "unknown",
+      "predDate": null,
+      "predDateStatus": "unknown",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2445
+      "latencyMs": 3674
     },
     {
       "id": "DEV-040",
@@ -539,8 +739,13 @@
       "predType": "expense",
       "expectedCategory": "Mua sắm",
       "predCategory": "Mua sắm",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2138
+      "latencyMs": 3161
     },
     {
       "id": "DEV-041",
@@ -552,8 +757,13 @@
       "predType": "income",
       "expectedCategory": "Lương & Trợ cấp",
       "predCategory": "Lương & Trợ cấp",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 3992
+      "latencyMs": 2349
     },
     {
       "id": "DEV-042",
@@ -565,8 +775,13 @@
       "predType": "expense",
       "expectedCategory": "Giải trí",
       "predCategory": "Giải trí",
+      "expectedDate": null,
+      "expectedDateStatus": "unknown",
+      "predDate": null,
+      "predDateStatus": "unknown",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2449
+      "latencyMs": 4506
     },
     {
       "id": "DEV-043",
@@ -577,9 +792,14 @@
       "expectedType": "expense",
       "predType": "expense",
       "expectedCategory": "Sức khỏe",
-      "predCategory": "Học tập",
-      "group": "c_wrong_extract",
-      "latencyMs": 3905
+      "predCategory": "Sức khỏe",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
+      "group": "a_correct",
+      "latencyMs": 2300
     },
     {
       "id": "DEV-044",
@@ -591,8 +811,13 @@
       "predType": "expense",
       "expectedCategory": "Di chuyển",
       "predCategory": "Di chuyển",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 11038
+      "latencyMs": 2357
     },
     {
       "id": "DEV-045",
@@ -604,8 +829,13 @@
       "predType": null,
       "expectedCategory": "Ăn uống",
       "predCategory": null,
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": null,
+      "predDateStatus": "unknown",
+      "dateMatched": null,
       "group": "c_wrong_extract",
-      "latencyMs": 2558
+      "latencyMs": 2116
     },
     {
       "id": "DEV-046",
@@ -617,8 +847,13 @@
       "predType": "expense",
       "expectedCategory": "Di chuyển",
       "predCategory": "Di chuyển",
+      "expectedDate": "2026-12-25",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-25",
+      "predDateStatus": "exact",
+      "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 2769
+      "latencyMs": 2719
     },
     {
       "id": "DEV-047",
@@ -630,8 +865,13 @@
       "predType": null,
       "expectedCategory": null,
       "predCategory": null,
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 2451
+      "latencyMs": 3081
     },
     {
       "id": "DEV-048",
@@ -643,8 +883,13 @@
       "predType": "expense",
       "expectedCategory": "Ăn uống",
       "predCategory": "Mua sắm",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 5105
+      "latencyMs": 2503
     },
     {
       "id": "DEV-049",
@@ -656,8 +901,13 @@
       "predType": "expense",
       "expectedCategory": "Ăn uống",
       "predCategory": "Ăn uống",
+      "expectedDate": "2026-12-26",
+      "expectedDateStatus": "exact",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 3598
+      "latencyMs": 4491
     },
     {
       "id": "DEV-050",
@@ -669,8 +919,13 @@
       "predType": "expense",
       "expectedCategory": "Học tập",
       "predCategory": "Học tập",
+      "expectedDate": null,
+      "expectedDateStatus": null,
+      "predDate": null,
+      "predDateStatus": "unknown",
+      "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 2766
+      "latencyMs": 5792
     }
   ]
 }
