@@ -156,4 +156,57 @@ describe("pipeline-rules (Zod + B3 deterministic engine)", () => {
     expect(res.draft.amountVnd).toBe(25000);
     expect(res.draft.note).toBe("Ăn phở");
   });
+
+  it("nâng AMBIGUOUS_DATE lên extract khi server đã chuẩn hóa chính xác thứ trong tuần, vẫn chặn ngày tương lai", () => {
+    const resolved = applyDeterministicRules({
+      raw: {
+        outcome: "clarify",
+        reason_code: "AMBIGUOUS_DATE",
+        transaction_type: "expense",
+        amount_raw: "50 ngàn",
+        amount_vnd: 50000,
+        date_expression: "hôm thứ năm này",
+        category_name: "Ăn uống",
+        merchant: null,
+        keyword: "phở",
+        note: "Ăn phở",
+        clarification_question: "Thứ năm này là ngày bao nhiêu?",
+      },
+      transcript: "Hôm thứ năm này tôi ăn phở hết 50 ngàn",
+      capturedAt: "2026-12-26T05:30:00.000Z",
+      allowedCategories: CATS,
+      mappings: MAPS,
+    });
+
+    expect(resolved.pipelineStatus).toBe("ready_for_review");
+    expect(resolved.outcome).toBe("extract");
+    expect(resolved.reasonCode).toBe("OK");
+    expect(resolved.clarificationQuestion).toBeNull();
+    expect(resolved.draft.transactionDate).toBe("2026-12-24");
+    expect(resolved.draft.dateStatus).toBe("exact");
+
+    const blockedFuture = applyDeterministicRules({
+      raw: {
+        outcome: "clarify",
+        reason_code: "AMBIGUOUS_DATE",
+        transaction_type: "expense",
+        amount_raw: "50 ngàn",
+        amount_vnd: 50000,
+        date_expression: "thứ sáu tuần này",
+        category_name: "Ăn uống",
+        merchant: null,
+        keyword: "phở",
+        note: "Ăn phở",
+        clarification_question: "Thứ sáu tuần này là ngày bao nhiêu?",
+      },
+      transcript: "Thứ sáu tuần này ăn phở 50 ngàn",
+      capturedAt: "2026-12-22T05:00:00.000Z",
+      allowedCategories: CATS,
+      mappings: MAPS,
+    });
+
+    expect(blockedFuture.pipelineStatus).toBe("needs_clarification");
+    expect(blockedFuture.warnings).toContain("FUTURE_DATE_BLOCKED");
+    expect(blockedFuture.draft.transactionDate).toBeNull();
+  });
 });

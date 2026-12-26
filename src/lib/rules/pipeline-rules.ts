@@ -220,6 +220,17 @@ export function applyDeterministicRules(
         : "MISSING_AMOUNT";
     clarificationQuestion =
       clarificationQuestion ?? "Số tiền của giao dịch này là bao nhiêu VND?";
+  } else if (
+    raw.outcome === "clarify" &&
+    raw.reason_code === "AMBIGUOUS_DATE" &&
+    dateStatus === "exact" &&
+    transactionDate !== null
+  ) {
+    // LLM không biết ngày hiện tại nên có thể hỏi lại thứ trong tuần;
+    // khi server đã chuẩn hóa chính xác (không phải ngày tương lai) và đủ tiền/loại -> ready_for_review.
+    finalOutcome = "extract";
+    finalReason = "OK";
+    clarificationQuestion = null;
   } else if (raw.outcome === "clarify") {
     finalOutcome = "clarify";
     if (finalReason === "OK") {
