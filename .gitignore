@@ -32,4 +32,9 @@ Thumbs.db
 *.wav
 *.mp3
 
+# Python cache & Office temporary lock files
+__pycache__/
+*.py[cod]
+~$*
+
 node_modules
