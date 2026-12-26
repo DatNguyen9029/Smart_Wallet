@@ -1,0 +1,108 @@
+@startuml uc_overview
+' Hình 3.2: Sơ đồ Use Case tổng quát hệ thống Ví Thông Minh (Smart Wallet)
+' Chuẩn UML 2.5 - 4 Actors, 7 Packages, 18 Use Cases (UC-01 .. UC-18)
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam roundcorner 12
+skinparam defaultFontName "Arial"
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #0F766E
+  ArrowColor #334155
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #CBD5E1
+  FontColor #0F172A
+}
+
+actor "Người dùng\n(User)" as User
+actor "Quản trị viên\n(Admin)" as Admin
+actor "Tình nguyện viên\nnghiên cứu" as Participant
+actor "Cloudflare Workers AI\n& Supabase" as ExtSys <<System>>
+
+rectangle "Hệ thống Ví Thông Minh (Cross-platform PWA)" {
+
+  package "1. Xác thực & PWA" {
+    usecase "UC-01\nĐăng nhập & đăng xuất" as UC01
+    usecase "UC-02\nCài đặt PWA & xem\nhướng dẫn ngoại tuyến" as UC02
+  }
+
+  package "2. Nhập giao dịch bằng AI (Trọng tâm)" {
+    usecase "UC-03\nNhập giao dịch\nbằng giọng nói (3-7s)" as UC03
+    usecase "UC-04\nNhập câu chữ dự phòng\n(hoặc phân tích lại)" as UC04
+    usecase "UC-05\nXem, sửa & xác nhận\nlưu bản nháp" as UC05
+    usecase "UC-06\nLưu tạm ngoại tuyến\n& gửi lại thủ công" as UC06
+  }
+
+  package "3. Quản lý giao dịch" {
+    usecase "UC-07\nXem, lọc, tìm kiếm\ngiao dịch" as UC07
+    usecase "UC-08\nThêm tay, sửa, xóa\ngiao dịch" as UC08
+  }
+
+  package "4. Danh mục, Mapping & Ngân sách" {
+    usecase "UC-09\nQuản lý danh mục\ncá nhân (whitelist)" as UC09
+    usecase "UC-10\nQuản lý mapping\n& cờ xung đột" as UC10
+    usecase "UC-11\nNgân sách tháng\n& cảnh báo 80%/100%" as UC11
+  }
+
+  package "5. Thống kê & Báo cáo" {
+    usecase "UC-12\nXem thống kê &\nbiểu đồ tháng" as UC12
+    usecase "UC-13\nXuất báo cáo CSV\n(UTF-8 BOM)" as UC13
+  }
+
+  package "6. Quản trị PC tối giản" {
+    usecase "UC-14\nQuản lý tài khoản\n& vai trò (user_roles)" as UC14
+    usecase "UC-15\nQuản lý danh mục mặc định\n& rà soát mapping" as UC15
+    usecase "UC-16\nTheo dõi ai_logs\n& ca lỗi" as UC16
+  }
+
+  package "7. Nghiên cứu & Đánh giá" {
+    usecase "UC-17\nThu thập clip kèm\nđồng thuận A/B & rút dữ liệu" as UC17
+    usecase "UC-18\nKhảo sát người dùng\nAB/BA (RQ3)" as UC18
+  }
+}
+
+' Quan hệ User
+User --> UC01
+User --> UC02
+User --> UC03
+User --> UC04
+User --> UC05
+User --> UC06
+User --> UC07
+User --> UC08
+User --> UC09
+User --> UC10
+User --> UC11
+User --> UC12
+User --> UC13
+User --> UC18
+
+' Quan hệ Admin (không mặc định xem giao dịch cá nhân - INV-06)
+Admin --> UC01
+Admin --> UC10
+Admin --> UC14
+Admin --> UC15
+Admin --> UC16
+
+' Quan hệ Tình nguyện viên nghiên cứu
+Participant --> UC17
+
+' Quan hệ Hệ thống ngoài
+UC03 --> ExtSys
+UC04 --> ExtSys
+UC05 --> ExtSys
+UC17 --> ExtSys
+UC18 --> ExtSys
+
+' Quan hệ include / extend cốt lõi
+UC03 ..> UC05 : <<include>>
+UC04 ..> UC05 : <<include>>
+UC04 ..> UC03 : <<extend>>\n(lỗi micro/STT/quota)
+UC06 ..> UC03 : <<extend>>\n(mất Internet)
+UC05 ..> UC10 : <<include>>\n(đối chiếu mapping)
+@enduml
