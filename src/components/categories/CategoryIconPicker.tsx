@@ -19,6 +19,7 @@ interface CategoryIconPickerProps {
   onChange: (next: CategoryIconKey) => void;
   categoryName?: string;
   categoryType?: "expense" | "income";
+  showSuggest?: boolean;
 }
 
 const GROUP_FILTERS: ReadonlyArray<{ value: "all" | CategoryIconGroup; label: string }> = [
@@ -33,6 +34,7 @@ export function CategoryIconPicker({
   onChange,
   categoryName = "",
   categoryType = "expense",
+  showSuggest = true,
 }: CategoryIconPickerProps) {
   const [group, setGroup] = useState<"all" | CategoryIconGroup>("all");
   const selectedMeta = getCategoryIconMeta(value);
@@ -66,14 +68,16 @@ export function CategoryIconPicker({
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={handleAutoSuggest}
-          className="t-press inline-flex shrink-0 items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100"
-        >
-          <Sparkles className="h-3.5 w-3.5" />
-          Gợi ý
-        </button>
+        {showSuggest && (
+          <button
+            type="button"
+            onClick={handleAutoSuggest}
+            className="t-press inline-flex shrink-0 items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            Gợi ý
+          </button>
+        )}
       </div>
 
       {/* Group filter pills */}

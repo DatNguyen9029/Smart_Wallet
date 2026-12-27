@@ -5,7 +5,6 @@ import { CategoryIconBadge } from "@/components/categories/CategoryIconBadge";
 import { CategoryIconPicker } from "@/components/categories/CategoryIconPicker";
 import {
   resolveCategoryIconKey,
-  suggestCategoryIconFromName,
   type CategoryIconKey,
 } from "@/lib/categories/icon-catalog";
 
@@ -436,22 +435,14 @@ export function AdminConsole() {
                 required
                 placeholder="Tên danh mục mặc định"
                 value={newCatName}
-                onChange={(e) => {
-                  setNewCatName(e.target.value);
-                  setNewCatIcon(
-                    suggestCategoryIconFromName(e.target.value, newCatType)
-                  );
-                }}
+                onChange={(e) => setNewCatName(e.target.value)}
                 className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm"
               />
               <select
                 value={newCatType}
-                onChange={(e) => {
-                  const nextType =
-                    e.target.value === "income" ? "income" : "expense";
-                  setNewCatType(nextType);
-                  setNewCatIcon(suggestCategoryIconFromName(newCatName, nextType));
-                }}
+                onChange={(e) =>
+                  setNewCatType(e.target.value === "income" ? "income" : "expense")
+                }
                 className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
               >
                 <option value="expense">expense</option>
@@ -469,6 +460,7 @@ export function AdminConsole() {
               onChange={setNewCatIcon}
               categoryName={newCatName}
               categoryType={newCatType}
+              showSuggest={false}
             />
           </form>
 

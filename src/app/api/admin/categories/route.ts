@@ -6,7 +6,6 @@ import {
 import {
   CATEGORY_ICON_KEYS,
   resolveCategoryIconKey,
-  suggestCategoryIconFromName,
 } from "@/lib/categories/icon-catalog";
 import { isMissingSchemaFeatureError } from "@/lib/supabase/schema-compat";
 import {
@@ -21,7 +20,7 @@ const uuidSchema = z.string().uuid();
 const createSchema = z.object({
   name: z.string().trim().min(1).max(60),
   type: z.enum(["expense", "income"]),
-  icon: z.enum(CATEGORY_ICON_KEYS).optional(),
+  icon: z.enum(CATEGORY_ICON_KEYS),
 });
 const updateSchema = z
   .object({
@@ -154,9 +153,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const chosenIcon =
-    parsed.data.icon ??
-    suggestCategoryIconFromName(parsed.data.name, parsed.data.type);
+  const chosenIcon = parsed.data.icon;
 
   const insertRes = await guard.supabase
     .from("categories")
