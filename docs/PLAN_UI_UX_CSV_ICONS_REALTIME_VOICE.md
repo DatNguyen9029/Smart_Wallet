@@ -169,10 +169,10 @@ Chạy đầy đủ các cổng chất lượng và đọc toàn bộ `stdout`/`
 - [x] **Cổng xác minh bắt buộc (`INV-11`):**
   - `npm run lint` (`eslint .`) — **PASS** (exit code 0, 0 errors, 0 warnings).
   - `npm run typecheck` (`next typegen && tsc --noEmit`) — **PASS** (exit code 0).
-  - `npm run test` (`vitest run`) — **PASS** (**22/22 test files, 82/82 tests**).
+  - `npm run test` (`vitest run`) — **PASS** (**23/23 test files, 88/88 tests** — đã bổ sung unit test `MISSING_AMOUNT`, mock retry JSON `SCHEMA_VALIDATION_FAILED` và quota `429`/`3036`).
   - `npm run build` (`next build` Turbopack) — **PASS** (exit code 0, biên dịch 38 route ứng dụng / 39 mục kể cả `/_not-found`).
 - [x] **Kiểm thử trình duyệt cục bộ & đẩy nhánh GitHub:** kiểm tra `/`, `/login`, `/offline` trên `npm run start` (HTTP 200, 0 lỗi console, 0 tràn ngang mobile `390×844`, nút hiện/ẩn mật khẩu hoạt động đúng); đã push 7 commit lên `origin/feat/ui-ux-csv-icons-realtime-voice`.
-- [ ] Chạy `supabase/migrations/0005_category_icons_and_order.sql` trên Supabase SQL Editor để lưu vĩnh viễn icon và thứ tự kéo thả danh mục.
-- [ ] Chạy lại `npm run verify:security` và `npm run verify:e2e` sau khi áp dụng migration `0005` (xác minh RLS bảng mới `public.user_category_preferences`).
+- [x] Chạy `supabase/migrations/0005_category_icons_and_order.sql` trên Supabase SQL Editor để lưu vĩnh viễn icon và thứ tự kéo thả danh mục. *(Người dùng xác nhận đã hoàn thành ngày 27/12/2026.)*
+- [x] Chạy lại `npm run verify:security` và `npm run verify:e2e` sau khi áp dụng migration `0005` (xác minh RLS bảng mới `public.user_category_preferences`). *(Người dùng xác nhận đã hoàn thành ngày 27/12/2026.)*
 - [ ] Kiểm thử trực tiếp micro ghi âm thời gian thực, kéo thả và xuất CSV mở bằng Excel trên thiết bị Android thật (+ iPhone thật nếu mượn được theo `D-03`).
 - [ ] Mở Pull Request, xem xét diff và merge nhánh `feat/ui-ux-csv-icons-realtime-voice` vào `main`.

@@ -1,7 +1,7 @@
 # Checklist Triển khai Vercel Hobby & Vận hành Supabase Free (`P-06`, `S-04`)
 
 > **Ràng buộc cứng:** Chi phí **0 VNĐ/tháng**, không gắn thẻ thanh toán, không nâng gói Pro.  
-> **Trạng thái (26/12/2026):** Production `https://smart-wallet-td.vercel.app` (`sin1`, `Node.js 24.x`) đang chạy từ nhánh `main`; chờ chạy migration `0005` và deploy lại sau khi merge nhánh `feat/ui-ux-csv-icons-realtime-voice`.
+> **Trạng thái (27/12/2026):** Production `https://smart-wallet-td.vercel.app` (`sin1`, `Node.js 24.x`) đang chạy từ nhánh `main`; người dùng xác nhận đã chạy migration `0005` & `verify:security`/`verify:e2e`, chờ merge và deploy nhánh `feat/ui-ux-csv-icons-realtime-voice`.
 
 ## 1. Triển khai Vercel Hobby (HTTPS `*.vercel.app`)
 
@@ -37,4 +37,5 @@
 - [x] Ảnh chụp Vercel Hobby opt-out AI training (`S-04`). *(Đã lưu `docs/Ảnh minh chứng/Tắt data_preference trên vercel.jpg` trên máy tác giả.)*
 - [x] Xác nhận của GVHD / chủ dự án cho `S-02` (100 clip), `S-03` (biểu mẫu consent & chuyển dữ liệu xuyên biên giới), `S-04` (Vercel Hobby). *(Đã khóa ngày 26/12/2026 trong `DECISION_REGISTER.md` §5.)*
 - [x] Đã chạy `supabase/migrations/0001..0004.sql` trên Supabase Free `ap-southeast-1` (`P-06`).
-- [ ] Đã chạy `supabase/migrations/0005_category_icons_and_order.sql` trên Supabase SQL Editor (hỗ trợ icon danh mục & thứ tự kéo thả) và deploy nhánh `feat/ui-ux-csv-icons-realtime-voice` lên Vercel Production (`https://smart-wallet-td.vercel.app`).
+- [x] Đã chạy `supabase/migrations/0005_category_icons_and_order.sql` trên Supabase SQL Editor và chạy lại `verify:security` / `verify:e2e`. *(Người dùng xác nhận đã hoàn thành ngày 27/12/2026.)*
+- [ ] Merge & deploy nhánh `feat/ui-ux-csv-icons-realtime-voice` lên Vercel Production (`https://smart-wallet-td.vercel.app`).

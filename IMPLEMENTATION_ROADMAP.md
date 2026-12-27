@@ -3,7 +3,7 @@
 > **Tên đề tài:** Xây dựng ứng dụng PWA quản lý chi tiêu cá nhân tích hợp AI nhận dạng giọng nói và trích xuất thông tin giao dịch tiếng Việt  
 > **Học phần:** Luận văn tốt nghiệp (khung tối đa 12 tuần — mục tiêu hoàn thành sớm)  
 > **Triết lý triển khai:** Phát hiện rủi ro AI & Audio ngay từ Tuần 1 → Xây xong Pipeline AI hoàn chỉnh ngay Tuần 3–4 → Giữ các chức năng quản lý thu chi gọn nhẹ, đủ dùng → Khóa phạm vi sớm (Tuần 6–7) để dành quỹ thời gian lớn cho kiểm thử thực tế, thu thập/đánh giá 100 clip và viết báo cáo thuyết phục.  
-> **Cập nhật tiến độ lần cuối:** 26/12/2026 (nhánh `feat/ui-ux-csv-icons-realtime-voice`, 22/22 test files — 82/82 unit tests PASS, bản dựng Next.js 16.5.3 biên dịch 38 route ứng dụng).
+> **Cập nhật tiến độ lần cuối:** 27/12/2026 (nhánh `feat/ui-ux-csv-icons-realtime-voice`, 23/23 test files — 88/88 unit tests PASS, `TEST_PLAN.md §2` đạt 21/21, bản dựng Next.js 16.5.3 biên dịch 38 route ứng dụng).
 
 ---
 
@@ -42,7 +42,7 @@ gantt
 | **Phase 1A (Tuần 3)** | `HOÀN THÀNH MỘT PHẦN` | Toàn bộ pipeline AI, rule engine, confirm idempotent, IndexedDB offline & live voice preview đã xong; **chưa thu ≥ 30 clip âm thanh thật**. |
 | **Phase 1B / `Gate 2` (Tuần 4)** | `CHƯA VƯỢT` | `/app/transactions`, `/app/categories` (34 icon & kéo thả), ablation văn bản `Dev-50` (`B0–B3`) và bản nháp báo cáo đã xong; **chưa thu & gán nhãn ≥ 50 clip âm thanh thật tập dev**. |
 | **Phase 2 / `Gate 3` (Tuần 5)** | `CHƯA VƯỢT` | Đủ 4 nhóm chức năng + `/admin` + nâng cấp UI/CSV/Icon/Live Voice; đã có ngân hàng câu văn bản (`50 dev / 50 test / 50 edge / 20 OOS`), **chưa thu 100 clip thật & gán nhãn vàng**. |
-| **Phase 3 / `Gate 4` (Tuần 6–7)** | `CHƯA VƯỢT` | `INV-11` PASS (`82/82` tests, `build` 38 route ứng dụng), `verify:security` (19/19) & `verify:e2e` (16/16) pass trên `main`; chờ chạy migration `0005`, deploy nhánh mới, hoàn tất `DEVICE_TEST_LOG.md` (Android + iPhone `D-03`), `pg_dump`, quay 4 video demo & đóng băng. |
+| **Phase 3 / `Gate 4` (Tuần 6–7)** | `CHƯA VƯỢT` | `INV-11` PASS (`23/23` files, `88/88` tests — `21/21` `TEST_PLAN.md §2`, `build` 38 route ứng dụng); người dùng xác nhận đã chạy migration `0005` + `verify:security` / `verify:e2e` (27/12/2026); chờ deploy nhánh mới, hoàn tất `DEVICE_TEST_LOG.md` (Android + iPhone `D-03`), `pg_dump`, quay 4 video demo & đóng băng. |
 | **Phase 4 / `Gate 5` (Tuần 8–9)** | `CHƯA THỰC HIỆN` | Script đánh giá (`eval:ai`, `eval:stt`, `eval:study`) & `/app/study` đã sẵn sàng (khóa `--confirm-gate5-freeze`); chờ vượt Gate 4, dữ liệu 100 clip & khảo sát AB/BA. |
 | **Phase 5A (Tuần 10–11)** | `ĐANG HOÀN THIỆN BẢN NHÁP` | Đã có bản nháp Chương 1–6, Phụ lục, 52 TLTK, 19 sơ đồ và `BAO_CAO_LUAN_VAN_VI_THONG_MINH_DRAFT.docx`; còn ô `[DATA: ...]` chờ Gate 4/5 & RQ3 và cần đồng bộ phần nâng cấp UI/CSV/Icon/Live Voice. |
 | **Phase 5B (Tuần 12)** | `CHƯA THỰC HIỆN` | Đã có đề cương 18 slide & 12 câu hỏi phản biện; chưa dựng file slide `.pptx` cuối, video demo và diễn tập bảo vệ. |
@@ -69,7 +69,7 @@ gantt
 ### Tuần 2 — Phase 0B: Nền tảng Bảo mật, PWA Shell & **Gate 1**
 **Mục tiêu:** Chốt provider/model chính thức và dựng bộ khung an toàn.
 - [x] **Khóa quyết định tại `DECISION_REGISTER.md`:** Đã chốt 1 model STT (`@cf/openai/whisper-large-v3-turbo`) + 1 model LLM (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`) trên Cloudflare Workers AI Free (`P-01`, `P-02`).
-- [x] **Migration SQL nền tảng (`supabase/migrations/`):** Đã chạy `0001..0004` trên Supabase Free; mới bổ sung `0005_category_icons_and_order.sql` *(chờ chạy trên Supabase SQL Editor)*.
+- [x] **Migration SQL nền tảng (`supabase/migrations/`):** Đã chạy `0001..0004` trên Supabase Free; người dùng xác nhận đã chạy `0005_category_icons_and_order.sql` ngày 27/12/2026.
 - [x] **Auth & Bảo mật:** Đã triển khai Supabase SSR (`src/proxy.ts` + `getClaims()` phía server), đăng nhập Email + Mật khẩu, kiểm tra RLS chéo 2 tài khoản (`verify:security` 19/19 PASS trên `main`).
 - [x] **PWA Shell:** Web App Manifest, bộ icon, Service Worker viết tay (`public/sw.js`), `/offline`, hướng dẫn Add to Home Screen iOS; Android Máy 1 đã xác nhận cài PWA *(iPhone vẫn `NEEDS REAL IPHONE VERIFICATION`)*.
 - [x] **Trang thu âm nghiên cứu (`/research`):** Đã dựng xong `/research`, `/research/withdraw` & API kèm đồng thuận A/B và 10×10 batch (PR #9–#10); đang chủ động khóa `RESEARCH_COLLECTION_ENABLED=false` cho tới khi mở thu thập chính thức.
@@ -112,12 +112,12 @@ gantt
 
 ### Tuần 6–7 — Phase 3: Kiểm thử Toàn diện, Thiết bị Thật & **Gate 4 (Đóng băng Sớm)**
 **Mục tiêu:** Đảm bảo chất lượng kỹ thuật, bảo mật và đóng băng hoàn toàn tính năng để dồn sức cho đánh giá số liệu.
-- [x] **Kiểm thử tự động (Unit & Integration):** `INV-11` PASS trên nhánh hiện tại (`lint`, `typecheck`, `test` 22/22 files / 82/82 tests, `build` 38 route ứng dụng); `verify:e2e` (16/16) đã pass trên `main` *(cần chạy lại `verify:e2e` sau khi merge nhánh mới & chạy migration `0005`)*.
-- [x] **Kiểm thử bảo mật & RLS:** `verify:security` (`19/19` PASS) và quét `.next/static` (`0` secret) đã pass trên `main` + Production *(cần kiểm tra bổ sung RLS bảng `user_category_preferences` sau khi chạy migration `0005`)*.
+- [x] **Kiểm thử tự động (Unit & Integration):** `INV-11` PASS trên nhánh hiện tại (`lint`, `typecheck`, `test` 23/23 files / 88/88 tests — `21/21` `TEST_PLAN.md §2`, `build` 38 route ứng dụng); người dùng xác nhận đã chạy lại `verify:e2e` sau migration `0005` ngày 27/12/2026.
+- [x] **Kiểm thử bảo mật & RLS:** `verify:security` (`19/19` PASS) và quét `.next/static` (`0` secret) đã pass trên `main` + Production; người dùng xác nhận đã chạy lại `verify:security` sau migration `0005` ngày 27/12/2026.
 - [ ] **Kiểm thử thiết bị thật:** *Đang thực hiện* — Android Máy 1 mới xác nhận cài PWA & ghi âm cơ bản; chưa điền đủ `docs/DEVICE_TEST_LOG.md`, chưa test Android Máy 2, chưa test các tính năng mới trên nhánh hiện tại, và iPhone thật vẫn `NEEDS REAL IPHONE VERIFICATION` (`D-03`).
-- [ ] **Deploy HTTPS ổn định & Video demo dự phòng:** *Hoàn thành một phần* — đã deploy Production `https://smart-wallet-td.vercel.app` từ `main`; chưa merge/deploy nhánh `feat/ui-ux-csv-icons-realtime-voice` + migration `0005`, chưa kiểm tra bản `pg_dump` backup chính thức, chưa quay 4 video demo dự phòng.
+- [ ] **Deploy HTTPS ổn định & Video demo dự phòng:** *Hoàn thành một phần* — đã deploy Production `https://smart-wallet-td.vercel.app` từ `main`; chưa merge/deploy nhánh `feat/ui-ux-csv-icons-realtime-voice`, chưa kiểm tra bản `pg_dump` backup chính thức, chưa quay 4 video demo dự phòng.
 - **Tiêu chí vượt `Gate 4`:** **Đóng băng phạm vi tính năng** (từ sau Gate 4 chỉ sửa bug); biên bản test chức năng/bảo mật/thiết bị đầy đủ; deploy ổn định; đã có video demo dự phòng.
-- **Trạng thái Gate 4 (26/12/2026):** **CHƯA VƯỢT** — chờ chạy migration `0005`, deploy nhánh mới, hoàn tất biên bản thiết bị thật (Android + iPhone), quay video demo dự phòng và đóng băng tính năng.
+- **Trạng thái Gate 4 (27/12/2026):** **CHƯA VƯỢT** — chờ deploy nhánh mới, hoàn tất biên bản thiết bị thật (Android + iPhone), `pg_dump`, quay video demo dự phòng và đóng băng tính năng.
 
 ---
 
