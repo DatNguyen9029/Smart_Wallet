@@ -212,7 +212,7 @@ const FEW_SHOT_MESSAGES = [
       merchant: null,
       keyword: "đổ xăng",
       note: "Đổ xăng",
-      clarification_question: "Bạn đổ 2 lít xăng hết tổng cộng bao nhiêu tiền VND?",
+      clarification_question: "Bạn đổ 2 lít xăng hết tổng cộng bao nhiêu tiền (đ)?",
     }),
   },
   { role: "user", content: 'Transcript: "Sáng ăn phở 45k, trưa uống cà phê 30k"' },

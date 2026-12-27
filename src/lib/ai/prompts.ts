@@ -197,7 +197,7 @@ export const EXTRACTION_FEW_SHOT_MESSAGES: Array<{
       keyword: "đổ xăng",
       note: "Đổ xăng",
       clarification_question:
-        "Bạn đổ 2 lít xăng hết tổng cộng bao nhiêu tiền VND?",
+        "Bạn đổ 2 lít xăng hết tổng cộng bao nhiêu tiền (đ)?",
     }),
   },
   {

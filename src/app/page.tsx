@@ -191,7 +191,7 @@ export default async function HomePage() {
 
       <section className="t-fade-up t-stagger-2 space-y-2.5">
         <h2 className="text-sm font-semibold text-slate-800">
-          Trạng thái kết nối dịch vụ (0 VNĐ/tháng)
+          Trạng thái kết nối dịch vụ (0 đ/tháng)
         </h2>
         <ul className="space-y-2">
           <StatusDot ok={config.supabaseConfigured} label="Supabase Auth & DB" />

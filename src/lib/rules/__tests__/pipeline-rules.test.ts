@@ -316,7 +316,7 @@ describe("pipeline-rules (Zod + B3 deterministic engine)", () => {
     expect(defensiveRes.reasonCode).toBe("MISSING_AMOUNT");
     expect(defensiveRes.draft.amountVnd).toBeNull();
     expect(defensiveRes.clarificationQuestion).toBe(
-      "Số tiền của giao dịch này là bao nhiêu VND?"
+      "Số tiền của giao dịch này là bao nhiêu (đ)?"
     );
   });
 });

@@ -451,7 +451,7 @@ export function UserStudyWorkbench({
                     className="w-full rounded-lg border border-slate-300 py-2 pl-2.5 pr-12 text-sm tabular-nums"
                   />
                   <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-500">
-                    VND
+                    đ
                   </span>
                 </div>
                 <select

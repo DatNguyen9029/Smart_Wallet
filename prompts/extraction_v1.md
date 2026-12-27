@@ -142,7 +142,7 @@ Dùng truyền vào `response_format` (khi model hỗ trợ `json_schema`) và �
    Output: `{"outcome":"clarify","reason_code":"MISSING_AMOUNT","transaction_type":"expense","amount_raw":null,"amount_vnd":null,"date_expression":"sáng nay","category_name":"Ăn uống","merchant":null,"keyword":"bún bò","note":"Ăn bún bò với bạn","clarification_question":"Giao dịch ăn bún bò hết bao nhiêu tiền?"}`
 5. **Clarify từ lóng mơ hồ (đơn vị thể tích):**  
    Input: `"Hôm qua đổ hai lít xăng"`  
-   Output: `{"outcome":"clarify","reason_code":"AMBIGUOUS_SLANG","transaction_type":"expense","amount_raw":"hai lít","amount_vnd":null,"date_expression":"hôm qua","category_name":"Di chuyển","merchant":null,"keyword":"đổ xăng","note":"Đổ xăng","clarification_question":"Bạn đổ 2 lít xăng hết tổng cộng bao nhiêu tiền VND?"}`
+   Output: `{"outcome":"clarify","reason_code":"AMBIGUOUS_SLANG","transaction_type":"expense","amount_raw":"hai lít","amount_vnd":null,"date_expression":"hôm qua","category_name":"Di chuyển","merchant":null,"keyword":"đổ xăng","note":"Đổ xăng","clarification_question":"Bạn đổ 2 lít xăng hết tổng cộng bao nhiêu tiền (đ)?"}`
 6. **Reject nhiều giao dịch trong một câu:**  
    Input: `"Sáng ăn phở 45k, trưa uống cà phê 30k"`  
    Output: `{"outcome":"reject","reason_code":"MULTIPLE_TRANSACTIONS","transaction_type":null,"amount_raw":null,"amount_vnd":null,"date_expression":null,"category_name":null,"merchant":null,"keyword":null,"note":null,"clarification_question":null}`

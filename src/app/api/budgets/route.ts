@@ -189,7 +189,7 @@ export async function PUT(request: Request) {
   if (!parsed.success) {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Hạn mức ngân sách phải là số nguyên dương (VND).",
+      message: "Hạn mức ngân sách phải là số nguyên dương (đ).",
       retryable: false,
     });
   }

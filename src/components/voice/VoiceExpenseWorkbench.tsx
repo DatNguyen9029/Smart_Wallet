@@ -143,7 +143,7 @@ interface VoiceExpenseWorkbenchProps {
 
 const WARNING_LABELS: Record<string, string> = {
   AMOUNT_OUT_OF_REFERENCE_RANGE:
-    "Số tiền nằm ngoài ngưỡng tham chiếu 1.000 – 10.000.000 VND. Vui lòng kiểm tra kỹ.",
+    "Số tiền nằm ngoài ngưỡng tham chiếu 1.000 – 10.000.000 đ. Vui lòng kiểm tra kỹ.",
   DATE_UNKNOWN:
     "Chưa xác định được ngày cụ thể — giao dịch sẽ lưu ở nhóm 'Chưa xác định ngày'.",
   MAPPING_CONFLICT:

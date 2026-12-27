@@ -91,11 +91,11 @@ describe("csv-exporter (D-14, INV-03, UTF-8 BOM & formula injection)", () => {
     expect(csv).toContain("BÁO CÁO GIAO DỊCH VÍ THÔNG MINH");
     expect(csv).toContain("Tháng 12/2026");
     expect(csv).toContain("Số giao dịch hợp lệ trong kỳ,3");
-    expect(csv).toContain("Tổng thu (VND),5000000");
-    expect(csv).toContain("Tổng chi (VND),200000");
-    expect(csv).toContain("Chênh lệch ròng (VND),4800000");
+    expect(csv).toContain("Tổng thu (đ),5000000");
+    expect(csv).toContain("Tổng chi (đ),200000");
+    expect(csv).toContain("Chênh lệch ròng (đ),4800000");
     expect(csv).toContain("Giao dịch chưa xác định ngày (không cộng tổng kỳ),1");
-    expect(csv).toContain("Chi chưa xác định ngày (VND),300000");
+    expect(csv).toContain("Chi chưa xác định ngày (đ),300000");
     expect(csv).toContain("PHÂN BỔ CHI TIÊU THEO DANH MỤC (NGÀY CHÍNH XÁC)");
     expect(csv).toContain("Di chuyển,1,155000,77.5");
     expect(csv).toContain("Ăn uống,1,45000,22.5");

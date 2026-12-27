@@ -83,7 +83,7 @@ describe("money-normalizer (INV-02, LEXICON_VERSION v1.0)", () => {
     }
   });
 
-  it("giữ nguyên giá trị nhưng gắn cảnh báo khi ngoài ngưỡng 1.000 – 10.000.000 VND", () => {
+  it("giữ nguyên giá trị nhưng gắn cảnh báo khi ngoài ngưỡng 1.000 – 10.000.000 đ", () => {
     const low = normalizeVietnameseMoney("năm trăm đồng");
     expect(low.status).toBe("ok");
     if (low.status === "ok") {

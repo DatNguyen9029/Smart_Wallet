@@ -12,7 +12,7 @@ import {
   parseVndThousandsInput,
 } from "@/lib/format/currency";
 
-describe("currency formatting (VND)", () => {
+describe("currency formatting (đ)", () => {
   it("formatVndNumber tách phần ngàn bằng dấu chấm không phụ thuộc locale", () => {
     expect(formatVndNumber(0)).toBe("0");
     expect(formatVndNumber(50000)).toBe("50.000");
@@ -30,15 +30,15 @@ describe("currency formatting (VND)", () => {
     expect(formatVndInput("0")).toBe("");
     expect(formatVndInput("50000")).toBe("50.000");
     expect(formatVndInput("50.0000")).toBe("500.000");
-    expect(formatVndInput("0050,000 VND")).toBe("50.000");
+    expect(formatVndInput("0050,000 đ")).toBe("50.000");
     expect(formatVndInput("abc")).toBe("");
   });
 
-  it("formatVnd trả về chuỗi có đơn vị VND viết hoa", () => {
-    expect(formatVnd(50000)).toBe("50.000 VND");
-    expect(formatVnd(500000)).toBe("500.000 VND");
-    expect(formatVnd(0)).toBe("0 VND");
-    expect(formatVnd(-25000)).toBe("-25.000 VND");
+  it("formatVnd trả về chuỗi có đơn vị đ", () => {
+    expect(formatVnd(50000)).toBe("50.000 đ");
+    expect(formatVnd(500000)).toBe("500.000 đ");
+    expect(formatVnd(0)).toBe("0 đ");
+    expect(formatVnd(-25000)).toBe("-25.000 đ");
   });
 
   it("parseVndInput trả số nguyên dương hợp lệ hoặc null", () => {

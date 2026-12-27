@@ -167,7 +167,7 @@ function checkZeroOnly(text) {
       return {
         status: "clarify",
         reasonCode: "MISSING_AMOUNT",
-        message: "Số tiền giao dịch phải lớn hơn 0 VND.",
+        message: "Số tiền giao dịch phải lớn hơn 0 đ.",
       };
     }
   }

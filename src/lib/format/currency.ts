@@ -1,6 +1,6 @@
 /**
  * Định dạng và phân tích số tiền VND độc lập với locale trình duyệt/thiết bị.
- * Luôn dùng dấu chấm (.) phân cách phần ngàn và hậu tố "VND" viết hoa.
+ * Luôn dùng dấu chấm (.) phân cách phần ngàn và hậu tố "đ".
  * Hỗ trợ thêm phép tính số học an toàn (+, -, *, /) trên ô nhập tiền (không dùng eval).
  */
 
@@ -145,7 +145,7 @@ export function evaluateVndExpression(raw: string): number | null {
 
 export function formatVnd(value: number): string {
   const formatted = formatVndNumber(value);
-  return formatted ? `${formatted} VND` : "0 VND";
+  return formatted ? `${formatted} đ` : "0 đ";
 }
 
 export function parseVndInput(raw: string): number | null {

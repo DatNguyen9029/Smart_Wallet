@@ -190,9 +190,9 @@ export function buildTransactionsCsv(
     "Trạng thái ngày",
     "Loại",
     "Danh mục",
-    "Thu (VND)",
-    "Chi (VND)",
-    "Số tiền (VND)",
+    "Thu (đ)",
+    "Chi (đ)",
+    "Số tiền (đ)",
     "Nguồn nhập",
     "Nguồn phân loại",
     "Ghi chú",
@@ -254,7 +254,7 @@ export function buildTransactionsCsv(
   if (options.exportedAtLabel) {
     lines.push(joinCsvRow(["Thời điểm xuất", options.exportedAtLabel], delimiter));
   }
-  lines.push(joinCsvRow(["Đơn vị tiền tệ", "VND (số nguyên dương)"], delimiter));
+  lines.push(joinCsvRow(["Đơn vị tiền tệ", "đ (số nguyên dương)"], delimiter));
   lines.push("");
 
   // 2. Tổng hợp nhanh (cô lập giao dịch chưa xác định ngày — INV-03)
@@ -263,10 +263,10 @@ export function buildTransactionsCsv(
   );
   lines.push(joinCsvRow(["Chỉ tiêu", "Giá trị"], delimiter));
   lines.push(joinCsvRow(["Số giao dịch hợp lệ trong kỳ", exactCount], delimiter));
-  lines.push(joinCsvRow(["Tổng thu (VND)", exactIncomeVnd], delimiter));
-  lines.push(joinCsvRow(["Tổng chi (VND)", exactExpenseVnd], delimiter));
+  lines.push(joinCsvRow(["Tổng thu (đ)", exactIncomeVnd], delimiter));
+  lines.push(joinCsvRow(["Tổng chi (đ)", exactExpenseVnd], delimiter));
   lines.push(
-    joinCsvRow(["Chênh lệch ròng (VND)", exactIncomeVnd - exactExpenseVnd], delimiter)
+    joinCsvRow(["Chênh lệch ròng (đ)", exactIncomeVnd - exactExpenseVnd], delimiter)
   );
 
   if (unknownCount > 0) {
@@ -277,10 +277,10 @@ export function buildTransactionsCsv(
       )
     );
     lines.push(
-      joinCsvRow(["Thu chưa xác định ngày (VND)", unknownIncomeVnd], delimiter)
+      joinCsvRow(["Thu chưa xác định ngày (đ)", unknownIncomeVnd], delimiter)
     );
     lines.push(
-      joinCsvRow(["Chi chưa xác định ngày (VND)", unknownExpenseVnd], delimiter)
+      joinCsvRow(["Chi chưa xác định ngày (đ)", unknownExpenseVnd], delimiter)
     );
   }
   lines.push("");
@@ -294,7 +294,7 @@ export function buildTransactionsCsv(
       joinCsvRow(["PHÂN BỔ CHI TIÊU THEO DANH MỤC (NGÀY CHÍNH XÁC)"], delimiter)
     );
     lines.push(
-      joinCsvRow(["Danh mục", "Số giao dịch", "Tổng chi (VND)", "Tỷ trọng (%)"], delimiter)
+      joinCsvRow(["Danh mục", "Số giao dịch", "Tổng chi (đ)", "Tỷ trọng (%)"], delimiter)
     );
     for (const item of categoryBreakdown) {
       const pct = Math.round((item.totalVnd / exactExpenseVnd) * 1000) / 10;

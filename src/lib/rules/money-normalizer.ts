@@ -65,7 +65,7 @@ function checkZeroOnly(text: string): MoneyNormalizationResult | null {
       return {
         status: "clarify",
         reasonCode: "MISSING_AMOUNT",
-        message: "Số tiền giao dịch phải lớn hơn 0 VND.",
+        message: "Số tiền giao dịch phải lớn hơn 0 đ.",
       };
     }
   }
@@ -81,7 +81,7 @@ function checkVagueOrZero(text: string): MoneyNormalizationResult | null {
       return {
         status: "clarify",
         reasonCode: "AMBIGUOUS_SLANG",
-        message: `Số tiền không rõ ràng ("${vague}"). Vui lòng nêu chính xác số tiền VND.`,
+        message: `Số tiền không rõ ràng ("${vague}"). Vui lòng nêu chính xác số tiền (đ).`,
       };
     }
   }
@@ -106,7 +106,7 @@ function checkAmbiguousSlangContext(
       return {
         status: "clarify",
         reasonCode: "AMBIGUOUS_SLANG",
-        message: `Từ "${slang.token}" đi cùng "${matchedNoun}" có thể là đơn vị số lượng/thể tích chứ không phải tiền. Vui lòng nhập rõ số tiền VND.`,
+        message: `Từ "${slang.token}" đi cùng "${matchedNoun}" có thể là đơn vị số lượng/thể tích chứ không phải tiền. Vui lòng nhập rõ số tiền (đ).`,
       };
     }
   }
@@ -504,7 +504,7 @@ export function detectAmbiguousMoneyInTranscript(
         return {
           status: "clarify",
           reasonCode: "AMBIGUOUS_SLANG",
-          message: `Phát hiện cách nói số tiền không rõ ("${vague}"). Vui lòng nhập chính xác số tiền VND.`,
+          message: `Phát hiện cách nói số tiền không rõ ("${vague}"). Vui lòng nhập chính xác số tiền (đ).`,
         };
       }
     }
@@ -519,7 +519,7 @@ export function detectAmbiguousMoneyInTranscript(
       return {
         status: "clarify",
         reasonCode: "AMBIGUOUS_SLANG",
-        message: `Từ "${slang.token}" đi cùng "${matchedNoun}" có thể là đơn vị đo/vật chứa chứ không phải tiền. Vui lòng nhập rõ số tiền VND.`,
+        message: `Từ "${slang.token}" đi cùng "${matchedNoun}" có thể là đơn vị đo/vật chứa chứ không phải tiền. Vui lòng nhập rõ số tiền (đ).`,
       };
     }
   }
@@ -538,7 +538,7 @@ export function detectAmbiguousMoneyInTranscript(
 }
 
 /**
- * Gắn cảnh báo nếu số tiền ngoài ngưỡng tham chiếu 1.000 – 10.000.000 VND (không âm thầm xóa).
+ * Gắn cảnh báo nếu số tiền ngoài ngưỡng tham chiếu 1.000 – 10.000.000 đ (không âm thầm xóa).
  */
 export function getAmountWarnings(amountVnd: number): string[] {
   return buildRangeWarnings(amountVnd);

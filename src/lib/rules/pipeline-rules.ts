@@ -247,7 +247,7 @@ export function applyDeterministicRules(
         ? "AMBIGUOUS_SLANG"
         : "MISSING_AMOUNT";
     clarificationQuestion =
-      clarificationQuestion ?? "Số tiền của giao dịch này là bao nhiêu VND?";
+      clarificationQuestion ?? "Số tiền của giao dịch này là bao nhiêu (đ)?";
   } else if (
     raw.outcome === "clarify" &&
     raw.reason_code === "AMBIGUOUS_DATE" &&
