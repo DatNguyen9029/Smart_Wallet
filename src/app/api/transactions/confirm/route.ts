@@ -93,11 +93,13 @@ export async function POST(request: Request) {
 
   const parsed = confirmSchema.safeParse(body);
   if (!parsed.success) {
+    const firstIssue = parsed.error.issues[0];
     return createErrorResponse({
       code: "VALIDATION_ERROR",
       message:
-        parsed.error.issues[0]?.message ??
-        "Dữ liệu giao dịch xác nhận không hợp lệ.",
+        firstIssue?.code === "custom"
+          ? firstIssue.message
+          : "Dữ liệu giao dịch xác nhận không hợp lệ. Vui lòng kiểm tra lại.",
       retryable: false,
     });
   }

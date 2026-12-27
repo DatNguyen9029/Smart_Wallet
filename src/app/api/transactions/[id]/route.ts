@@ -85,10 +85,13 @@ export async function PATCH(
 
   const parsed = updateTxSchema.safeParse(body);
   if (!parsed.success) {
+    const firstIssue = parsed.error.issues[0];
     return createErrorResponse({
       code: "VALIDATION_ERROR",
       message:
-        parsed.error.issues[0]?.message ?? "Dữ liệu cập nhật không hợp lệ.",
+        firstIssue?.code === "custom"
+          ? firstIssue.message
+          : "Dữ liệu cập nhật không hợp lệ. Vui lòng kiểm tra lại.",
       retryable: false,
     });
   }
