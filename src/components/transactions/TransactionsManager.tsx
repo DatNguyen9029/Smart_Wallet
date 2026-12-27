@@ -22,8 +22,8 @@ import { ToastBanner, type ToastState } from "@/components/ui/ToastBanner";
 import { VndAmountInput } from "@/components/ui/VndAmountInput";
 import {
   formatVnd,
-  formatVndToThousands,
-  parseVndThousandsInput,
+  formatVndNumber,
+  parseVndInput,
 } from "@/lib/format/currency";
 import { formatVnDateWithWeekday } from "@/lib/format/date";
 
@@ -186,7 +186,7 @@ export function TransactionsManager({
   function openEditForm(tx: TransactionRow) {
     setEditingId(tx.id);
     setFormType(tx.transaction_type);
-    setFormAmount(formatVndToThousands(tx.amount_vnd));
+    setFormAmount(formatVndNumber(tx.amount_vnd));
     setFormCategoryId(tx.category_id);
     setFormDateStatus(tx.date_status);
     setFormDate(tx.transaction_date ?? todayVn);
@@ -198,9 +198,9 @@ export function TransactionsManager({
   async function handleSaveForm(e: React.FormEvent) {
     e.preventDefault();
     setFormError(null);
-    const amount = parseVndThousandsInput(formAmount);
+    const amount = parseVndInput(formAmount);
     if (amount === null) {
-      setFormError("Số tiền phải là số nguyên dương (VND).");
+      setFormError("Số tiền phải là số nguyên dương (đồng).");
       return;
     }
     if (!formCategoryId) {
@@ -619,7 +619,7 @@ export function TransactionsManager({
           setEditingId(null);
         }}
         title={editingId ? "Sửa giao dịch" : "Thêm giao dịch thủ công"}
-        subtitle="Chọn loại, số tiền (.000 VND) và danh mục trực quan."
+        subtitle="Chọn loại, số tiền (đ) và danh mục trực quan."
         footer={
           <div className="flex gap-2">
             <button
@@ -690,12 +690,20 @@ export function TransactionsManager({
             </button>
           </div>
 
-          <VndAmountInput
-            required
-            value={formAmount}
-            onChange={setFormAmount}
-            placeholder="Ví dụ: 45 hoặc 2 + 3 (= 5.000 VND)"
-          />
+          <div className="space-y-1.5">
+            <label
+              htmlFor="tx-amount"
+              className="block text-xs font-semibold text-slate-700"
+            >
+              Số tiền (đ)
+            </label>
+            <VndAmountInput
+              id="tx-amount"
+              required
+              value={formAmount}
+              onChange={setFormAmount}
+            />
+          </div>
 
           <div className="space-y-1.5">
             <span className="block text-xs font-semibold text-slate-700">

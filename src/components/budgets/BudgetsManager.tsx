@@ -17,8 +17,8 @@ import { ToastBanner, type ToastState } from "@/components/ui/ToastBanner";
 import { VndAmountInput } from "@/components/ui/VndAmountInput";
 import {
   formatVnd,
-  formatVndToThousands,
-  parseVndThousandsInput,
+  formatVndNumber,
+  parseVndInput,
 } from "@/lib/format/currency";
 
 interface ExpenseCategory {
@@ -125,7 +125,7 @@ export function BudgetsManager({
 
   const openEditBudget = (item: BudgetProgressItem) => {
     setCategoryId(item.categoryId);
-    setLimitInput(formatVndToThousands(item.limitVnd));
+    setLimitInput(formatVndNumber(item.limitVnd));
     setFormError(null);
     setSheetOpen(true);
   };
@@ -133,9 +133,9 @@ export function BudgetsManager({
   async function handleSaveBudget(e: React.FormEvent) {
     e.preventDefault();
     setFormError(null);
-    const limit = parseVndThousandsInput(limitInput);
+    const limit = parseVndInput(limitInput);
     if (limit === null) {
-      setFormError("Hạn mức phải là số nguyên dương (VND).");
+      setFormError("Hạn mức phải là số nguyên dương (đồng).");
       return;
     }
     if (!categoryId) {
@@ -414,7 +414,7 @@ export function BudgetsManager({
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
         title={`Đặt hạn mức tháng ${month}`}
-        subtitle="Chọn danh mục chi tiêu và hạn mức theo đơn vị nghìn đồng."
+        subtitle="Chọn danh mục chi tiêu và hạn mức theo đồng (đ)."
         footer={
           <div className="flex gap-2">
             <button
@@ -462,14 +462,17 @@ export function BudgetsManager({
           </div>
 
           <div className="space-y-1.5">
-            <span className="block text-xs font-semibold text-slate-700">
-              Hạn mức (đơn vị: nghìn đồng)
-            </span>
+            <label
+              htmlFor="budget-limit"
+              className="block text-xs font-semibold text-slate-700"
+            >
+              Hạn mức (đ)
+            </label>
             <VndAmountInput
+              id="budget-limit"
               required
               value={limitInput}
               onChange={setLimitInput}
-              placeholder="vd: 2.000 = 2 triệu VND"
             />
           </div>
         </form>

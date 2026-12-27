@@ -23,8 +23,8 @@ import { VndAmountInput } from "@/components/ui/VndAmountInput";
 import { AudioFileDropzone } from "@/components/voice/AudioFileDropzone";
 import {
   formatVnd,
-  formatVndToThousands,
-  parseVndThousandsInput,
+  formatVndNumber,
+  parseVndInput,
 } from "@/lib/format/currency";
 import { formatVnDateWithWeekday } from "@/lib/format/date";
 import { prepareAudioForStt } from "@/lib/pwa/audio-processor";
@@ -560,7 +560,7 @@ export function VoiceExpenseWorkbench({
       setEditType(nextType);
       setEditAmount(
         payload.draft.amountVnd !== null
-          ? formatVndToThousands(payload.draft.amountVnd)
+          ? formatVndNumber(payload.draft.amountVnd)
           : ""
       );
 
@@ -935,9 +935,9 @@ export function VoiceExpenseWorkbench({
     if (!currentResult) return;
     setErrorMsg(null);
 
-    const parsedAmount = parseVndThousandsInput(editAmount);
+    const parsedAmount = parseVndInput(editAmount);
     if (parsedAmount === null) {
-      setErrorMsg("Vui lòng nhập số tiền nguyên dương (VND).");
+      setErrorMsg("Vui lòng nhập số tiền nguyên dương (đồng).");
       return;
     }
     if (!editCategoryId) {
@@ -1675,13 +1675,12 @@ export function VoiceExpenseWorkbench({
                 htmlFor="draft-amount"
                 className="mb-1 block text-xs font-semibold text-slate-700"
               >
-                Số tiền (đơn vị: nghìn đồng)
+                Số tiền (đ)
               </label>
               <VndAmountInput
                 id="draft-amount"
                 value={editAmount}
                 onChange={setEditAmount}
-                placeholder="Ví dụ: 45 hoặc 2 + 3 (= 5.000 VND)"
               />
             </div>
 
