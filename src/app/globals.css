@@ -175,7 +175,7 @@ body {
 }
 
 .t-page-enter {
-  animation: t-page-enter-kf var(--t-duration-normal) var(--t-ease-out) both;
+  animation: t-page-enter-kf var(--t-duration-normal) var(--t-ease-out) backwards;
 }
 
 .t-fade-up {
@@ -595,7 +595,6 @@ body {
 
 /* 10-success-check */
 .t-success-check {
-  display: inline-block;
   transform-origin: center;
   opacity: 0;
   will-change: transform, opacity, filter;

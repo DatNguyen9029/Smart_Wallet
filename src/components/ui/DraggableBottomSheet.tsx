@@ -1,7 +1,20 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+
+function emptySubscribe() {
+  return () => {};
+}
+
+function getMountedSnapshot() {
+  return true;
+}
+
+function getServerMountedSnapshot() {
+  return false;
+}
 
 interface DraggableBottomSheetProps {
   open: boolean;
@@ -33,8 +46,14 @@ export function DraggableBottomSheet({
   const panelRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<DragState | null>(null);
   const prevFocusRef = useRef<HTMLElement | null>(null);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    getMountedSnapshot,
+    getServerMountedSnapshot
+  );
 
   useEffect(() => {
+    if (!mounted) return undefined;
     if (open) {
       prevFocusRef.current =
         document.activeElement instanceof HTMLElement
@@ -56,7 +75,7 @@ export function DraggableBottomSheet({
       prevFocusRef.current.focus();
     }
     return undefined;
-  }, [open]);
+  }, [open, mounted]);
 
   useEffect(() => {
     if (!open) return;
@@ -127,7 +146,9 @@ export function DraggableBottomSheet({
     }
   };
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <div
       ref={sheetRef}
       className="t-sheet"
@@ -180,6 +201,7 @@ export function DraggableBottomSheet({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
