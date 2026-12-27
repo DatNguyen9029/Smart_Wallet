@@ -29,8 +29,7 @@ export async function POST(request: Request) {
   if (!isResearchCollectionEnabled()) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message:
-        "Cổng thu thập nghiên cứu đang tạm khóa (chưa bật biến môi trường RESEARCH_COLLECTION_ENABLED).",
+      message: "Cổng thu thập dữ liệu tạm thời đóng. Vui lòng quay lại sau.",
       retryable: false,
     });
   }
@@ -41,7 +40,7 @@ export async function POST(request: Request) {
   } catch {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Dữ liệu không phải JSON hợp lệ.",
+      message: "Dữ liệu gửi lên không hợp lệ. Vui lòng thử lại.",
       retryable: false,
     });
   }
@@ -105,7 +104,7 @@ export async function POST(request: Request) {
   } catch {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình đầy đủ Supabase server cho schema research.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }

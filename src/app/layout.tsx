@@ -6,7 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Ví Thông Minh — Quản lý chi tiêu AI",
   description:
-    "Ứng dụng PWA quản lý chi tiêu cá nhân tích hợp AI nhận dạng giọng nói và trích xuất thông tin giao dịch tiếng Việt.",
+    "Ứng dụng quản lý chi tiêu cá nhân tích hợp AI nhận dạng giọng nói và trích xuất thông tin giao dịch tiếng Việt.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

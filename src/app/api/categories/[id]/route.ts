@@ -23,7 +23,7 @@ const updateCategorySchema = z
     icon: z.enum(CATEGORY_ICON_KEYS).optional(),
   })
   .refine((val) => val.name !== undefined || val.icon !== undefined, {
-    message: "Cần cung cấp tên hoặc icon để cập nhật.",
+    message: "Cần cung cấp tên hoặc biểu tượng để cập nhật.",
   });
 
 export async function PATCH(
@@ -34,7 +34,7 @@ export async function PATCH(
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -61,7 +61,7 @@ export async function PATCH(
   } catch {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Dữ liệu không phải JSON hợp lệ.",
+      message: "Dữ liệu gửi lên không hợp lệ. Vui lòng thử lại.",
       retryable: false,
     });
   }
@@ -70,7 +70,7 @@ export async function PATCH(
   if (!parsed.success) {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Tên danh mục (1–60 ký tự) hoặc icon không hợp lệ.",
+      message: "Tên danh mục (1–60 ký tự) hoặc biểu tượng không hợp lệ.",
       retryable: false,
     });
   }
@@ -79,7 +79,7 @@ export async function PATCH(
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase client.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -184,7 +184,7 @@ export async function DELETE(
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -209,7 +209,7 @@ export async function DELETE(
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase client.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }

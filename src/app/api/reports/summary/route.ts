@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -39,7 +39,7 @@ export async function GET(request: Request) {
   if (!monthSchema.safeParse(rawMonth).success) {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Tháng không hợp lệ (định dạng YYYY-MM).",
+      message: "Tháng không hợp lệ.",
       retryable: false,
     });
   }
@@ -48,7 +48,7 @@ export async function GET(request: Request) {
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase client.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }

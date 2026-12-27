@@ -200,7 +200,7 @@ export function TransactionsManager({
     setFormError(null);
     const amount = parseVndInput(formAmount);
     if (amount === null) {
-      setFormError("Số tiền phải là số nguyên dương (đồng).");
+      setFormError("Vui lòng nhập số tiền lớn hơn 0 (đ).");
       return;
     }
     if (!formCategoryId) {

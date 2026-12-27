@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình biến môi trường Supabase.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
   } catch {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Dữ liệu upload không hợp lệ (yêu cầu multipart/form-data).",
+      message: "Dữ liệu gửi lên không hợp lệ. Vui lòng thử lại.",
       retryable: false,
     });
   }
@@ -63,7 +63,7 @@ export async function POST(request: Request) {
   if (!requestIdParsed.success) {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Thiếu hoặc sai định dạng request_id (yêu cầu UUID).",
+      message: "Mã yêu cầu không hợp lệ. Vui lòng thử lại.",
       retryable: false,
       requestId,
     });
@@ -73,7 +73,7 @@ export async function POST(request: Request) {
   if (!(audioField instanceof File)) {
     return createErrorResponse({
       code: "AUDIO_EMPTY",
-      message: "Không tìm thấy file ghi âm trong yêu cầu.",
+      message: "Không tìm thấy bản ghi âm. Vui lòng ghi âm lại.",
       retryable: false,
       requestId,
     });
@@ -115,7 +115,7 @@ export async function POST(request: Request) {
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase client.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
       requestId,
     });
@@ -136,7 +136,7 @@ export async function POST(request: Request) {
     if (error instanceof AiNotConfiguredError) {
       return createErrorResponse({
         code: "SERVICE_NOT_CONFIGURED",
-        message: error.message,
+        message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
         retryable: false,
         requestId,
       });
@@ -161,7 +161,8 @@ export async function POST(request: Request) {
     if (error instanceof SchemaValidationError) {
       return createErrorResponse({
         code: "SCHEMA_VALIDATION_FAILED",
-        message: error.message,
+        message:
+          "AI chưa trích xuất được giao dịch. Vui lòng thử lại hoặc nhập tay.",
         retryable: true,
         requestId,
       });
@@ -169,7 +170,10 @@ export async function POST(request: Request) {
     if (error instanceof ProviderUpstreamError) {
       return createErrorResponse({
         code: error.code,
-        message: error.message,
+        message:
+          error.code === "STT_PROVIDER_ERROR"
+            ? "Không nhận dạng được bản ghi âm. Vui lòng thử lại hoặc nhập câu chữ."
+            : "AI chưa xử lý được yêu cầu. Vui lòng thử lại hoặc nhập tay.",
         retryable: true,
         requestId,
       });

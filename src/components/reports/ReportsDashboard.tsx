@@ -280,10 +280,11 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
                 </span>
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-slate-900">
-                    Xuất báo cáo CSV chỉnh chu
+                    Xuất báo cáo CSV
                   </p>
                   <p className="truncate text-[11px] text-slate-600">
-                    Tổng hợp + phân bổ + 12 cột · UTF-8 BOM an toàn
+                    Tổng hợp thu chi, phân bổ theo danh mục và chi tiết giao
+                    dịch.
                   </p>
                 </div>
               </div>

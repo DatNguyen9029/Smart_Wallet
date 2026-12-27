@@ -37,7 +37,7 @@ export function LoginForm({ configured, nextPath = "/" }: LoginFormProps) {
 
     if (!configured) {
       setErrorMessage(
-        "Ứng dụng chưa được cấu hình biến môi trường Supabase trong .env.local."
+        "Hệ thống đăng nhập tạm thời chưa khả dụng. Vui lòng quay lại sau."
       );
       triggerShake();
       return;
@@ -85,9 +85,7 @@ export function LoginForm({ configured, nextPath = "/" }: LoginFormProps) {
             role="alert"
             className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900"
           >
-            Chưa phát hiện cấu hình Supabase trong <code>.env.local</code>. Hãy
-            sao chép <code>.env.example</code> thành <code>.env.local</code> và
-            điền khóa dự án trước khi đăng nhập.
+            Hệ thống đăng nhập tạm thời chưa khả dụng. Vui lòng quay lại sau.
           </div>
         )}
 

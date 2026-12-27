@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
   if (!cf) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Cloudflare Workers AI trên server.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
   } catch {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Dữ liệu upload không hợp lệ (multipart/form-data).",
+      message: "Dữ liệu gửi lên không hợp lệ. Vui lòng thử lại.",
       retryable: false,
     });
   }
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
   if (!(audioField instanceof File)) {
     return createErrorResponse({
       code: "AUDIO_EMPTY",
-      message: "Không tìm thấy dữ liệu âm thanh xem trước.",
+      message: "Không tìm thấy bản ghi âm để xem trước.",
       retryable: false,
     });
   }
@@ -107,13 +107,14 @@ export async function POST(request: Request) {
     if (error instanceof ProviderUpstreamError) {
       return createErrorResponse({
         code: error.code,
-        message: error.message,
+        message:
+          "Không nhận dạng được bản ghi âm. Vui lòng thử lại hoặc nhập câu chữ.",
         retryable: true,
       });
     }
     return createErrorResponse({
       code: "STT_PROVIDER_ERROR",
-      message: "Không thể nhận dạng tạm thời đoạn âm thanh này.",
+      message: "Không thể nhận dạng đoạn ghi âm này.",
       retryable: true,
     });
   }

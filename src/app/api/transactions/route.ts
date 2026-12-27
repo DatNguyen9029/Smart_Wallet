@@ -35,14 +35,14 @@ const createManualTxSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["transaction_date"],
-        message: "Cần chọn ngày cụ thể khi trạng thái ngày là exact.",
+        message: "Vui lòng chọn ngày cụ thể cho giao dịch.",
       });
     }
     if (val.date_status === "unknown" && val.transaction_date !== null) {
       ctx.addIssue({
         code: "custom",
         path: ["transaction_date"],
-        message: "Ngày phải để trống khi trạng thái ngày là unknown.",
+        message: "Vui lòng để trống ngày khi chưa xác định ngày giao dịch.",
       });
     }
   });
@@ -61,7 +61,7 @@ export async function GET(request: Request) {
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -77,7 +77,7 @@ export async function GET(request: Request) {
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase client.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -204,7 +204,7 @@ export async function POST(request: Request) {
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -222,7 +222,7 @@ export async function POST(request: Request) {
   } catch {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Dữ liệu gửi lên không phải JSON hợp lệ.",
+      message: "Dữ liệu gửi lên không hợp lệ. Vui lòng thử lại.",
       retryable: false,
     });
   }
@@ -257,7 +257,7 @@ export async function POST(request: Request) {
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase client.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
       requestId,
     });

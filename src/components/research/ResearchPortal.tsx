@@ -95,7 +95,9 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
     e.preventDefault();
     setErrorMsg(null);
     if (!collectionEnabled) {
-      setErrorMsg("Cổng thu thập đang tạm khóa chờ GVHD duyệt (S-03, S-04).");
+      setErrorMsg(
+        "Cổng thu thập dữ liệu tạm thời đóng. Vui lòng quay lại sau."
+      );
       return;
     }
     if (!age18 || !consentA) {
@@ -131,7 +133,7 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
     revokePreview();
     setElapsedMs(0);
     if (!isRecordingSupported()) {
-      setErrorMsg("Trình duyệt chưa hỗ trợ ghi âm MediaRecorder.");
+      setErrorMsg("Trình duyệt chưa hỗ trợ ghi âm.");
       return;
     }
     try {
@@ -245,12 +247,10 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
           role="status"
           className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
         >
-          <p className="font-bold">Cổng thu thập đang tạm khóa</p>
-          <p className="mt-1 text-amber-900">
-            Vui lòng bật biến môi trường server{" "}
-            <code>RESEARCH_COLLECTION_ENABLED=true</code> trên Vercel và
-            redeploy trước khi gửi link cho tình nguyện viên.
+          <p className="font-bold">
+            Cổng thu thập dữ liệu tạm thời đóng
           </p>
+          <p className="mt-1 text-amber-900">Vui lòng quay lại sau.</p>
         </div>
       )}
 
@@ -278,18 +278,16 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
               ẩn danh tuyệt đối vì giọng nói có thể nhận diện cá nhân).
             </li>
             <li>
-              Audio xử lý qua Vercel Functions → Cloudflare Workers AI (
-              <code>@cf/openai/whisper-large-v3-turbo</code>, có ZDR cho request
-              đồng bộ; có thể dùng sub-processors ngoài Việt Nam).
+              Audio xử lý qua Vercel → Cloudflare Workers AI (không lưu bản sao
+              ở nhà cung cấp AI; có thể dùng đơn vị xử lý phụ ngoài Việt Nam).
             </li>
             <li>
               Nếu chỉ tích Đồng thuận A mà <strong>không</strong> tích B, âm
               thanh không được lưu vào bộ dữ liệu nghiên cứu.
             </li>
             <li>
-              Dữ liệu nghiên cứu lưu riêng tại Supabase Singapore (
-              <code>ap-southeast-1</code>, bucket private) và xóa sạch trong
-              vòng <strong>30 ngày sau buổi bảo vệ</strong>.
+              Dữ liệu nghiên cứu lưu riêng tư tại Supabase (Singapore) và xóa
+              sạch trong vòng <strong>30 ngày sau buổi bảo vệ</strong>.
             </li>
             <li>
               Bạn có quyền rút dữ liệu bất kỳ lúc nào bằng{" "}
@@ -338,7 +336,7 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
               />
               <span>
                 <strong>Đồng thuận B (Tự nguyện):</strong> Tôi đồng ý lưu giữ
-                audio, transcript và nhãn dưới dạng giả danh hóa trong kho riêng
+                audio, bản ghi chữ và nhãn dưới dạng giả danh hóa trong kho riêng
                 tư để đánh giá luận văn.
               </span>
             </label>
@@ -372,7 +370,7 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
           >
             {collectionEnabled
               ? "Xác nhận & bắt đầu ghi âm 10 câu"
-              : "Đang tạm khóa (chờ duyệt S-03, S-04)"}
+              : "Tạm thời đóng"}
           </button>
         </form>
       )}
@@ -480,7 +478,7 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
             href="/research/withdraw"
             className="inline-block text-sm font-semibold text-teal-800 underline"
           >
-            Trang yêu cầu rút dữ liệu (/research/withdraw)
+            Yêu cầu rút dữ liệu
           </Link>
         </section>
       )}

@@ -17,8 +17,7 @@ export async function POST(request: Request) {
   if (!isResearchCollectionEnabled()) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message:
-        "Cổng thu thập nghiên cứu đang tạm khóa chờ GVHD xác nhận (S-03, S-04).",
+      message: "Cổng thu thập dữ liệu tạm thời đóng. Vui lòng quay lại sau.",
       retryable: false,
     });
   }
@@ -29,7 +28,7 @@ export async function POST(request: Request) {
   } catch {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Dữ liệu gửi lên không phải multipart/form-data.",
+      message: "Dữ liệu gửi lên không hợp lệ. Vui lòng thử lại.",
       retryable: false,
     });
   }
@@ -106,7 +105,7 @@ export async function POST(request: Request) {
       if (uploadErr) {
         return createErrorResponse({
           code: "INTERNAL_ERROR",
-          message: "Không thể lưu audio vào kho riêng tư research-audio.",
+          message: "Không thể lưu bản ghi âm. Vui lòng thử lại.",
           retryable: true,
         });
       }
@@ -131,7 +130,7 @@ export async function POST(request: Request) {
     if (insertErr && insertErr.code !== "23505") {
       return createErrorResponse({
         code: "INTERNAL_ERROR",
-        message: "Không thể ghi nhận metadata clip.",
+        message: "Không thể ghi nhận bản ghi âm. Vui lòng thử lại.",
         retryable: true,
       });
     }
@@ -146,7 +145,7 @@ export async function POST(request: Request) {
   } catch {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình đầy đủ Supabase server cho schema research.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }

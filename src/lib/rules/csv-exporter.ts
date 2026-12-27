@@ -254,7 +254,7 @@ export function buildTransactionsCsv(
   if (options.exportedAtLabel) {
     lines.push(joinCsvRow(["Thời điểm xuất", options.exportedAtLabel], delimiter));
   }
-  lines.push(joinCsvRow(["Đơn vị tiền tệ", "đ (số nguyên dương)"], delimiter));
+  lines.push(joinCsvRow(["Đơn vị tiền tệ", "đ"], delimiter));
   lines.push("");
 
   // 2. Tổng hợp nhanh (cô lập giao dịch chưa xác định ngày — INV-03)

@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình biến môi trường Supabase.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   } catch {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Nội dung yêu cầu không phải JSON hợp lệ.",
+      message: "Nội dung yêu cầu không hợp lệ. Vui lòng thử lại.",
       retryable: false,
     });
   }
@@ -55,8 +55,7 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message:
-        "Vui lòng nhập câu mô tả từ 2–300 ký tự kèm request_id (UUID) hợp lệ.",
+      message: "Vui lòng nhập câu mô tả từ 2–300 ký tự.",
       retryable: false,
     });
   }
@@ -70,7 +69,7 @@ export async function POST(request: Request) {
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase client.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
       requestId: parsed.data.request_id,
     });
@@ -90,7 +89,7 @@ export async function POST(request: Request) {
     if (error instanceof AiNotConfiguredError) {
       return createErrorResponse({
         code: "SERVICE_NOT_CONFIGURED",
-        message: error.message,
+        message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
         retryable: false,
         requestId: parsed.data.request_id,
       });
@@ -107,7 +106,8 @@ export async function POST(request: Request) {
     if (error instanceof SchemaValidationError) {
       return createErrorResponse({
         code: "SCHEMA_VALIDATION_FAILED",
-        message: error.message,
+        message:
+          "AI chưa trích xuất được giao dịch. Vui lòng thử lại hoặc nhập tay.",
         retryable: true,
         requestId: parsed.data.request_id,
       });
@@ -115,7 +115,7 @@ export async function POST(request: Request) {
     if (error instanceof ProviderUpstreamError) {
       return createErrorResponse({
         code: error.code,
-        message: error.message,
+        message: "AI chưa xử lý được yêu cầu. Vui lòng thử lại hoặc nhập tay.",
         retryable: true,
         requestId: parsed.data.request_id,
       });

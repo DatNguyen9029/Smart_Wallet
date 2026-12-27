@@ -65,9 +65,9 @@ const EMPTY_WAVE = Array<number>(WAVE_BAR_COUNT).fill(10);
 const SNAPSHOT_DELAYS_MS = [2500, 5000] as const;
 
 const THINKING_STATES = [
-  "Đang chuẩn hóa WAV 16 kHz...",
-  "Whisper v3 Turbo đang đối chiếu âm thanh...",
-  "Llama 3.3 70B đang trích xuất giao dịch...",
+  "Đang chuẩn bị ghi âm...",
+  "Đang xử lý giọng nói...",
+  "AI đang phân tích giao dịch...",
 ] as const;
 
 const QUICK_EXAMPLES = [
@@ -685,7 +685,7 @@ export function VoiceExpenseWorkbench({
       setAudioPreviewUrl(nextUrl);
       setAudioTooQuiet(prepared.isTooQuiet);
       setAudioMetaLabel(
-        `${prepared.convertedToWav ? "WAV 16kHz" : uploadMime} · ${Math.round(uploadBlob.size / 1024)} KB`
+        `Bản ghi âm · ${Math.max(1, Math.round(durationMs / 1000))} giây`
       );
 
       if (uploadBlob.size > MAX_CLIENT_AUDIO_BYTES) {
@@ -702,7 +702,7 @@ export function VoiceExpenseWorkbench({
           setTextInput(liveFallbackText.trim());
         }
         setErrorMsg(
-          "Bạn đang ngoại tuyến nên chưa gửi được audio. Hãy nhập câu chữ để lưu bản nháp offline (tối đa 24 giờ)."
+          "Bạn đang ngoại tuyến nên chưa gửi được bản ghi âm. Hãy nhập câu chữ để lưu bản nháp ngoại tuyến (tối đa 24 giờ)."
         );
         return;
       }
@@ -717,7 +717,7 @@ export function VoiceExpenseWorkbench({
           liveFallbackText.trim(),
           undefined,
           true,
-          "Âm thanh ghi âm chính bị lặng do xung đột micro hệ điều hành — đã khôi phục từ phụ đề trực tiếp. Hãy kiểm tra kỹ trước khi xác nhận."
+          "Bản ghi âm bị lặng do ứng dụng khác đang dùng micro — đã dùng chữ hiện trực tiếp để tạo bản nháp. Hãy kiểm tra kỹ trước khi xác nhận."
         );
         return;
       }
@@ -752,7 +752,7 @@ export function VoiceExpenseWorkbench({
               liveFallbackText.trim(),
               undefined,
               true,
-              "Whisper chưa bắt rõ âm thanh — đã dùng phụ đề trực tiếp để tạo bản nháp. Vui lòng kiểm tra kỹ trước khi lưu."
+              "Chưa nhận dạng rõ âm thanh — đã dùng chữ hiện trực tiếp để tạo bản nháp. Vui lòng kiểm tra kỹ trước khi lưu."
             );
             return;
           }
@@ -791,7 +791,7 @@ export function VoiceExpenseWorkbench({
     if (!isRecordingSupported()) {
       setMode("text");
       setErrorMsg(
-        "Trình duyệt này chưa hỗ trợ ghi âm MediaRecorder. Vui lòng dùng ô nhập câu chữ dự phòng."
+        "Trình duyệt này chưa hỗ trợ ghi âm. Vui lòng dùng ô nhập câu chữ dự phòng."
       );
       return;
     }
@@ -937,7 +937,7 @@ export function VoiceExpenseWorkbench({
 
     const parsedAmount = parseVndInput(editAmount);
     if (parsedAmount === null) {
-      setErrorMsg("Vui lòng nhập số tiền nguyên dương (đồng).");
+      setErrorMsg("Vui lòng nhập số tiền lớn hơn 0 (đ).");
       return;
     }
     if (!editCategoryId) {
@@ -1027,7 +1027,7 @@ export function VoiceExpenseWorkbench({
     } catch {
       setStage("review");
       setErrorMsg(
-        "Mất kết nối khi xác nhận lưu. Bạn có thể bấm 'Xác nhận lưu' lại — hệ thống tự chống trùng giao dịch."
+        "Mất kết nối khi xác nhận lưu. Bạn có thể bấm 'Xác nhận lưu' lại — giao dịch sẽ không bị lưu trùng."
       );
     }
   };
@@ -1081,11 +1081,6 @@ export function VoiceExpenseWorkbench({
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
-            {errorCode && (
-              <p className="mb-0.5 text-xs font-semibold opacity-80">
-                {errorCode}
-              </p>
-            )}
             <p>{errorMsg}</p>
           </div>
         </div>
@@ -1108,7 +1103,7 @@ export function VoiceExpenseWorkbench({
           </div>
           <p className="text-sm font-bold text-emerald-800">
             {savedSummary.replayed
-              ? "Giao dịch đã được lưu trước đó (chống trùng thành công)"
+              ? "Giao dịch này đã được lưu trước đó."
               : "Đã xác nhận và lưu giao dịch"}
           </p>
           <p className="mt-1.5 text-2xl font-extrabold tracking-tight tabular-nums">
@@ -1262,11 +1257,8 @@ export function VoiceExpenseWorkbench({
               ) : (
                 <div className="space-y-3">
                   <p className="text-xs leading-relaxed text-slate-500">
-                    Hiện chữ trực tiếp khi nói, sau đó đối chiếu lại bằng{" "}
-                    <strong className="text-slate-700">
-                      Whisper v3 Turbo (WAV 16 kHz)
-                    </strong>{" "}
-                    để độ chính xác cao nhất.
+                    Chữ sẽ hiện trực tiếp khi bạn nói; hệ thống sẽ kiểm tra lại
+                    để có kết quả chính xác nhất.
                   </p>
                   <div className="flex flex-wrap justify-center gap-1.5">
                     {QUICK_EXAMPLES.map((example) => (
@@ -1303,7 +1295,7 @@ export function VoiceExpenseWorkbench({
                       }`}
                     />
                     {liveSource === "whisper"
-                      ? "Whisper trực tiếp · Xem trước"
+                      ? "Chữ trực tiếp · Xem trước"
                       : liveSpeechStatus === "listening"
                         ? "Trực tiếp · Xem trước"
                         : "Đang lắng nghe..."}
@@ -1461,7 +1453,7 @@ export function VoiceExpenseWorkbench({
         <section className="t-fade-up space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-5 shadow-xs">
           <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-800">
             <AlertTriangle className="h-3.5 w-3.5" />
-            Không thể tạo bản nháp ({currentResult.reasonCode})
+            Không thể tạo bản nháp
           </p>
           <p className="text-sm font-medium text-amber-950">
             {REJECT_LABELS[currentResult.reasonCode] ??
@@ -1525,16 +1517,11 @@ export function VoiceExpenseWorkbench({
       {(stage === "review" || stage === "confirming") && currentResult && (
         <section className="t-fade-up space-y-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
           <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-                {currentResult.status === "needs_clarification"
-                  ? "Cần bạn làm rõ thông tin"
-                  : "Bản nháp chờ xác nhận"}
-              </p>
-              <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium tabular-nums text-slate-600">
-                {(currentResult.meta.totalLatencyMs / 1000).toFixed(1)}s
-              </span>
-            </div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
+              {currentResult.status === "needs_clarification"
+                ? "Cần bạn làm rõ thông tin"
+                : "Bản nháp chờ xác nhận"}
+            </p>
 
             <div className="space-y-1.5">
               <div className="flex gap-2">
@@ -1572,8 +1559,8 @@ export function VoiceExpenseWorkbench({
                 <audio controls src={audioPreviewUrl} className="w-full" />
                 {audioTooQuiet && (
                   <p className="text-[11px] text-amber-700">
-                    Âm lượng gốc hơi nhỏ — lần sau hãy nói gần micro hơn để STT
-                    chính xác tối đa.
+                    Âm lượng gốc hơi nhỏ — lần sau hãy nói gần micro hơn để
+                    nhận dạng chính xác hơn.
                   </p>
                 )}
               </div>
@@ -1604,7 +1591,7 @@ export function VoiceExpenseWorkbench({
             currentResult.conflictCandidates.length > 0 && (
               <div className="space-y-2 rounded-xl border border-orange-200 bg-orange-50 p-3">
                 <p className="text-xs font-semibold text-orange-900">
-                  Chọn danh mục phù hợp (phát hiện xung đột mapping):
+                  Chọn danh mục phù hợp:
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {currentResult.conflictCandidates.map((cand) => {

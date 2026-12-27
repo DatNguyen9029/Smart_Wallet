@@ -39,7 +39,7 @@ export function AppShellNav({ isAdmin, children }: AppShellNavProps) {
             </span>
             <span className="flex flex-col leading-tight">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-teal-700">
-                Smart Wallet PWA
+                Quản lý chi tiêu
               </span>
               <span className="text-sm font-bold text-slate-900">
                 Ví Thông Minh
@@ -53,7 +53,7 @@ export function AppShellNav({ isAdmin, children }: AppShellNavProps) {
                 className="t-press inline-flex items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100"
               >
                 <ShieldCheck className="h-3.5 w-3.5" />
-                Admin
+                Quản trị
               </Link>
             )}
             <SignOutButton />

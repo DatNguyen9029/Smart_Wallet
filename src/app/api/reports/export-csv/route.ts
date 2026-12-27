@@ -46,7 +46,7 @@ export async function GET(request: Request) {
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -76,7 +76,7 @@ export async function GET(request: Request) {
     if (!parsedScope.success) {
       return createErrorResponse({
         code: "VALIDATION_ERROR",
-        message: "Phạm vi xuất CSV không hợp lệ (month | range | all).",
+        message: "Phạm vi xuất báo cáo không hợp lệ.",
         retryable: false,
       });
     }
@@ -102,7 +102,7 @@ export async function GET(request: Request) {
   ) {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Tham số lọc hoặc định dạng xuất CSV không hợp lệ.",
+      message: "Bộ lọc hoặc định dạng xuất CSV không hợp lệ.",
       retryable: false,
     });
   }
@@ -116,7 +116,7 @@ export async function GET(request: Request) {
     if (!rawMonth || !monthSchema.safeParse(rawMonth).success) {
       return createErrorResponse({
         code: "VALIDATION_ERROR",
-        message: "Vui lòng chọn tháng hợp lệ (YYYY-MM).",
+        message: "Vui lòng chọn tháng hợp lệ.",
         retryable: false,
       });
     }
@@ -130,7 +130,7 @@ export async function GET(request: Request) {
     ) {
       return createErrorResponse({
         code: "VALIDATION_ERROR",
-        message: "Khoảng ngày không hợp lệ (YYYY-MM-DD).",
+        message: "Khoảng ngày không hợp lệ.",
         retryable: false,
       });
     }
@@ -160,7 +160,7 @@ export async function GET(request: Request) {
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase client.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }

@@ -2,6 +2,13 @@
 
 import { useState } from "react";
 
+function formatWithdrawStatus(status: unknown): string {
+  if (status === "completed") return "Đã xử lý xong";
+  if (status === "pending" || status === "processing") return "Đang xử lý";
+  if (status === "not_found") return "Không tìm thấy hồ sơ";
+  return "Đang được tiếp nhận";
+}
+
 export function WithdrawForm() {
   const [code, setCode] = useState("");
   const [resultMsg, setResultMsg] = useState<string | null>(null);
@@ -25,7 +32,7 @@ export function WithdrawForm() {
         setResultMsg("Chưa có yêu cầu rút dữ liệu nào cho mã này.");
       } else {
         setResultMsg(
-          `Trạng thái yêu cầu: ${json.data.status} (tiếp nhận: ${new Date(json.data.requestedAt).toLocaleString("vi-VN")}).`
+          `Trạng thái yêu cầu: ${formatWithdrawStatus(json.data.status)} (tiếp nhận: ${new Date(json.data.requestedAt).toLocaleString("vi-VN")}).`
         );
       }
     } finally {

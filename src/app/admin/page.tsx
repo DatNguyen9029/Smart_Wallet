@@ -14,11 +14,10 @@ export default async function AdminPage() {
       <main className="mx-auto max-w-2xl px-6 py-12">
         <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6">
           <h1 className="text-xl font-bold text-amber-900">
-            Chưa cấu hình Supabase
+            Hệ thống quản trị chưa sẵn sàng
           </h1>
           <p className="mt-2 text-sm text-amber-800">
-            Cần điền biến môi trường Supabase trong <code>.env.local</code> trước
-            khi sử dụng trang Quản trị.
+            Vui lòng quay lại sau hoặc liên hệ người quản trị hệ thống.
           </p>
           <Link
             href="/"
@@ -39,13 +38,12 @@ export default async function AdminPage() {
     return (
       <main className="mx-auto max-w-lg px-6 py-16 text-center">
         <div className="rounded-2xl border border-red-200 bg-white p-6 shadow-sm">
-          <p className="text-sm font-semibold text-red-700">403 FORBIDDEN</p>
-          <h1 className="mt-1 text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-slate-900">
             Không có quyền truy cập trang quản trị
           </h1>
           <p className="mt-2 text-sm text-slate-600">
-            Tài khoản hiện tại không có vai trò <code>admin</code> trong bảng{" "}
-            <code>public.user_roles</code>.
+            Tài khoản hiện tại không được cấp quyền quản trị. Vui lòng sử dụng
+            tài khoản có quyền truy cập trang quản trị.
           </p>
           <Link
             href="/"

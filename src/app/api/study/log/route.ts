@@ -44,7 +44,7 @@ export async function POST(request: Request) {
   if (!auth.authenticated) {
     return createErrorResponse({
       code: "UNAUTHORIZED",
-      message: "Vui lòng đăng nhập để ghi nhận phiên khảo sát RQ3.",
+      message: "Vui lòng đăng nhập để ghi nhận kết quả khảo sát.",
       retryable: false,
     });
   }
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
   } catch {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Dữ liệu không phải JSON hợp lệ.",
+      message: "Dữ liệu gửi lên không hợp lệ. Vui lòng thử lại.",
       retryable: false,
     });
   }
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Dữ liệu log khảo sát không hợp lệ.",
+      message: "Dữ liệu khảo sát không hợp lệ.",
       retryable: false,
     });
   }

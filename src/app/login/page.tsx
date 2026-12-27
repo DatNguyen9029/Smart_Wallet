@@ -45,7 +45,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                 Đăng nhập Ví Thông Minh
               </h1>
               <p className="mt-0.5 text-xs text-slate-500">
-                Tài khoản email &amp; mật khẩu trên Supabase Auth.
+                Đăng nhập bằng email và mật khẩu.
               </p>
             </div>
           </div>

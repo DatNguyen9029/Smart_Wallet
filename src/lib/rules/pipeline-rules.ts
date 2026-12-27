@@ -239,7 +239,7 @@ export function applyDeterministicRules(
     finalReason = "MISSING_TYPE";
     clarificationQuestion =
       clarificationQuestion ??
-      "Giao dịch này là khoản chi (expense) hay khoản thu (income)?";
+      "Giao dịch này là khoản chi hay khoản thu?";
   } else if (missingAmount) {
     finalOutcome = "clarify";
     finalReason =

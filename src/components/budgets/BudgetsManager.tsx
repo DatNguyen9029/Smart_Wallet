@@ -135,7 +135,7 @@ export function BudgetsManager({
     setFormError(null);
     const limit = parseVndInput(limitInput);
     if (limit === null) {
-      setFormError("Hạn mức phải là số nguyên dương (đồng).");
+      setFormError("Hạn mức phải lớn hơn 0 (đ).");
       return;
     }
     if (!categoryId) {

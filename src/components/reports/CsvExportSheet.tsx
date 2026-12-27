@@ -129,8 +129,8 @@ export function CsvExportSheet({
     <DraggableBottomSheet
       open={open}
       onClose={handleClose}
-      title="Xuất báo cáo CSV chỉnh chu"
-      subtitle="Mở chuẩn tiếng Việt trên Microsoft Excel & Google Sheets (UTF-8 BOM)."
+      title="Xuất báo cáo CSV"
+      subtitle="Mở được trên Excel và Google Sheets, hiển thị tiếng Việt đúng dấu."
       footer={
         <div className="flex gap-2">
           <button
@@ -174,14 +174,14 @@ export function CsvExportSheet({
             value={format}
             onChange={setFormat}
             items={[
-              { value: "report", label: "Báo cáo chỉnh chu" },
-              { value: "raw", label: "Bảng phẳng (Raw)" },
+              { value: "report", label: "Báo cáo tổng hợp" },
+              { value: "raw", label: "Danh sách giao dịch" },
             ]}
           />
           <p className="text-[11px] text-slate-500">
             {format === "report"
-              ? "Gồm thông tin kỳ, tổng hợp thu/chi, phân bổ chi theo danh mục, bảng chi tiết 12 cột và dòng tổng cộng tĩnh."
-              : "Chỉ gồm dòng tiêu đề và dữ liệu 12 cột phẳng — phù hợp nhập lại vào Excel PivotTable hoặc Pandas."}
+              ? "Gồm thông tin kỳ, tổng hợp thu chi, phân bổ chi theo danh mục, bảng chi tiết và dòng tổng cộng."
+              : "Chỉ gồm danh sách giao dịch theo từng dòng — phù hợp để lọc, sắp xếp hoặc dùng cho bảng tổng hợp."}
           </p>
         </div>
 
@@ -325,7 +325,7 @@ export function CsvExportSheet({
                   : "border-slate-200 bg-white text-slate-600"
               }`}
             >
-              Dấu phẩy ( , ) · Chuẩn
+              Dấu phẩy ( , )
             </button>
             <button
               type="button"
@@ -350,14 +350,14 @@ export function CsvExportSheet({
           <div className="flex flex-wrap gap-1.5 text-[11px] font-medium text-slate-600">
             <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 ring-1 ring-inset ring-slate-200">
               <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-              UTF-8 BOM
+              Tiếng Việt có dấu
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 ring-1 ring-inset ring-slate-200">
               <ShieldCheck className="h-3 w-3 text-teal-600" />
-              Chống Formula Injection
+              An toàn khi mở bằng Excel
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 ring-1 ring-inset ring-slate-200">
-              12 cột chi tiết
+              Đầy đủ chi tiết
             </span>
           </div>
         </div>

@@ -11,33 +11,12 @@ import {
 } from "lucide-react";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { IosInstallHint } from "@/components/pwa/IosInstallHint";
-import { getConfigStatus } from "@/lib/env";
 import { getServerAuthContext } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-function StatusDot({ ok, label }: { ok: boolean; label: string }) {
-  return (
-    <li className="t-card-hover flex items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-sm">
-      <span className="text-slate-700">{label}</span>
-      <span
-        className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-          ok
-            ? "bg-emerald-100 text-emerald-800"
-            : "bg-amber-100 text-amber-800"
-        }`}
-      >
-        {ok ? "Đã cấu hình" : "Chờ .env.local"}
-      </span>
-    </li>
-  );
-}
-
 export default async function HomePage() {
-  const [config, auth] = await Promise.all([
-    Promise.resolve(getConfigStatus()),
-    getServerAuthContext(),
-  ]);
+  const auth = await getServerAuthContext();
 
   return (
     <main className="t-page-enter mx-auto flex min-h-screen w-full max-w-md flex-col gap-5 px-4 py-6 sm:py-10">
@@ -48,7 +27,7 @@ export default async function HomePage() {
           </span>
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-teal-700">
-              Smart Wallet PWA
+              Quản lý chi tiêu cá nhân
             </p>
             <h1 className="text-2xl font-bold text-slate-900">Ví Thông Minh</h1>
           </div>
@@ -99,7 +78,7 @@ export default async function HomePage() {
               </p>
             </div>
             <span className="shrink-0 rounded-full bg-teal-100 px-2.5 py-1 text-xs font-semibold text-teal-800">
-              {auth.isAdmin ? "Admin" : "Người dùng"}
+              {auth.isAdmin ? "Quản trị" : "Người dùng"}
             </span>
           </div>
 
@@ -117,7 +96,7 @@ export default async function HomePage() {
                     Nhập giao dịch bằng giọng nói AI
                   </p>
                   <p className="mt-0.5 text-xs text-teal-100">
-                    Whisper v3 Turbo + Llama 3.3 70B · Xác nhận trước khi lưu
+                    Ghi âm giọng nói hoặc nhập câu chữ · Xác nhận trước khi lưu
                   </p>
                 </div>
               </div>
@@ -156,10 +135,10 @@ export default async function HomePage() {
             >
               <BarChart3 className="h-4.5 w-4.5 text-indigo-600" />
               <p className="mt-2 text-sm font-semibold text-slate-900">
-                Báo cáo &amp; CSV
+                Báo cáo
               </p>
               <p className="mt-0.5 text-xs text-slate-500">
-                Biểu đồ &amp; UTF-8 BOM
+                Biểu đồ &amp; xuất file CSV
               </p>
             </Link>
 
@@ -169,10 +148,10 @@ export default async function HomePage() {
             >
               <Tags className="h-4.5 w-4.5 text-rose-600" />
               <p className="mt-2 text-sm font-semibold text-slate-900">
-                Danh mục &amp; Map
+                Danh mục &amp; quy tắc
               </p>
               <p className="mt-0.5 text-xs text-slate-500">
-                Quy tắc AI cá nhân
+                Phân loại tự động khi nhập
               </p>
             </Link>
           </div>
@@ -183,32 +162,11 @@ export default async function HomePage() {
               className="t-press inline-flex w-full items-center justify-center gap-2 rounded-xl border border-teal-700 px-4 py-2 text-sm font-semibold text-teal-800 transition hover:bg-teal-50"
             >
               <ShieldCheck className="h-4 w-4" />
-              Mở trang Quản trị PC (/admin)
+              Trang quản trị
             </Link>
           )}
         </section>
       )}
-
-      <section className="t-fade-up t-stagger-2 space-y-2.5">
-        <h2 className="text-sm font-semibold text-slate-800">
-          Trạng thái kết nối dịch vụ (0 đ/tháng)
-        </h2>
-        <ul className="space-y-2">
-          <StatusDot ok={config.supabaseConfigured} label="Supabase Auth & DB" />
-          <StatusDot
-            ok={config.supabaseAdminConfigured}
-            label="Supabase Service Role (Server)"
-          />
-          <StatusDot
-            ok={config.cloudflareConfigured}
-            label="Cloudflare Workers AI Free"
-          />
-        </ul>
-      </section>
-
-      <footer className="mt-auto pt-4 text-center text-xs text-slate-500">
-        Ví Thông Minh · PWA · iOS cần xác minh trên máy thật
-      </footer>
     </main>
   );
 }

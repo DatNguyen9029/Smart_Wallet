@@ -24,14 +24,14 @@ export async function GET() {
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
   if (!auth.authenticated || !auth.userId) {
     return createErrorResponse({
       code: "UNAUTHORIZED",
-      message: "Vui lòng đăng nhập để xem quy tắc ánh xạ.",
+      message: "Vui lòng đăng nhập để xem quy tắc phân loại.",
       retryable: false,
     });
   }
@@ -40,7 +40,7 @@ export async function GET() {
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase client.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -67,7 +67,7 @@ export async function GET() {
     if (!isMissingSchemaFeatureError(withIconRes.error)) {
       return createErrorResponse({
         code: "INTERNAL_ERROR",
-        message: "Không thể tải bảng mapping danh mục.",
+        message: "Không thể tải quy tắc phân loại. Vui lòng thử lại.",
         retryable: true,
       });
     }
@@ -83,7 +83,7 @@ export async function GET() {
     if (fallbackRes.error) {
       return createErrorResponse({
         code: "INTERNAL_ERROR",
-        message: "Không thể tải bảng mapping danh mục.",
+        message: "Không thể tải quy tắc phân loại. Vui lòng thử lại.",
         retryable: true,
       });
     }
@@ -129,14 +129,14 @@ export async function POST(request: Request) {
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
   if (!auth.authenticated || !auth.userId) {
     return createErrorResponse({
       code: "UNAUTHORIZED",
-      message: "Vui lòng đăng nhập để thêm quy tắc ánh xạ.",
+      message: "Vui lòng đăng nhập để thêm quy tắc phân loại.",
       retryable: false,
     });
   }
@@ -147,7 +147,7 @@ export async function POST(request: Request) {
   } catch {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Nội dung yêu cầu không phải JSON hợp lệ.",
+      message: "Nội dung yêu cầu không hợp lệ. Vui lòng thử lại.",
       retryable: false,
     });
   }
@@ -165,7 +165,7 @@ export async function POST(request: Request) {
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase client.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -179,7 +179,7 @@ export async function POST(request: Request) {
   if (!cat) {
     return createErrorResponse({
       code: "INVALID_CATEGORY",
-      message: "Danh mục ánh xạ không tồn tại.",
+      message: "Danh mục phân loại không tồn tại.",
       retryable: false,
     });
   }
@@ -201,8 +201,8 @@ export async function POST(request: Request) {
       code: error.code === "23505" ? "VALIDATION_ERROR" : "INTERNAL_ERROR",
       message:
         error.code === "23505"
-          ? "Quy tắc ánh xạ này đã tồn tại."
-          : "Không thể thêm quy tắc ánh xạ.",
+          ? "Quy tắc phân loại này đã tồn tại."
+          : "Không thể thêm quy tắc phân loại.",
       retryable: false,
     });
   }

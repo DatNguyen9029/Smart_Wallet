@@ -29,7 +29,7 @@ export async function GET(request: Request) {
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -46,7 +46,7 @@ export async function GET(request: Request) {
   if (!monthSchema.safeParse(rawMonth).success) {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Tháng không hợp lệ (định dạng YYYY-MM).",
+      message: "Tháng không hợp lệ.",
       retryable: false,
     });
   }
@@ -55,7 +55,7 @@ export async function GET(request: Request) {
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase client.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -162,7 +162,7 @@ export async function PUT(request: Request) {
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -180,7 +180,7 @@ export async function PUT(request: Request) {
   } catch {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Dữ liệu không phải JSON hợp lệ.",
+      message: "Dữ liệu gửi lên không hợp lệ. Vui lòng thử lại.",
       retryable: false,
     });
   }
@@ -189,7 +189,7 @@ export async function PUT(request: Request) {
   if (!parsed.success) {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Hạn mức ngân sách phải là số nguyên dương (đ).",
+      message: "Hạn mức ngân sách phải lớn hơn 0 (đ).",
       retryable: false,
     });
   }
@@ -198,7 +198,7 @@ export async function PUT(request: Request) {
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase client.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -212,7 +212,7 @@ export async function PUT(request: Request) {
   if (!cat || cat.type !== "expense") {
     return createErrorResponse({
       code: "INVALID_CATEGORY",
-      message: "Chỉ có thể đặt ngân sách cho danh mục chi tiêu (expense).",
+      message: "Chỉ có thể đặt ngân sách cho danh mục chi tiêu.",
       retryable: false,
     });
   }
@@ -247,7 +247,7 @@ export async function DELETE(request: Request) {
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -273,7 +273,7 @@ export async function DELETE(request: Request) {
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase client.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }

@@ -29,7 +29,7 @@ export async function GET() {
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình biến môi trường Supabase.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -45,7 +45,7 @@ export async function GET() {
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase client.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -69,8 +69,7 @@ export async function GET() {
     if (!isMissingSchemaFeatureError(withIconRes.error)) {
       return createErrorResponse({
         code: "INTERNAL_ERROR",
-        message:
-          "Không tải được danh sách danh mục. Kiểm tra đã chạy migration 0001–0003 trên Supabase chưa.",
+        message: "Không thể tải danh sách danh mục. Vui lòng thử lại.",
         retryable: true,
       });
     }
@@ -84,8 +83,7 @@ export async function GET() {
     if (fallbackRes.error) {
       return createErrorResponse({
         code: "INTERNAL_ERROR",
-        message:
-          "Không tải được danh sách danh mục. Kiểm tra đã chạy migration 0001–0003 trên Supabase chưa.",
+        message: "Không thể tải danh sách danh mục. Vui lòng thử lại.",
         retryable: true,
       });
     }
@@ -145,7 +143,7 @@ export async function POST(request: Request) {
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -163,7 +161,7 @@ export async function POST(request: Request) {
   } catch {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Nội dung yêu cầu không phải JSON hợp lệ.",
+      message: "Nội dung yêu cầu không hợp lệ. Vui lòng thử lại.",
       retryable: false,
     });
   }
@@ -172,7 +170,7 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Tên danh mục (1–60 ký tự), loại thu/chi hoặc icon không hợp lệ.",
+      message: "Tên danh mục (1–60 ký tự), loại thu/chi hoặc biểu tượng không hợp lệ.",
       retryable: false,
     });
   }
@@ -181,7 +179,7 @@ export async function POST(request: Request) {
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase client.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }

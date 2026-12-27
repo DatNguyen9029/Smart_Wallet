@@ -51,14 +51,14 @@ const confirmSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["transaction_date"],
-        message: "Cần chọn ngày cụ thể khi trạng thái ngày là exact.",
+        message: "Vui lòng chọn ngày cụ thể cho giao dịch.",
       });
     }
     if (val.date_status === "unknown" && val.transaction_date !== null) {
       ctx.addIssue({
         code: "custom",
         path: ["transaction_date"],
-        message: "Ngày phải để trống khi trạng thái ngày là unknown.",
+        message: "Vui lòng để trống ngày khi chưa xác định ngày giao dịch.",
       });
     }
   });
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình biến môi trường Supabase.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -86,7 +86,7 @@ export async function POST(request: Request) {
   } catch {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Nội dung yêu cầu không phải JSON hợp lệ.",
+      message: "Nội dung yêu cầu không hợp lệ. Vui lòng thử lại.",
       retryable: false,
     });
   }
@@ -122,7 +122,7 @@ export async function POST(request: Request) {
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase client.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
       requestId: payload.request_id,
     });
@@ -183,7 +183,7 @@ export async function POST(request: Request) {
 
     return createErrorResponse({
       code: "INTERNAL_ERROR",
-      message: "Không thể lưu giao dịch vào cơ sở dữ liệu. Vui lòng thử lại.",
+      message: "Không thể lưu giao dịch. Vui lòng thử lại.",
       retryable: true,
       requestId: payload.request_id,
     });

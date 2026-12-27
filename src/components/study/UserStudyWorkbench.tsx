@@ -135,7 +135,10 @@ export function UserStudyWorkbench({
       const json = await res.json().catch(() => null);
       if (!res.ok || !json?.ok) {
         setTechErrorCount((c) => c + 1);
-        setStatusMsg(json?.error?.message ?? "AI trả lỗi, hãy thử lại hoặc sửa tay.");
+        setStatusMsg(
+          json?.error?.message ??
+            "Chưa phân tích được, bạn hãy thử lại hoặc nhập tay."
+        );
         return;
       }
       const d = json.data.draft;
@@ -146,7 +149,7 @@ export function UserStudyWorkbench({
       setStatusMsg("Đã tạo bản nháp AI — hãy kiểm tra và bấm Xác nhận lưu.");
     } catch {
       setTechErrorCount((c) => c + 1);
-      setStatusMsg("Lỗi mạng khi gọi AI.");
+      setStatusMsg("Mất kết nối khi phân tích. Vui lòng thử lại.");
     } finally {
       setBusyAi(false);
     }
@@ -275,7 +278,7 @@ export function UserStudyWorkbench({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `rq3-study-${userCode}-${orderGroup}.csv`;
+    a.download = `khao-sat-${userCode}-${orderGroup}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -289,10 +292,11 @@ export function UserStudyWorkbench({
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-bold text-slate-900">
-          Khảo sát người dùng AB/BA (RQ3)
+          Khảo sát trải nghiệm sử dụng
         </h1>
         <p className="text-xs text-slate-500">
-          Đo tự động thời gian, số thao tác, lỗi kỹ thuật và thang Likert 5 mức.
+          So sánh nhập tay và nhập bằng AI qua thời gian, số thao tác và mức độ
+          hài lòng.
         </p>
       </div>
 
@@ -303,7 +307,7 @@ export function UserStudyWorkbench({
               htmlFor="study-user-code"
               className="mb-1 block text-xs font-semibold text-slate-700"
             >
-              Chọn mã người tham gia theo bảng phân công AB/BA cố định
+              Chọn mã người tham gia
             </label>
             <select
               id="study-user-code"
@@ -314,20 +318,25 @@ export function UserStudyWorkbench({
               {(Object.keys(STUDY_USER_ASSIGNMENTS) as StudyUserCode[]).map(
                 (code) => (
                   <option key={code} value={code}>
-                    {code} — Nhóm {STUDY_USER_ASSIGNMENTS[code]} (
+                    {code} —{" "}
                     {STUDY_USER_ASSIGNMENTS[code] === "AB"
                       ? "Nhập tay → Giọng nói AI"
                       : "Giọng nói AI → Nhập tay"}
-                    )
                   </option>
                 )
               )}
             </select>
           </div>
           <p className="rounded-lg bg-teal-50 p-3 text-xs text-teal-900">
-            Thứ tự của <strong>{userCode}</strong>: Khối 1{" "}
-            <strong>{methodOrder[0]}</strong> → Khối 2{" "}
-            <strong>{methodOrder[1]}</strong> (mỗi khối 5 thẻ tình huống T1–T5).
+            Thứ tự của <strong>{userCode}</strong>:{" "}
+            <strong>
+              {methodOrder[0] === "manual" ? "Nhập tay" : "Giọng nói AI"}
+            </strong>{" "}
+            →{" "}
+            <strong>
+              {methodOrder[1] === "manual" ? "Nhập tay" : "Giọng nói AI"}
+            </strong>{" "}
+            (mỗi phần 5 tình huống).
           </p>
           <button
             type="button"
@@ -352,9 +361,7 @@ export function UserStudyWorkbench({
               Khối {blockIndex + 1}/2 ·{" "}
               {currentMethod === "manual" ? "NHẬP TAY" : "AI (BẢN NHÁP)"}
             </span>
-            <span className="text-slate-500">
-              Thẻ {taskIndex + 1}/5 ({currentScenario.taskId})
-            </span>
+            <span className="text-slate-500">Thẻ {taskIndex + 1}/5</span>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm">
@@ -387,14 +394,14 @@ export function UserStudyWorkbench({
               onClick={handleStartTask}
               className="w-full rounded-xl bg-teal-700 py-3 text-sm font-bold text-white hover:bg-teal-800"
             >
-              Bắt đầu bấm giờ thẻ {currentScenario.taskId}
+              Bắt đầu bấm giờ
             </button>
           ) : (
             <div className="space-y-3">
               {currentMethod === "voice" && (
                 <div className="space-y-2 rounded-xl border border-teal-200 bg-teal-50/60 p-3">
                   <p className="text-xs font-semibold text-teal-900">
-                    Nhập câu nói tiếng Việt (từ điển mô phỏng giọng nói/transcript):
+                    Nhập câu nói tiếng Việt mô phỏng giọng nói:
                   </p>
                   <div className="flex gap-2">
                     <input
@@ -501,7 +508,7 @@ export function UserStudyWorkbench({
           className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5"
         >
           <h2 className="text-base font-bold text-slate-900">
-            Phiếu hài lòng Likert (1 = Không đồng ý → 5 = Rất đồng ý)
+            Mức độ hài lòng (1 = Không đồng ý → 5 = Rất đồng ý)
           </h2>
           {LIKERT_QUESTIONS.map(([key, qText]) => (
             <div key={key} className="space-y-1.5">
@@ -552,7 +559,7 @@ export function UserStudyWorkbench({
       {phase === "done" && (
         <section className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
           <h2 className="text-base font-bold text-emerald-950">
-            Hoàn tất phiên khảo sát {userCode} ({orderGroup})
+            Hoàn tất phiên khảo sát {userCode}
           </h2>
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div className="rounded-lg bg-white p-3">
@@ -575,7 +582,7 @@ export function UserStudyWorkbench({
             onClick={downloadStudyCsv}
             className="w-full rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
           >
-            Tải CSV kết quả {userCode} (UTF-8 BOM)
+            Tải kết quả (CSV)
           </button>
         </section>
       )}

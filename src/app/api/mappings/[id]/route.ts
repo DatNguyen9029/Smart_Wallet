@@ -21,14 +21,14 @@ export async function DELETE(
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
   if (!auth.authenticated || !auth.userId) {
     return createErrorResponse({
       code: "UNAUTHORIZED",
-      message: "Vui lòng đăng nhập để xóa quy tắc ánh xạ.",
+      message: "Vui lòng đăng nhập để xóa quy tắc phân loại.",
       retryable: false,
     });
   }
@@ -46,7 +46,7 @@ export async function DELETE(
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
-      message: "Chưa cấu hình Supabase client.",
+      message: "Hệ thống tạm thời chưa sẵn sàng. Vui lòng thử lại sau.",
       retryable: false,
     });
   }
@@ -63,7 +63,7 @@ export async function DELETE(
   if (error) {
     return createErrorResponse({
       code: "INTERNAL_ERROR",
-      message: "Không thể xóa quy tắc ánh xạ.",
+      message: "Không thể xóa quy tắc phân loại.",
       retryable: true,
     });
   }

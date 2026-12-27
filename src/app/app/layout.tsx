@@ -15,7 +15,7 @@ export default async function AppLayout({
     return (
       <main className="mx-auto max-w-md px-4 py-10">
         <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-900">
-          Chưa cấu hình biến môi trường Supabase trong <code>.env.local</code>.
+          Ứng dụng tạm thời chưa sẵn sàng. Vui lòng thử lại sau.
         </div>
       </main>
     );

@@ -37,7 +37,7 @@ export function IosInstallHint() {
     <aside className="rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-900">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-semibold">Cài đặt lên Màn hình chính (iOS Safari)</p>
+          <p className="font-semibold">Cài ứng dụng lên màn hình chính</p>
           <p className="mt-1 text-teal-800">
             Nhấn nút <strong>Chia sẻ</strong> trên Safari, sau đó chọn{" "}
             <strong>Thêm vào Màn hình chính</strong> để mở như ứng dụng độc lập.

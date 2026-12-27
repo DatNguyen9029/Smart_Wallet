@@ -175,7 +175,8 @@ export function CategoriesAndMappingsManager() {
         }
       })
       .catch(() => {
-        if (!cancelled) setErrorMsg("Không thể tải danh mục và mapping.");
+        if (!cancelled)
+          setErrorMsg("Không thể tải danh mục và quy tắc phân loại.");
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -270,13 +271,9 @@ export function CategoriesAndMappingsManager() {
       setEditingCat(null);
       await reloadAll();
       showToast(
-        json.data?.iconPersisted === false
-          ? editingCat
-            ? "Đã sửa tên (chạy migration 0005 để lưu icon vĩnh viễn)."
-            : "Đã thêm danh mục (chạy migration 0005 để lưu icon vĩnh viễn)."
-          : editingCat
-            ? "Đã cập nhật danh mục cá nhân."
-            : "Đã thêm danh mục mới với biểu tượng đã chọn."
+        editingCat
+          ? "Đã cập nhật danh mục cá nhân."
+          : "Đã thêm danh mục mới với biểu tượng đã chọn."
       );
     } catch {
       setErrorMsg("Lỗi kết nối khi lưu danh mục.");
@@ -373,7 +370,7 @@ export function CategoriesAndMappingsManager() {
       }
       setNewPattern("");
       await reloadAll();
-      showToast("Đã thêm quy tắc ánh xạ AI cá nhân.");
+      showToast("Đã thêm quy tắc phân loại.");
     } finally {
       setSavingMap(false);
     }
@@ -390,7 +387,7 @@ export function CategoriesAndMappingsManager() {
       }
       setConfirmDeleteMapId(null);
       await reloadAll();
-      showToast("Đã xóa quy tắc ánh xạ.");
+      showToast("Đã xóa quy tắc phân loại.");
     } catch {
       showToast("Lỗi kết nối khi xóa quy tắc.", "error");
     }
@@ -402,10 +399,11 @@ export function CategoriesAndMappingsManager() {
         <div>
           <h1 className="flex items-center gap-2 text-xl font-bold text-slate-900">
             <Tags className="h-5 w-5 text-teal-700" />
-            Danh mục &amp; Mapping AI
+            Danh mục &amp; quy tắc phân loại
           </h1>
           <p className="mt-0.5 text-xs text-slate-500">
-            Kéo thả sắp xếp thứ tự ưu tiên hiển thị &amp; chọn icon trực quan.
+            Kéo thả sắp xếp thứ tự ưu tiên hiển thị &amp; chọn biểu tượng trực
+            quan.
           </p>
         </div>
         {tab === "categories" && (
@@ -422,12 +420,15 @@ export function CategoriesAndMappingsManager() {
       </div>
 
       <SlidingTabs
-        ariaLabel="Chuyển mục danh mục và mapping"
+        ariaLabel="Chuyển mục danh mục và quy tắc phân loại"
         value={tab}
         onChange={setTab}
         items={[
           { value: "categories", label: `Danh mục (${categories.length})` },
-          { value: "mappings", label: `Mapping AI (${mappings.length})` },
+          {
+            value: "mappings",
+            label: `Quy tắc phân loại (${mappings.length})`,
+          },
         ]}
       />
 
@@ -513,17 +514,15 @@ export function CategoriesAndMappingsManager() {
           >
             <p className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
               <Sparkles className="h-4 w-4 text-teal-700" />
-              Thêm quy tắc ánh xạ AI cá nhân
+              Thêm quy tắc phân loại
             </p>
             <p className="text-[11px] text-slate-500">
-              Quy tắc <code className="rounded bg-slate-100 px-1 py-0.5">merchant</code>{" "}
-              được ưu tiên trước{" "}
-              <code className="rounded bg-slate-100 px-1 py-0.5">keyword</code>{" "}
-              khi phân loại câu nói.
+              Quy tắc <strong>Thương hiệu</strong> được ưu tiên trước{" "}
+              <strong>Từ khóa</strong> khi phân loại câu nói.
             </p>
             <div className="grid grid-cols-3 gap-2">
               <select
-                aria-label="Loại quy tắc mapping"
+                aria-label="Loại quy tắc phân loại"
                 value={newMatchType}
                 onChange={(e) =>
                   setNewMatchType(
@@ -547,7 +546,7 @@ export function CategoriesAndMappingsManager() {
             </div>
             <div className="space-y-1.5">
               <p className="text-xs font-semibold text-slate-700">
-                Ánh xạ tới danh mục
+                Phân loại vào danh mục
               </p>
               <CategorySelector
                 categories={categories}
@@ -590,7 +589,7 @@ export function CategoriesAndMappingsManager() {
           <ul className="space-y-2">
             {filteredMappings.length === 0 ? (
               <li className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-center text-xs text-slate-500">
-                Không tìm thấy quy tắc mapping phù hợp.
+                Không tìm thấy quy tắc phân loại phù hợp.
               </li>
             ) : (
               filteredMappings.map((m) => (
@@ -614,7 +613,9 @@ export function CategoriesAndMappingsManager() {
                               : "bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-200"
                           }`}
                         >
-                          {m.match_type}
+                          {m.match_type === "merchant"
+                            ? "Thương hiệu"
+                            : "Từ khóa"}
                         </span>
                         <span className="truncate text-sm font-semibold text-slate-900">
                           {m.pattern}
