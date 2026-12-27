@@ -1,6 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { CategoryIconBadge } from "@/components/categories/CategoryIconBadge";
+import { CategoryIconPicker } from "@/components/categories/CategoryIconPicker";
+import {
+  resolveCategoryIconKey,
+  suggestCategoryIconFromName,
+  type CategoryIconKey,
+} from "@/lib/categories/icon-catalog";
 
 interface AdminUser {
   id: string;
@@ -14,6 +21,7 @@ interface DefaultCategory {
   id: string;
   name: string;
   type: "expense" | "income";
+  icon?: string | null;
 }
 
 interface DefaultMapping {
@@ -77,6 +85,7 @@ export function AdminConsole() {
 
   const [newCatName, setNewCatName] = useState("");
   const [newCatType, setNewCatType] = useState<"expense" | "income">("expense");
+  const [newCatIcon, setNewCatIcon] = useState<CategoryIconKey>("tag");
 
   const [newMapType, setNewMapType] = useState<"merchant" | "keyword">(
     "merchant"
@@ -188,7 +197,11 @@ export function AdminConsole() {
     const res = await fetch("/api/admin/categories", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: newCatName.trim(), type: newCatType }),
+      body: JSON.stringify({
+        name: newCatName.trim(),
+        type: newCatType,
+        icon: newCatIcon,
+      }),
     });
     const json = await res.json().catch(() => null);
     if (!res.ok || !json?.ok) {
@@ -196,6 +209,12 @@ export function AdminConsole() {
       return;
     }
     setNewCatName("");
+    setNewCatIcon("tag");
+    setInfoMsg(
+      json.data?.iconPersisted === false
+        ? "Đã thêm danh mục mặc định (chạy migration 0005 để lưu icon vĩnh viễn)."
+        : "Đã thêm danh mục mặc định kèm biểu tượng."
+    );
     await loadAll();
   }
 
@@ -409,44 +428,76 @@ export function AdminConsole() {
         <div className="space-y-4">
           <form
             onSubmit={handleCreateCategory}
-            className="flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-white p-4"
+            className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
           >
-            <input
-              type="text"
-              required
-              placeholder="Tên danh mục mặc định"
-              value={newCatName}
-              onChange={(e) => setNewCatName(e.target.value)}
-              className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            <div className="flex flex-wrap gap-2">
+              <input
+                type="text"
+                required
+                placeholder="Tên danh mục mặc định"
+                value={newCatName}
+                onChange={(e) => {
+                  setNewCatName(e.target.value);
+                  setNewCatIcon(
+                    suggestCategoryIconFromName(e.target.value, newCatType)
+                  );
+                }}
+                className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              />
+              <select
+                value={newCatType}
+                onChange={(e) => {
+                  const nextType =
+                    e.target.value === "income" ? "income" : "expense";
+                  setNewCatType(nextType);
+                  setNewCatIcon(suggestCategoryIconFromName(newCatName, nextType));
+                }}
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+              >
+                <option value="expense">expense</option>
+                <option value="income">income</option>
+              </select>
+              <button
+                type="submit"
+                className="t-press rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+              >
+                Thêm mặc định
+              </button>
+            </div>
+            <CategoryIconPicker
+              value={newCatIcon}
+              onChange={setNewCatIcon}
+              categoryName={newCatName}
+              categoryType={newCatType}
             />
-            <select
-              value={newCatType}
-              onChange={(e) =>
-                setNewCatType(
-                  e.target.value === "income" ? "income" : "expense"
-                )
-              }
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-            >
-              <option value="expense">expense</option>
-              <option value="income">income</option>
-            </select>
-            <button
-              type="submit"
-              className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
-            >
-              Thêm mặc định
-            </button>
           </form>
 
           <ul className="grid gap-2 sm:grid-cols-3">
             {categories.map((c) => (
               <li
                 key={c.id}
-                className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm"
+                className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm shadow-xs"
               >
-                <span className="font-medium">{c.name}</span>
-                <span className="text-xs text-slate-500">{c.type}</span>
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <CategoryIconBadge
+                    icon={resolveCategoryIconKey(c.icon, c.name, c.type)}
+                    categoryName={c.name}
+                    categoryType={c.type}
+                    size="sm"
+                  />
+                  <span className="truncate font-semibold text-slate-900">
+                    {c.name}
+                  </span>
+                </span>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    c.type === "income"
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "bg-rose-50 text-rose-700"
+                  }`}
+                >
+                  {c.type}
+                </span>
               </li>
             ))}
           </ul>

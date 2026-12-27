@@ -3,6 +3,8 @@ import {
   createErrorResponse,
   createSuccessResponse,
 } from "@/lib/api/errors";
+import { resolveCategoryIconKey } from "@/lib/categories/icon-catalog";
+import { isMissingSchemaFeatureError } from "@/lib/supabase/schema-compat";
 import { isFutureVnDate } from "@/lib/rules/date-normalizer";
 import {
   createServerSupabaseClient,
@@ -87,47 +89,76 @@ export async function GET(request: Request) {
   const dateStatusParam = url.searchParams.get("date_status");
   const qParam = (url.searchParams.get("q") ?? "").trim().toLowerCase();
 
-  let query = supabase
-    .from("transactions")
-    .select(
-      "id, request_id, transaction_type, amount_vnd, category_id, transaction_date, date_status, note, input_source, category_source, created_at, categories(id, name, type)"
-    )
-    .order("transaction_date", { ascending: false, nullsFirst: false })
-    .order("created_at", { ascending: false });
+  const buildSelectQuery = (includeIcon: boolean) => {
+    const sel = includeIcon
+      ? "id, request_id, transaction_type, amount_vnd, category_id, transaction_date, date_status, note, input_source, category_source, created_at, categories(id, name, type, icon)"
+      : "id, request_id, transaction_type, amount_vnd, category_id, transaction_date, date_status, note, input_source, category_source, created_at, categories(id, name, type)";
+    let q = supabase
+      .from("transactions")
+      .select(sel)
+      .order("transaction_date", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false });
 
-  if (typeParam === "expense" || typeParam === "income") {
-    query = query.eq("transaction_type", typeParam);
-  }
-  if (categoryIdParam && uuidSchema.safeParse(categoryIdParam).success) {
-    query = query.eq("category_id", categoryIdParam);
-  }
-  if (dateStatusParam === "exact" || dateStatusParam === "unknown") {
-    query = query.eq("date_status", dateStatusParam);
+    if (typeParam === "expense" || typeParam === "income") {
+      q = q.eq("transaction_type", typeParam);
+    }
+    if (categoryIdParam && uuidSchema.safeParse(categoryIdParam).success) {
+      q = q.eq("category_id", categoryIdParam);
+    }
+    if (dateStatusParam === "exact" || dateStatusParam === "unknown") {
+      q = q.eq("date_status", dateStatusParam);
+    }
+    return q;
+  };
+
+  let rawData: Array<Record<string, unknown>> = [];
+  const withIconRes = await buildSelectQuery(true);
+  if (withIconRes.error) {
+    if (!isMissingSchemaFeatureError(withIconRes.error)) {
+      return createErrorResponse({
+        code: "INTERNAL_ERROR",
+        message: "Không thể tải danh sách giao dịch.",
+        retryable: true,
+      });
+    }
+    const fallbackRes = await buildSelectQuery(false);
+    if (fallbackRes.error) {
+      return createErrorResponse({
+        code: "INTERNAL_ERROR",
+        message: "Không thể tải danh sách giao dịch.",
+        retryable: true,
+      });
+    }
+    rawData = (fallbackRes.data ?? []) as unknown as Array<Record<string, unknown>>;
+  } else {
+    rawData = (withIconRes.data ?? []) as unknown as Array<Record<string, unknown>>;
   }
 
-  const { data, error } = await query;
-  if (error) {
-    return createErrorResponse({
-      code: "INTERNAL_ERROR",
-      message: "Không thể tải danh sách giao dịch.",
-      retryable: true,
-    });
-  }
-
-  let rows = (data ?? []).map((row) => {
-    const cat = Array.isArray(row.categories)
+  let rows = rawData.map((row) => {
+    const catRaw = Array.isArray(row.categories)
       ? row.categories[0]
       : row.categories;
+    const cat =
+      catRaw && typeof catRaw === "object"
+        ? (catRaw as { name?: unknown; icon?: unknown })
+        : null;
+    const catName = cat?.name ? String(cat.name) : "Không rõ";
+    const txType =
+      row.transaction_type === "income"
+        ? ("income" as const)
+        : ("expense" as const);
     return {
       id: String(row.id),
       request_id: String(row.request_id),
-      transaction_type:
-        row.transaction_type === "income"
-          ? ("income" as const)
-          : ("expense" as const),
+      transaction_type: txType,
       amount_vnd: Number(row.amount_vnd),
       category_id: String(row.category_id),
-      category_name: cat?.name ? String(cat.name) : "Không rõ",
+      category_name: catName,
+      category_icon: resolveCategoryIconKey(
+        typeof cat?.icon === "string" ? cat.icon : null,
+        catName,
+        txType
+      ),
       transaction_date: row.transaction_date
         ? String(row.transaction_date)
         : null,

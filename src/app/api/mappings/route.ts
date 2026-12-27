@@ -3,6 +3,8 @@ import {
   createErrorResponse,
   createSuccessResponse,
 } from "@/lib/api/errors";
+import { resolveCategoryIconKey } from "@/lib/categories/icon-catalog";
+import { isMissingSchemaFeatureError } from "@/lib/supabase/schema-compat";
 import {
   createServerSupabaseClient,
   getServerAuthContext,
@@ -43,27 +45,63 @@ export async function GET() {
     });
   }
 
-  const { data, error } = await supabase
+  const withIconRes = await supabase
     .from("category_mappings")
     .select(
-      "id, match_type, pattern, category_id, is_default, categories(id, name, type)"
+      "id, match_type, pattern, category_id, is_default, categories(id, name, type, icon)"
     )
     .order("is_default", { ascending: false })
     .order("match_type", { ascending: false })
     .order("pattern", { ascending: true });
 
-  if (error) {
-    return createErrorResponse({
-      code: "INTERNAL_ERROR",
-      message: "Không thể tải bảng mapping danh mục.",
-      retryable: true,
-    });
+  let rawData: Array<{
+    id: unknown;
+    match_type: unknown;
+    pattern: unknown;
+    category_id: unknown;
+    is_default: unknown;
+    categories: unknown;
+  }> = [];
+
+  if (withIconRes.error) {
+    if (!isMissingSchemaFeatureError(withIconRes.error)) {
+      return createErrorResponse({
+        code: "INTERNAL_ERROR",
+        message: "Không thể tải bảng mapping danh mục.",
+        retryable: true,
+      });
+    }
+    const fallbackRes = await supabase
+      .from("category_mappings")
+      .select(
+        "id, match_type, pattern, category_id, is_default, categories(id, name, type)"
+      )
+      .order("is_default", { ascending: false })
+      .order("match_type", { ascending: false })
+      .order("pattern", { ascending: true });
+
+    if (fallbackRes.error) {
+      return createErrorResponse({
+        code: "INTERNAL_ERROR",
+        message: "Không thể tải bảng mapping danh mục.",
+        retryable: true,
+      });
+    }
+    rawData = fallbackRes.data ?? [];
+  } else {
+    rawData = withIconRes.data ?? [];
   }
 
-  const mappings = (data ?? []).map((row) => {
-    const cat = Array.isArray(row.categories)
+  const mappings = rawData.map((row) => {
+    const catRaw = Array.isArray(row.categories)
       ? row.categories[0]
       : row.categories;
+    const cat =
+      catRaw && typeof catRaw === "object"
+        ? (catRaw as { name?: unknown; type?: unknown; icon?: unknown })
+        : null;
+    const catName = cat?.name ? String(cat.name) : "Không rõ";
+    const catType = cat?.type === "income" ? "income" : "expense";
     return {
       id: String(row.id),
       match_type:
@@ -72,8 +110,13 @@ export async function GET() {
           : ("keyword" as const),
       pattern: String(row.pattern),
       category_id: String(row.category_id),
-      category_name: cat?.name ? String(cat.name) : "Không rõ",
-      category_type: cat?.type === "income" ? "income" : "expense",
+      category_name: catName,
+      category_type: catType,
+      category_icon: resolveCategoryIconKey(
+        typeof cat?.icon === "string" ? cat.icon : null,
+        catName,
+        catType
+      ),
       is_default: Boolean(row.is_default),
     };
   });

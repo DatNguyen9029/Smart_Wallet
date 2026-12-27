@@ -3,6 +3,8 @@ import {
   createErrorResponse,
   createSuccessResponse,
 } from "@/lib/api/errors";
+import { resolveCategoryIconKey } from "@/lib/categories/icon-catalog";
+import { isMissingSchemaFeatureError } from "@/lib/supabase/schema-compat";
 import { computeBudgetProgress } from "@/lib/rules/budget-calculator";
 import { getTodayVnDate } from "@/lib/rules/date-normalizer";
 import {
@@ -66,7 +68,7 @@ export async function GET(request: Request) {
   const [budgetsRes, txRes] = await Promise.all([
     supabase
       .from("budgets")
-      .select("id, category_id, month_key, limit_vnd, categories(name)")
+      .select("id, category_id, month_key, limit_vnd, categories(name, icon)")
       .eq("month_key", rawMonth),
     supabase
       .from("transactions")
@@ -79,7 +81,36 @@ export async function GET(request: Request) {
       .lte("transaction_date", endDate),
   ]);
 
-  if (budgetsRes.error || txRes.error) {
+  let rawBudgets: Array<Record<string, unknown>> = [];
+  if (budgetsRes.error) {
+    if (!isMissingSchemaFeatureError(budgetsRes.error)) {
+      return createErrorResponse({
+        code: "INTERNAL_ERROR",
+        message: "Không thể tải dữ liệu ngân sách.",
+        retryable: true,
+      });
+    }
+    const fallbackBudgetsRes = await supabase
+      .from("budgets")
+      .select("id, category_id, month_key, limit_vnd, categories(name)")
+      .eq("month_key", rawMonth);
+    if (fallbackBudgetsRes.error) {
+      return createErrorResponse({
+        code: "INTERNAL_ERROR",
+        message: "Không thể tải dữ liệu ngân sách.",
+        retryable: true,
+      });
+    }
+    rawBudgets = (fallbackBudgetsRes.data ?? []) as unknown as Array<
+      Record<string, unknown>
+    >;
+  } else {
+    rawBudgets = (budgetsRes.data ?? []) as unknown as Array<
+      Record<string, unknown>
+    >;
+  }
+
+  if (txRes.error) {
     return createErrorResponse({
       code: "INTERNAL_ERROR",
       message: "Không thể tải dữ liệu ngân sách.",
@@ -87,12 +118,22 @@ export async function GET(request: Request) {
     });
   }
 
-  const budgetInputs = (budgetsRes.data ?? []).map((b) => {
-    const cat = Array.isArray(b.categories) ? b.categories[0] : b.categories;
+  const budgetInputs = rawBudgets.map((b) => {
+    const catRaw = Array.isArray(b.categories) ? b.categories[0] : b.categories;
+    const cat =
+      catRaw && typeof catRaw === "object"
+        ? (catRaw as { name?: unknown; icon?: unknown })
+        : null;
+    const catName = cat?.name ? String(cat.name) : "Danh mục";
     return {
       id: String(b.id),
       categoryId: String(b.category_id),
-      categoryName: cat?.name ? String(cat.name) : "Danh mục",
+      categoryName: catName,
+      categoryIcon: resolveCategoryIconKey(
+        typeof cat?.icon === "string" ? cat.icon : null,
+        catName,
+        "expense"
+      ),
       monthKey: String(b.month_key),
       limitVnd: Number(b.limit_vnd),
     };

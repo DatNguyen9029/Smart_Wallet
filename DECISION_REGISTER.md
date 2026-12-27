@@ -86,10 +86,10 @@
 
 ## 6. Cổng kiểm soát tiến độ (`G1–G5`)
 
-| Cổng | Mốc mục tiêu | Điều kiện bắt buộc để vượt cổng |
-|---|---|---|
-| `G1` | Cuối Tuần 2 | Pilot Cloudflare Workers AI (STT + LLM) trên tài khoản thật thành công; khóa model ID, xác minh 0 VNĐ không thẻ, xử lý `503 PROVIDER_QUOTA_EXCEEDED`; Auth + RLS + PWA shell chạy; GVHD xác nhận `S-01`..`S-04` trước khi mở thu 100 clip. |
-| `G2` | Cuối Tuần 4 | Pipeline AI hoàn chỉnh (`ghi âm → upload → STT → LLM → Zod/rules → draft → confirm idempotent`) chạy trọn vẹn trên Android thật; xử lý đủ lỗi & fallback nhập chữ; đạt ≥50 clip có nhãn (tập dev) và chốt chỉ tiêu tham chiếu. |
-| `G3` | Cuối Tuần 5 | Đủ 4 nhóm chức năng (mức đủ dùng) + Admin tối giản vận hành đầu-cuối; hoàn tất thu và gán nhãn 100 clip + 50 câu biên + OOS (hoặc phương án giảm mẫu được ghi nhận). |
-| `G4` | Cuối Tuần 6–7 | **Đóng băng phạm vi tính năng** (chỉ sửa lỗi); vượt toàn bộ test chức năng, bảo mật RLS/403, kiểm thử máy Android thật (+ iPhone thật nếu mượn được); deploy HTTPS ổn định; đã quay video demo dự phòng. |
-| `G5` | Tuần 8–9 | Đóng băng model/prompt/schema/lexicon/mapping/ngưỡng; chạy đánh giá tập test (50 clip + 50 câu biên + OOS + ablation B0–B3) **đúng 1 lần**; hoàn tất khảo sát người dùng AB/BA (5–10 người); có bảng số liệu & phân tích lỗi đầy đủ. |
+| Cổng | Mốc mục tiêu | Điều kiện bắt buộc để vượt cổng | Trạng thái hiện tại (26/12/2026) |
+|---|---|---|---|
+| `G1` | Cuối Tuần 2 | Pilot Cloudflare Workers AI (STT + LLM) trên tài khoản thật thành công; khóa model ID, xác minh 0 VNĐ không thẻ, xử lý `503 PROVIDER_QUOTA_EXCEEDED`; Auth + RLS + PWA shell chạy; GVHD xác nhận `S-01`..`S-04` trước khi mở thu 100 clip. | `ĐẠT (PASSED)` — đã khóa `P-01`/`P-02`, xác minh 0 VNĐ, Auth/RLS/PWA & `S-01..S-04` (còn chụp bổ sung ảnh trang gói Cloudflare Free). |
+| `G2` | Cuối Tuần 4 | Pipeline AI hoàn chỉnh (`ghi âm → upload → STT → LLM → Zod/rules → draft → confirm idempotent`) chạy trọn vẹn trên Android thật; xử lý đủ lỗi & fallback nhập chữ; đạt ≥50 clip có nhãn (tập dev) và chốt chỉ tiêu tham chiếu. | `CHƯA VƯỢT ĐẦY ĐỦ` — phần mềm pipeline AI & đánh giá văn bản Dev-50 đã xong; chờ thu & gán nhãn ≥ 50 clip audio thật tập dev. |
+| `G3` | Cuối Tuần 5 | Đủ 4 nhóm chức năng (mức đủ dùng) + Admin tối giản vận hành đầu-cuối; hoàn tất thu và gán nhãn 100 clip + 50 câu biên + OOS (hoặc phương án giảm mẫu được ghi nhận). | `CHƯA VƯỢT ĐẦY ĐỦ` — đủ 4 nhóm chức năng + Admin + nâng cấp UI/CSV/Icon/Live Voice; chờ hoàn tất 100 clip audio thật có nhãn vàng. |
+| `G4` | Cuối Tuần 6–7 | **Đóng băng phạm vi tính năng** (chỉ sửa lỗi); vượt toàn bộ test chức năng, bảo mật RLS/403, kiểm thử máy Android thật (+ iPhone thật nếu mượn được); deploy HTTPS ổn định; đã quay video demo dự phòng. | `CHƯA VƯỢT` — đã pass `INV-11` (23/23 files, 88/88 tests — 21/21 `TEST_PLAN.md §2`), người dùng xác nhận đã chạy migration `0005` + `verify:security` / `verify:e2e` (27/12/2026); chờ deploy nhánh mới, hoàn tất `DEVICE_TEST_LOG.md` (Android + iPhone `D-03`), `pg_dump`, quay video demo & đóng băng phạm vi. |
+| `G5` | Tuần 8–9 | Đóng băng model/prompt/schema/lexicon/mapping/ngưỡng; chạy đánh giá tập test (50 clip + 50 câu biên + OOS + ablation B0–B3) **đúng 1 lần**; hoàn tất khảo sát người dùng AB/BA (5–10 người); có bảng số liệu & phân tích lỗi đầy đủ. | `CHƯA THỰC HIỆN` — script đánh giá & `/app/study` đã sẵn sàng (khóa `--confirm-gate5-freeze`); chờ vượt Gate 4, 100 clip và khảo sát AB/BA. |

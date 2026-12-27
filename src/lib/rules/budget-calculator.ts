@@ -11,6 +11,7 @@ export interface BudgetRowInput {
   id: string;
   categoryId: string;
   categoryName: string;
+  categoryIcon?: string | null;
   monthKey: string;
   limitVnd: number;
 }
@@ -27,6 +28,7 @@ export interface BudgetProgressItem {
   id: string;
   categoryId: string;
   categoryName: string;
+  categoryIcon?: string | null;
   monthKey: string;
   limitVnd: number;
   spentVnd: number;
@@ -76,6 +78,7 @@ export function computeBudgetProgress(
         id: b.id,
         categoryId: b.categoryId,
         categoryName: b.categoryName,
+        categoryIcon: b.categoryIcon ?? null,
         monthKey: b.monthKey,
         limitVnd: b.limitVnd,
         spentVnd,

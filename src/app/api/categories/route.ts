@@ -4,6 +4,13 @@ import {
   createSuccessResponse,
 } from "@/lib/api/errors";
 import {
+  CATEGORY_ICON_KEYS,
+  resolveCategoryIconKey,
+  sortCategoriesWithOrder,
+  suggestCategoryIconFromName,
+} from "@/lib/categories/icon-catalog";
+import { isMissingSchemaFeatureError } from "@/lib/supabase/schema-compat";
+import {
   createServerSupabaseClient,
   getServerAuthContext,
 } from "@/lib/supabase/server";
@@ -14,6 +21,7 @@ export const dynamic = "force-dynamic";
 const createCategorySchema = z.object({
   name: z.string().trim().min(1).max(60),
   type: z.enum(["expense", "income"]),
+  icon: z.enum(CATEGORY_ICON_KEYS).optional(),
 });
 
 export async function GET() {
@@ -42,23 +50,94 @@ export async function GET() {
     });
   }
 
-  const { data, error } = await supabase
+  let rawCategories: Array<{
+    id: string;
+    name: string;
+    type: "expense" | "income";
+    is_default: boolean;
+    icon: string | null;
+  }> = [];
+
+  const withIconRes = await supabase
     .from("categories")
-    .select("id, name, type, is_default")
+    .select("id, name, type, is_default, icon")
     .order("type", { ascending: true })
     .order("is_default", { ascending: false })
     .order("name", { ascending: true });
 
-  if (error) {
-    return createErrorResponse({
-      code: "INTERNAL_ERROR",
-      message:
-        "Không tải được danh sách danh mục. Kiểm tra đã chạy migration 0001–0003 trên Supabase chưa.",
-      retryable: true,
+  if (withIconRes.error) {
+    if (!isMissingSchemaFeatureError(withIconRes.error)) {
+      return createErrorResponse({
+        code: "INTERNAL_ERROR",
+        message:
+          "Không tải được danh sách danh mục. Kiểm tra đã chạy migration 0001–0003 trên Supabase chưa.",
+        retryable: true,
+      });
+    }
+    const fallbackRes = await supabase
+      .from("categories")
+      .select("id, name, type, is_default")
+      .order("type", { ascending: true })
+      .order("is_default", { ascending: false })
+      .order("name", { ascending: true });
+
+    if (fallbackRes.error) {
+      return createErrorResponse({
+        code: "INTERNAL_ERROR",
+        message:
+          "Không tải được danh sách danh mục. Kiểm tra đã chạy migration 0001–0003 trên Supabase chưa.",
+        retryable: true,
+      });
+    }
+
+    rawCategories = (fallbackRes.data ?? []).map((c) => {
+      const catType = c.type === "income" ? "income" : "expense";
+      return {
+        id: String(c.id),
+        name: String(c.name),
+        type: catType,
+        is_default: Boolean(c.is_default),
+        icon: resolveCategoryIconKey(null, String(c.name), catType),
+      };
+    });
+  } else {
+    rawCategories = (withIconRes.data ?? []).map((c) => {
+      const catType = c.type === "income" ? "income" : "expense";
+      return {
+        id: String(c.id),
+        name: String(c.name),
+        type: catType,
+        is_default: Boolean(c.is_default),
+        icon: resolveCategoryIconKey(
+          typeof c.icon === "string" ? c.icon : null,
+          String(c.name),
+          catType
+        ),
+      };
     });
   }
 
-  return createSuccessResponse({ categories: data ?? [] });
+  const orderMap = new Map<string, number>();
+  const prefsRes = await supabase
+    .from("user_category_preferences")
+    .select("category_id, sort_order")
+    .eq("user_id", auth.userId);
+
+  if (!prefsRes.error && Array.isArray(prefsRes.data)) {
+    for (const row of prefsRes.data) {
+      orderMap.set(String(row.category_id), Number(row.sort_order));
+    }
+  }
+
+  const enriched = sortCategoriesWithOrder(
+    rawCategories.map((c) => ({
+      ...c,
+      sort_order: orderMap.get(c.id) ?? null,
+    })),
+    orderMap
+  );
+
+  return createSuccessResponse({ categories: enriched });
 }
 
 export async function POST(request: Request) {
@@ -93,7 +172,7 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
-      message: "Tên danh mục (1–60 ký tự) hoặc loại thu/chi không hợp lệ.",
+      message: "Tên danh mục (1–60 ký tự), loại thu/chi hoặc icon không hợp lệ.",
       retryable: false,
     });
   }
@@ -107,19 +186,64 @@ export async function POST(request: Request) {
     });
   }
 
-  const { data, error } = await supabase
+  const chosenIcon =
+    parsed.data.icon ??
+    suggestCategoryIconFromName(parsed.data.name, parsed.data.type);
+
+  const insertWithIcon = await supabase
     .from("categories")
     .insert({
       user_id: auth.userId,
       name: parsed.data.name,
       type: parsed.data.type,
+      icon: chosenIcon,
       is_default: false,
     })
-    .select("id, name, type, is_default")
+    .select("id, name, type, is_default, icon")
     .single();
 
-  if (error) {
-    if (error.code === "23505") {
+  if (insertWithIcon.error) {
+    if (isMissingSchemaFeatureError(insertWithIcon.error)) {
+      const fallbackInsert = await supabase
+        .from("categories")
+        .insert({
+          user_id: auth.userId,
+          name: parsed.data.name,
+          type: parsed.data.type,
+          is_default: false,
+        })
+        .select("id, name, type, is_default")
+        .single();
+
+      if (fallbackInsert.error) {
+        if (fallbackInsert.error.code === "23505") {
+          return createErrorResponse({
+            code: "VALIDATION_ERROR",
+            message: "Tên danh mục cá nhân này đã tồn tại.",
+            retryable: false,
+          });
+        }
+        return createErrorResponse({
+          code: "INTERNAL_ERROR",
+          message: "Không thể tạo danh mục mới.",
+          retryable: true,
+        });
+      }
+
+      return createSuccessResponse(
+        {
+          category: {
+            ...fallbackInsert.data,
+            icon: chosenIcon,
+            sort_order: null,
+          },
+          iconPersisted: false,
+        },
+        201
+      );
+    }
+
+    if (insertWithIcon.error.code === "23505") {
       return createErrorResponse({
         code: "VALIDATION_ERROR",
         message: "Tên danh mục cá nhân này đã tồn tại.",
@@ -133,5 +257,21 @@ export async function POST(request: Request) {
     });
   }
 
-  return createSuccessResponse({ category: data }, 201);
+  return createSuccessResponse(
+    {
+      category: {
+        ...insertWithIcon.data,
+        icon: resolveCategoryIconKey(
+          typeof insertWithIcon.data.icon === "string"
+            ? insertWithIcon.data.icon
+            : null,
+          String(insertWithIcon.data.name),
+          insertWithIcon.data.type === "income" ? "income" : "expense"
+        ),
+        sort_order: null,
+      },
+      iconPersisted: true,
+    },
+    201
+  );
 }

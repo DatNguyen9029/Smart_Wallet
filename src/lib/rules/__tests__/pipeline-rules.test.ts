@@ -259,4 +259,64 @@ describe("pipeline-rules (Zod + B3 deterministic engine)", () => {
     expect(wifiRes.draft.transactionDate).toBe("2026-12-26");
     expect(wifiRes.draft.dateStatus).toBe("exact");
   });
+
+  it("yêu cầu làm rõ MISSING_AMOUNT cho câu thiếu số tiền ('Hôm nay đi ăn phở') kể cả khi LLM trả extract", () => {
+    const clarifyRes = applyDeterministicRules({
+      raw: {
+        outcome: "clarify",
+        reason_code: "MISSING_AMOUNT",
+        transaction_type: "expense",
+        amount_raw: null,
+        amount_vnd: null,
+        date_expression: "hôm nay",
+        category_name: "Ăn uống",
+        merchant: null,
+        keyword: "phở",
+        note: "Ăn phở",
+        clarification_question: "Bạn ăn phở hết bao nhiêu tiền?",
+      },
+      transcript: "Hôm nay đi ăn phở",
+      capturedAt: "2026-12-26T05:00:00.000Z",
+      allowedCategories: CATS,
+      mappings: MAPS,
+    });
+
+    expect(clarifyRes.pipelineStatus).toBe("needs_clarification");
+    expect(clarifyRes.outcome).toBe("clarify");
+    expect(clarifyRes.reasonCode).toBe("MISSING_AMOUNT");
+    expect(clarifyRes.draft.amountVnd).toBeNull();
+    expect(clarifyRes.draft.transactionDate).toBe("2026-12-26");
+    expect(clarifyRes.draft.categoryId).toBe("c-food");
+    expect(clarifyRes.clarificationQuestion).toBe(
+      "Bạn ăn phở hết bao nhiêu tiền?"
+    );
+
+    const defensiveRes = applyDeterministicRules({
+      raw: {
+        outcome: "extract",
+        reason_code: "OK",
+        transaction_type: "expense",
+        amount_raw: null,
+        amount_vnd: null,
+        date_expression: "hôm nay",
+        category_name: "Ăn uống",
+        merchant: null,
+        keyword: "phở",
+        note: "Ăn phở",
+        clarification_question: null,
+      },
+      transcript: "Hôm nay đi ăn phở",
+      capturedAt: "2026-12-26T05:00:00.000Z",
+      allowedCategories: CATS,
+      mappings: MAPS,
+    });
+
+    expect(defensiveRes.pipelineStatus).toBe("needs_clarification");
+    expect(defensiveRes.outcome).toBe("clarify");
+    expect(defensiveRes.reasonCode).toBe("MISSING_AMOUNT");
+    expect(defensiveRes.draft.amountVnd).toBeNull();
+    expect(defensiveRes.clarificationQuestion).toBe(
+      "Số tiền của giao dịch này là bao nhiêu VND?"
+    );
+  });
 });

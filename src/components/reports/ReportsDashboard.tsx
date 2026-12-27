@@ -6,10 +6,12 @@ import {
   AlertTriangle,
   Calendar,
   Download,
+  FileSpreadsheet,
   TrendingDown,
   TrendingUp,
   Wallet,
 } from "lucide-react";
+import { CsvExportSheet } from "@/components/reports/CsvExportSheet";
 import { formatVnd } from "@/lib/format/currency";
 import type {
   CategoryBreakdownItem,
@@ -70,6 +72,7 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
   const [report, setReport] = useState<MonthlyReportSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -134,7 +137,7 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
       {errorMsg && (
         <p
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+          className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"
         >
           {errorMsg}
         </p>
@@ -233,7 +236,7 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
               </section>
             )}
 
-            {/* Chart 1: EvilCharts Rounded Donut by Category */}
+            {/* Chart 1: Rounded Donut by Category */}
             <section className="t-fade-up t-stagger-3 t-card-hover space-y-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">
@@ -256,7 +259,7 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
               )}
             </section>
 
-            {/* Chart 2: EvilCharts Glowing Area / Rounded Bar Daily Cashflow */}
+            {/* Chart 2: Area / Bar Daily Cashflow */}
             <section className="t-fade-up t-stagger-4 t-card-hover space-y-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">
@@ -269,18 +272,41 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
               <DailyCashflowChart data={report.dailySeries} />
             </section>
 
-            {/* CSV Export */}
-            <a
-              href={`/api/reports/export-csv?month=${month}`}
-              download
-              className="t-press flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800"
-            >
-              <Download className="h-4 w-4" />
-              Xuất file CSV tháng {month} (UTF-8 BOM)
-            </a>
+            {/* Accounting-grade CSV Export Card */}
+            <section className="t-fade-up t-card-hover flex items-center justify-between gap-3 rounded-2xl border border-teal-200/90 bg-teal-50/70 p-4 shadow-xs">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-teal-700 ring-1 ring-inset ring-teal-200">
+                  <FileSpreadsheet className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-slate-900">
+                    Xuất báo cáo CSV chỉnh chu
+                  </p>
+                  <p className="truncate text-[11px] text-slate-600">
+                    Tổng hợp + phân bổ + 12 cột · UTF-8 BOM an toàn
+                  </p>
+                </div>
+              </div>
+              <button
+                id="btn-open-csv-export"
+                type="button"
+                onClick={() => setExportOpen(true)}
+                className="t-press inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-teal-800"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Xuất CSV
+              </button>
+            </section>
           </div>
         )
       )}
+
+      <CsvExportSheet
+        key={month}
+        open={exportOpen}
+        onClose={() => setExportOpen(false)}
+        defaultMonth={month}
+      />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 export interface CategoryBreakdownItem {
   categoryId: string;
   categoryName: string;
+  categoryIcon?: string | null;
   totalVnd: number;
   percent: number;
   count: number;

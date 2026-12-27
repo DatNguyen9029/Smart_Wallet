@@ -18,16 +18,18 @@
 
 | Hạng mục | Android #1 | Android #2 | iPhone Tab | iPhone PWA | PC Admin | Ghi chú / Ảnh minh chứng |
 |---|---|---|---|---|---|---|
-| Cài đặt PWA / Add to Home Screen & mở standalone | `[ ]` | `[ ]` | `[ ]` | `[ ]` | N/A | |
-| Xin quyền micro đúng lúc (chỉ khi nhấn Bấm nói) | `[ ]` | `[ ]` | `[ ]` | `[ ]` | N/A | |
-| Từ chối / thu hồi quyền → hiện hướng dẫn + mở nhập câu chữ | `[ ]` | N/A | `[ ]` | `[ ]` | N/A | |
-| Ghi âm 3–7s → WAV 16 kHz → STT → LLM → Draft → Confirm | `[ ]` | `[ ]` | `[ ]` | `[ ]` | N/A | |
+| Cài đặt PWA / Add to Home Screen & mở standalone | `[ ]` | `[ ]` | `[ ]` | `[ ]` | N/A | Android #1 đã xác nhận sơ bộ cài PWA (xem Ch.4 Bảng 4.6); cần điền model/OS/Chrome & chụp ảnh minh chứng. iPhone: `NEEDS REAL IPHONE VERIFICATION`. |
+| Xin quyền micro đúng lúc (chỉ khi nhấn Bấm nói) | `[ ]` | `[ ]` | `[ ]` | `[ ]` | N/A | Android #1 đã thử sơ bộ cấp quyền & ghi âm câu tiếng Việt (Ch.4 Bảng 4.6); cần test lại bản mới kèm log MIME. |
+| Từ chối / thu hồi quyền → hiện hướng dẫn + mở nhập câu chữ | `[ ]` | N/A | `[ ]` | `[ ]` | N/A | Chưa ghi biên bản test trên thiết bị thật. |
+| Ghi âm 3–7s → WAV 16 kHz → STT → LLM → Draft → Confirm | `[ ]` | `[ ]` | `[ ]` | `[ ]` | N/A | Android #1 đã ghi âm thực tế thành công (phát hiện lỗi thứ trong tuần, đã sửa ở `d0c1a8f`); cần test lại đầy đủ trên nhánh hiện tại. |
+| Ghi âm thời gian thực (live caption + sóng âm 16 cột) & kéo thả file ghi âm (`AudioFileDropzone`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` | N/A | Tính năng mới trên nhánh `feat/ui-ux-csv-icons-realtime-voice`; chưa test trên máy thật. |
 | Nghe lại bản ghi tạm & nút "Phân tích lại" | `[ ]` | `[ ]` | `[ ]` | `[ ]` | N/A | |
 | Khóa màn hình / chuyển app giữa lúc ghi → dừng track sạch | `[ ]` | N/A | `[ ]` | `[ ]` | N/A | |
 | Mất mạng → lưu nháp IndexedDB (≤24h) → gửi tay giữ `request_id` | `[ ]` | N/A | N/A | `[ ]` | N/A | |
-| Giao dịch, Ngân sách 80%/100%, Báo cáo, Xuất CSV mở Excel đúng tiếng Việt | `[ ]` | `[ ]` | `[ ]` | `[ ]` | N/A | |
-| Admin CRUD danh mục mặc định, mapping, xem `ai_logs` (không có giao dịch cá nhân) | N/A | N/A | N/A | N/A | `[ ]` | |
-| User thường bị chặn `403` trên `/admin` và `/api/admin/*` | N/A | N/A | N/A | N/A | `[x] Verified E2E` | `npm run verify:e2e` |
+| Giao dịch, Ngân sách 80%/100%, Báo cáo, Xuất CSV mở Excel đúng tiếng Việt | `[ ]` | `[ ]` | `[ ]` | `[ ]` | N/A | Đã nâng cấp `CsvExportSheet` (chế độ `report`/`raw`, dấu `,`/`;`); cần mở kiểm tra trực tiếp bằng Excel. |
+| Chọn icon danh mục (34 icon) & kéo thả sắp xếp thứ tự danh mục (`SortableCategoryList`) + Xuất CSV mới | `[ ]` | `[ ]` | `[ ]` | `[ ]` | N/A | Tính năng mới trên nhánh `feat/ui-ux-csv-icons-realtime-voice`; cần test sau khi chạy migration `0005`. |
+| Admin CRUD danh mục mặc định, mapping, xem `ai_logs` (không có giao dịch cá nhân) | N/A | N/A | N/A | N/A | `[ ]` | Giao diện đã bổ sung chọn icon danh mục mặc định; cần kiểm thử trực tiếp trên PC Admin. |
+| User thường bị chặn `403` trên `/admin` và `/api/admin/*` | N/A | N/A | N/A | N/A | `[x] Verified E2E` | `npm run verify:e2e` (đã pass trên `main` / Production; cần chạy lại sau khi merge nhánh mới). |
 
 ## 3. Video demo dự phòng trước bảo vệ
 
