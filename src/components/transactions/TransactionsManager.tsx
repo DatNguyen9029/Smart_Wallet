@@ -25,6 +25,7 @@ import {
   parseVndInput,
 } from "@/lib/format/currency";
 import { formatVnDateWithWeekday } from "@/lib/format/date";
+import { formatMonthKeyLabel } from "@/lib/personalization/local-profile";
 
 export interface CategoryOption {
   id: string;
@@ -309,10 +310,7 @@ export function TransactionsManager({
     const iconKey = tx.category_icon ?? matchedCat?.icon ?? null;
 
     return (
-      <li
-        key={tx.id}
-        className="paper-card t-card-hover p-3.5"
-      >
+      <li key={tx.id} className="paper-card p-3.5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-start gap-2.5">
             <CategoryIconBadge
@@ -328,9 +326,10 @@ export function TransactionsManager({
               <p className="mt-0.5 text-[11px] text-ink-soft">
                 <span className="font-medium text-ink-soft">
                   {tx.category_name}
-                </span>{" "}
-                · {SOURCE_LABELS[tx.input_source] ?? tx.input_source}
-                {tx.date_status === "unknown" && " · Chưa rõ ngày"}
+                </span>
+                {", "}
+                {SOURCE_LABELS[tx.input_source] ?? tx.input_source}
+                {tx.date_status === "unknown" && ", chưa rõ ngày"}
               </p>
             </div>
           </div>
@@ -389,14 +388,11 @@ export function TransactionsManager({
     <div className="space-y-4">
       <div className="flex items-end justify-between gap-2">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-vermilion">
-            Sổ ghi chép
-          </p>
-          <h1 className="font-display mt-1 text-2xl font-semibold tracking-tight text-ink">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">
             Giao dịch
           </h1>
           <p className="mt-0.5 text-xs text-ink-soft">
-            Nhóm theo ngày, lọc nhanh &amp; xuất báo cáo CSV.
+            Nhóm theo ngày, lọc nhanh và xuất CSV khi cần.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -423,7 +419,7 @@ export function TransactionsManager({
       </div>
 
       {/* Bộ lọc gọn */}
-      <section className="paper-card t-fade-up t-stagger-1 space-y-2.5 p-3.5">
+      <section className="paper-card space-y-2.5 p-3.5">
         <SlidingTabs
           size="sm"
           ariaLabel="Lọc nhanh loại giao dịch"
@@ -523,30 +519,33 @@ export function TransactionsManager({
         </div>
       ) : (
         <>
-          <section className="t-fade-up t-stagger-2 grid grid-cols-3 gap-2">
-            <div className="t-card-hover rounded-xl border border-moss/20 bg-card p-2.5 text-center">
-              <p className="text-[10px] font-semibold tracking-wide text-moss uppercase">Thu</p>
-              <p className="font-display mt-0.5 text-sm font-semibold tabular-nums text-moss">
+          <section className="paper-card grid grid-cols-3 divide-x divide-line/80">
+            <div className="px-3 py-2.5">
+              <p className="text-[11px] font-medium text-ink-soft">Thu</p>
+              <p className="font-display mt-0.5 text-sm font-semibold tabular-nums text-emerald-700">
                 +{formatVnd(exactIncomeTotal)}
               </p>
             </div>
-            <div className="t-card-hover rounded-xl border border-vermilion/25 bg-card p-2.5 text-center">
-              <p className="text-[10px] font-semibold tracking-wide text-vermilion uppercase">Chi</p>
-              <p className="font-display mt-0.5 text-sm font-semibold tabular-nums text-vermilion">
+            <div className="px-3 py-2.5">
+              <p className="text-[11px] font-medium text-ink-soft">Chi</p>
+              <p className="font-display mt-0.5 text-sm font-semibold tabular-nums text-rose-700">
                 -{formatVnd(exactExpenseTotal)}
               </p>
             </div>
-            <div className="t-card-hover rounded-xl border border-line bg-card p-2.5 text-center">
-              <p className="text-[10px] font-semibold tracking-wide text-ink-soft uppercase">Dư</p>
+            <div className="px-3 py-2.5">
+              <p className="text-[11px] font-medium text-ink-soft">Dư</p>
               <p className="font-display mt-0.5 text-sm font-semibold tabular-nums text-ink">
                 {formatVnd(exactIncomeTotal - exactExpenseTotal)}
               </p>
             </div>
           </section>
 
-          <section className="t-fade-up t-stagger-3 space-y-3">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-soft">
-              Trong tháng {month} ({exactRows.length})
+          <section className="space-y-3">
+            <h2 className="font-display px-1 text-lg font-semibold text-ink">
+              {month ? `Trong ${formatMonthKeyLabel(month)}` : "Trong tháng"}
+              <span className="ml-1.5 text-sm font-normal text-ink-soft">
+                ({exactRows.length} giao dịch)
+              </span>
             </h2>
             {groupedExactRows.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-line bg-card/70 p-6 text-center">
@@ -600,10 +599,10 @@ export function TransactionsManager({
           </section>
 
           {unknownRows.length > 0 && (
-            <section className="t-fade-up space-y-2 rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5">
-              <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-900">
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
-                Chưa xác định ngày ({unknownRows.length}) — Không cộng vào tổng
+            <section className="space-y-2 rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5">
+              <h2 className="flex items-center gap-1.5 text-sm font-semibold text-amber-900">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
+                Chưa xác định ngày ({unknownRows.length}), không cộng vào tổng
                 tháng
               </h2>
               <ul className="space-y-2">{unknownRows.map(renderRow)}</ul>

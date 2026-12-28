@@ -291,9 +291,7 @@ export function UserStudyWorkbench({
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-vermilion">
-          Phiên khảo sát
-        </p>
+        <p className="text-xs font-medium text-ink-soft">Phiên khảo sát</p>
         <h1 className="font-display mt-1 text-2xl font-semibold tracking-tight text-ink">
           Khảo sát trải nghiệm sử dụng
         </h1>

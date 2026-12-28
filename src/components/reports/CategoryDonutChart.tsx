@@ -98,12 +98,12 @@ export function CategoryDonutChart({
                 {formatVnd(activeItem.totalVnd)}
               </p>
               <p className="text-[10px] font-medium text-ink-soft">
-                {activeItem.percent}% · {activeItem.count} giao dịch
+                {activeItem.count} giao dịch, {activeItem.percent}%
               </p>
             </div>
           ) : (
             <div key="total" className="t-page-enter space-y-0.5">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-soft">
+              <span className="text-[11px] font-medium text-ink-soft">
                 Tổng chi
               </span>
               <p className="font-display text-lg font-semibold tabular-nums text-ink">
@@ -158,7 +158,7 @@ export function CategoryDonutChart({
                   <span className="shrink-0 font-semibold tabular-nums text-ink">
                     {formatVnd(item.totalVnd)}{" "}
                     <span className="text-[11px] font-medium text-ink-soft">
-                      · {item.percent}%
+                      ({item.percent}%)
                     </span>
                   </span>
                 </div>

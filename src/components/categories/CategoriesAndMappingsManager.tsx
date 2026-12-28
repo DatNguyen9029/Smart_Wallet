@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ArrowRight,
   GripVertical,
   Plus,
   Search,
@@ -396,15 +395,11 @@ export function CategoriesAndMappingsManager() {
     <div className="space-y-4">
       <div className="flex items-end justify-between gap-2">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-vermilion">
-            Sổ danh mục
-          </p>
-          <h1 className="font-display mt-1 text-2xl font-semibold tracking-tight text-ink">
-            Danh mục &amp; quy tắc phân loại
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">
+            Danh mục và quy tắc phân loại
           </h1>
           <p className="mt-0.5 text-xs text-ink-soft">
-            Kéo thả sắp xếp thứ tự ưu tiên hiển thị &amp; chọn biểu tượng trực
-            quan.
+            Kéo thả để sắp xếp thứ tự hiển thị và chọn biểu tượng trực quan.
           </p>
         </div>
         {tab === "categories" && (
@@ -436,7 +431,7 @@ export function CategoriesAndMappingsManager() {
       {errorMsg && (
         <p
           role="alert"
-          className="t-fade-up rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+          className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
         >
           {errorMsg}
         </p>
@@ -511,7 +506,7 @@ export function CategoriesAndMappingsManager() {
         <div className="space-y-4">
           <form
             onSubmit={handleAddMapping}
-            className="paper-card t-fade-up space-y-3 p-4"
+            className="paper-card space-y-3 p-4"
           >
             <p className="font-display flex items-center gap-1.5 text-base font-semibold text-ink">
               <Tags className="h-4 w-4 text-moss" />
@@ -596,7 +591,7 @@ export function CategoriesAndMappingsManager() {
               filteredMappings.map((m) => (
                 <li
                   key={m.id}
-                  className="paper-card t-card-hover flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs"
+                  className="paper-card flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     <CategoryIconBadge
@@ -608,7 +603,7 @@ export function CategoriesAndMappingsManager() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
-                          className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                          className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${
                             m.match_type === "merchant"
                               ? "bg-teal-50 text-moss ring-1 ring-inset ring-teal-200"
                               : "bg-paper-deep text-ink-soft ring-1 ring-inset ring-line"
@@ -622,8 +617,8 @@ export function CategoriesAndMappingsManager() {
                           {m.pattern}
                         </span>
                       </div>
-                      <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-ink-soft">
-                        <ArrowRight className="h-3 w-3 text-moss" />
+                      <p className="mt-0.5 text-[11px] text-ink-soft">
+                        Phân loại vào{" "}
                         <span className="font-medium text-moss">
                           {m.category_name}
                         </span>

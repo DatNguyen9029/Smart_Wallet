@@ -181,7 +181,7 @@ export function CsvExportSheet({
           <p className="text-[11px] text-ink-soft">
             {format === "report"
               ? "Gồm thông tin kỳ, tổng hợp thu chi, phân bổ chi theo danh mục, bảng chi tiết và dòng tổng cộng."
-              : "Chỉ gồm danh sách giao dịch theo từng dòng — phù hợp để lọc, sắp xếp hoặc dùng cho bảng tổng hợp."}
+              : "Chỉ gồm danh sách giao dịch theo từng dòng, phù hợp để lọc, sắp xếp hoặc dùng cho bảng tổng hợp."}
           </p>
         </div>
 
@@ -336,7 +336,7 @@ export function CsvExportSheet({
                   : "border-line bg-card text-ink-soft hover:bg-paper-deep/60"
               }`}
             >
-              Chấm phẩy ( ; ) · Excel VN
+              Chấm phẩy ( ; ), Excel Việt Nam
             </button>
           </div>
         </div>

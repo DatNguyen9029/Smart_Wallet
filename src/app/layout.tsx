@@ -19,7 +19,7 @@ const newsreader = Newsreader({
 });
 
 export const metadata: Metadata = {
-  title: "Ví Thông Minh — Sổ chi tiêu của bạn",
+  title: "Ví Thông Minh | Sổ chi tiêu của bạn",
   description:
     "Sổ chi tiêu cá nhân cho người Việt: ghi bằng giọng nói hoặc câu chữ, xem lại bản nháp và chỉ lưu khi bạn xác nhận.",
   manifest: "/manifest.webmanifest",

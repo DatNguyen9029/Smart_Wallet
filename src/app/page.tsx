@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  ArrowRight,
   BarChart3,
   ListOrdered,
   ShieldCheck,
@@ -23,29 +22,25 @@ export const dynamic = "force-dynamic";
 const LEDGER_INDEX = [
   {
     href: "/app/transactions",
-    number: "01",
     title: "Giao dịch",
     description: "Xem, lọc, thêm, sửa hoặc xóa khoản đã ghi.",
     icon: ListOrdered,
   },
   {
     href: "/app/budgets",
-    number: "02",
     title: "Ngân sách",
     description: "Hạn mức theo danh mục, nhắc ở mốc 80% và 100%.",
     icon: Target,
   },
   {
     href: "/app/reports",
-    number: "03",
     title: "Báo cáo",
     description: "Biểu đồ tháng và xuất file CSV khi cần.",
     icon: BarChart3,
   },
   {
     href: "/app/categories",
-    number: "04",
-    title: "Danh mục & quy tắc",
+    title: "Danh mục và quy tắc",
     description: "Sắp xếp danh mục và cách phân loại tự động.",
     icon: Tags,
   },
@@ -78,31 +73,24 @@ export default async function HomePage() {
 
       {!auth.authenticated ? (
         <>
-          <section className="paper-card t-fade-up t-stagger-1 relative overflow-hidden p-6">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full border border-ochre/30"
-            />
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-vermilion">
-              Sổ tay chi tiêu
-            </p>
-            <h1 className="font-display mt-3 text-[2.6rem] leading-[1.05] font-medium tracking-tight text-ink">
+          <section className="paper-card paper-margin py-6 pr-5 pl-11 sm:pr-7 sm:pl-14">
+            <h1 className="font-display text-[2.45rem] leading-[1.06] font-medium tracking-tight text-ink sm:text-[2.7rem]">
               Tiền đi đâu,
               <br />
-              <span className="ink-underline">sổ ghi lại.</span>
+              sổ ghi lại.
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-ink-soft">
               Nói một câu như “Sáng nay ăn phở bốn lăm ngàn”. Sổ nghe, điền sẵn
               một phiếu nháp; bạn xem lại rồi mới ghi.
             </p>
 
-            <div className="paper-inset mt-5 rounded-2xl p-4">
+            <div className="paper-inset mt-5 rounded-xl p-4">
               <p className="font-display text-base leading-relaxed text-ink italic">
                 “Sáng nay ăn phở bốn lăm ngàn”
               </p>
               <div className="mt-3 flex items-center justify-between gap-3 border-t border-dashed border-line pt-3 text-xs">
                 <span className="font-semibold text-ink">
-                  Ăn uống · Hôm nay
+                  Ăn uống, hôm nay
                 </span>
                 <span className="font-display text-lg font-semibold tabular-nums text-vermilion">
                   45.000 đ
@@ -113,36 +101,19 @@ export default async function HomePage() {
             <Link
               id="btn-home-login-cta"
               href="/login"
-              className="t-press mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-moss px-4 py-3 text-sm font-semibold text-paper shadow-[3px_3px_0_rgba(29,27,24,0.16)] hover:bg-moss-deep"
+              className="t-press mt-5 inline-flex w-full items-center justify-center rounded-xl bg-moss px-4 py-3 text-sm font-semibold text-paper shadow-[3px_3px_0_rgba(29,27,24,0.16)] hover:bg-moss-deep"
             >
               Mở sổ của bạn
-              <ArrowRight className="h-4 w-4" />
             </Link>
-            <p className="mt-3 text-center text-[11px] leading-relaxed text-ink-soft">
-              AI nghe và điền bản nháp — bạn luôn xác nhận trước khi lưu.
+            <p className="mt-3 text-xs leading-relaxed text-ink-soft">
+              AI nghe và điền bản nháp, bạn luôn xác nhận trước khi lưu.
             </p>
           </section>
 
-          <section className="t-fade-up t-stagger-2 grid grid-cols-3 gap-2 text-center text-[11px] leading-snug text-ink-soft">
-            <div className="paper-card px-2 py-3">
-              <p className="font-display text-lg font-semibold text-moss">
-                3–7s
-              </p>
-              <p className="mt-0.5">nói một câu</p>
-            </div>
-            <div className="paper-card px-2 py-3">
-              <p className="font-display text-lg font-semibold text-moss">
-                Gõ chữ
-              </p>
-              <p className="mt-0.5">khi micro lỗi</p>
-            </div>
-            <div className="paper-card px-2 py-3">
-              <p className="font-display text-lg font-semibold text-moss">
-                CSV
-              </p>
-              <p className="mt-0.5">xuất khi cần</p>
-            </div>
-          </section>
+          <p className="px-1 text-xs leading-relaxed text-ink-soft">
+            Nói một câu trong 3–7 giây, gõ chữ khi micro lỗi, hoặc xuất CSV khi
+            cần.
+          </p>
         </>
       ) : (
         <>
@@ -153,28 +124,20 @@ export default async function HomePage() {
 
           <TodayLedgerCard monthKey={dateHeading.monthKey} />
 
-          <section className="t-fade-up t-stagger-2">
-            <div className="flex items-end justify-between gap-2">
-              <h2 className="font-display text-xl font-semibold text-ink">
-                Mục lục sổ
-              </h2>
-              <span className="text-[11px] text-ink-soft">
-                Chọn trang để mở
-              </span>
-            </div>
-            <ol className="paper-card mt-2 divide-y divide-line/80 overflow-hidden">
+          <section className="space-y-2.5">
+            <h2 className="font-display px-1 text-xl font-semibold text-ink">
+              Mục lục sổ
+            </h2>
+            <ul className="paper-card divide-y divide-line/80 overflow-hidden">
               {LEDGER_INDEX.map((item) => {
                 const Icon = item.icon;
                 return (
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="t-press group flex items-center gap-3 px-4 py-3.5 hover:bg-paper-deep/60"
+                      className="t-press flex items-center gap-3 px-4 py-3.5 hover:bg-paper-deep/60"
                     >
-                      <span className="font-display w-6 shrink-0 text-sm font-semibold tabular-nums text-amber-700">
-                        {item.number}
-                      </span>
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-paper-deep/70 text-moss">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-paper-deep/70 text-moss">
                         <Icon className="h-4 w-4" strokeWidth={2} />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -185,18 +148,17 @@ export default async function HomePage() {
                           {item.description}
                         </span>
                       </span>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-ink-soft transition group-hover:translate-x-0.5 group-hover:text-moss" />
                     </Link>
                   </li>
                 );
               })}
-            </ol>
+            </ul>
           </section>
 
           {auth.isAdmin && (
             <Link
               href="/admin"
-              className="t-press t-fade-up t-stagger-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-moss/30 bg-card px-4 py-2.5 text-sm font-semibold text-moss hover:border-moss/50 hover:bg-paper-deep"
+              className="t-press inline-flex w-full items-center justify-center gap-2 rounded-xl border border-moss/30 bg-card px-4 py-2.5 text-sm font-semibold text-moss hover:border-moss/50 hover:bg-paper-deep"
             >
               <ShieldCheck className="h-4 w-4" />
               Trang quản trị

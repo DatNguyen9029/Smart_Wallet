@@ -148,7 +148,7 @@ export function LoginForm({ configured, nextPath = "/" }: LoginFormProps) {
         {errorMessage && (
           <p
             role="alert"
-            className="t-fade-up rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
+            className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
           >
             {errorMessage}
           </p>

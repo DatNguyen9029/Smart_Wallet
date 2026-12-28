@@ -351,12 +351,8 @@
 
 body {
   background-color: #f6f0e4;
-  background-image:
-    radial-gradient(ellipse 95% 440px at 50% -140px, rgba(38, 78, 61, 0.1), transparent 72%),
-    radial-gradient(ellipse 65% 300px at 92% 0%, rgba(200, 149, 46, 0.08), transparent 68%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
-  background-repeat: no-repeat, no-repeat, repeat;
-  background-attachment: fixed;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  background-repeat: repeat;
   color: #1d1b18;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -379,16 +375,10 @@ body {
 .paper-card {
   background-color: #fffdf8;
   border: 1px solid #ded3c1;
-  border-radius: 1.35rem;
+  border-radius: 1.1rem;
   box-shadow:
     0 1px 0 rgba(29, 27, 24, 0.04),
     0 22px 44px -36px rgba(29, 27, 24, 0.5);
-}
-
-.paper-card-lift {
-  box-shadow:
-    3px 4px 0 rgba(38, 78, 61, 0.13),
-    0 22px 44px -36px rgba(29, 27, 24, 0.45);
 }
 
 .paper-inset {
@@ -396,12 +386,29 @@ body {
   border: 1px solid #ded3c1;
 }
 
+/* Đường lề đỏ kiểu vở ô ly: dấu hiệu thị giác chính, chỉ dùng ở trang mở đầu */
+.paper-margin {
+  position: relative;
+}
+.paper-margin::before {
+  content: "";
+  position: absolute;
+  top: 1.4rem;
+  bottom: 1.4rem;
+  left: 1.45rem;
+  width: 1px;
+  background-color: rgba(176, 67, 44, 0.42);
+  pointer-events: none;
+}
+@media (min-width: 640px) {
+  .paper-margin::before {
+    left: 1.8rem;
+  }
+}
+
 .paper-dashboard {
   background-color: #264e3d;
-  background-image:
-    radial-gradient(ellipse 80% 120% at 85% 0%, rgba(200, 149, 46, 0.24), transparent 62%),
-    radial-gradient(ellipse 70% 90% at 0% 100%, rgba(23, 56, 43, 0.8), transparent 70%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.12'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.12'/%3E%3C/svg%3E");
   border: 1px solid rgba(23, 56, 43, 0.9);
   box-shadow:
     0 1px 0 rgba(255, 253, 248, 0.12) inset,
@@ -420,14 +427,6 @@ body {
   );
   background-position: 0 0.35rem;
   line-height: 2.1rem;
-}
-
-.ink-underline {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='10' viewBox='0 0 180 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6.5C36 2.8 72 8.2 108 5.1C134 3 157 6.4 178 4.2' fill='none' stroke='%23b0432c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  background-size: 100% 0.42em;
-  padding-bottom: 0.22em;
 }
 
 .paper-stamp {
@@ -479,20 +478,6 @@ body {
   }
 }
 
-/* Nền giấy cho các khối hero tối */
-.paper-panel-dark {
-  background-color: #264e3d;
-  background-image:
-    radial-gradient(ellipse 85% 120% at 100% 0%, rgba(200, 149, 46, 0.22), transparent 58%),
-    linear-gradient(135deg, #17382b 0%, #264e3d 58%, #1f4333 100%);
-  color: #fffdf8;
-}
-
-.paper-panel-dark .text-teal-100,
-.paper-panel-dark .text-teal-200 {
-  color: #e7efe8;
-}
-
 .field-paper {
   width: 100%;
   border-radius: 0.85rem;
@@ -517,6 +502,23 @@ body {
   color: #756a5b;
   cursor: not-allowed;
 }
+.field-paper:focus-visible {
+  outline: none;
+  border-color: #264e3d;
+  box-shadow: 0 0 0 3px rgba(38, 78, 61, 0.24);
+}
+
+/* Vòng focus bàn phím thống nhất trên mọi điều khiển */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #264e3d;
+  outline-offset: 2px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .t-stamp-in {
@@ -536,17 +538,6 @@ body {
   }
 }
 
-@keyframes t-fade-up-kf {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.99);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 @keyframes t-skeleton-shimmer {
   0% {
     background-position: 200% 0;
@@ -558,41 +549,6 @@ body {
 
 .t-page-enter {
   animation: t-page-enter-kf var(--t-duration-normal) var(--t-ease-out) backwards;
-}
-
-.t-fade-up {
-  animation: t-fade-up-kf var(--t-duration-slow) var(--t-ease-out) both;
-}
-
-.t-stagger-1 {
-  animation-delay: 40ms;
-}
-
-.t-stagger-2 {
-  animation-delay: 90ms;
-}
-
-.t-stagger-3 {
-  animation-delay: 140ms;
-}
-
-.t-stagger-4 {
-  animation-delay: 190ms;
-}
-
-.t-card-hover {
-  transition:
-    transform var(--t-duration-fast) var(--t-ease-standard),
-    box-shadow var(--t-duration-fast) var(--t-ease-standard),
-    border-color var(--t-duration-fast) var(--t-ease-standard);
-}
-
-@media (hover: hover) {
-  .t-card-hover:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 10px 24px -16px rgb(29 27 24 / 0.35);
-    border-color: rgb(38 78 61 / 0.38);
-  }
 }
 
 .t-press {
@@ -1111,7 +1067,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .t-page-enter,
-  .t-fade-up,
   .t-skeleton,
   .t-stream-w,
   .voice-pulse-ring,
@@ -1133,7 +1088,6 @@ body {
   .t-think-text::before {
     display: none !important;
   }
-  .t-card-hover,
   .t-press,
   .t-nav-pill,
   .t-tabs-pill,
@@ -1150,7 +1104,6 @@ body {
     transition: none !important;
     animation: none !important;
   }
-  .t-card-hover:hover,
   .t-press:active,
   .t-input {
     transform: none !important;

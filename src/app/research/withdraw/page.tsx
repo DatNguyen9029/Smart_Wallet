@@ -7,7 +7,7 @@ export default function WithdrawPage() {
       <header>
         <Link
           href="/research"
-          className="text-[11px] font-semibold uppercase tracking-[0.18em] text-moss hover:underline"
+          className="text-xs font-semibold text-moss hover:underline"
         >
           ← Cổng nghiên cứu
         </Link>

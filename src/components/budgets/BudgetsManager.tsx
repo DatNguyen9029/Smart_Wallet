@@ -184,14 +184,11 @@ export function BudgetsManager({
     <div className="space-y-4">
       <div className="flex items-end justify-between gap-2">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-vermilion">
-            Kế hoạch tháng
-          </p>
-          <h1 className="font-display mt-1 text-2xl font-semibold tracking-tight text-ink">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">
             Ngân sách tháng
           </h1>
           <p className="mt-0.5 text-xs text-ink-soft">
-            Cảnh báo 80% / 100% — chỉ tính chi tiêu có ngày chính xác.
+            Cảnh báo ở mốc 80% và 100%, chỉ tính chi tiêu có ngày chính xác.
           </p>
         </div>
         <button
@@ -218,17 +215,17 @@ export function BudgetsManager({
       </label>
 
       {errorMsg && (
-        <p className="t-fade-up rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+        <p className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
           {errorMsg}
         </p>
       )}
 
       {/* Tổng quan ngân sách tháng */}
       {items.length > 0 && (
-        <section className="paper-dashboard t-fade-up t-stagger-1 space-y-3 rounded-[1.6rem] p-4 text-paper">
+        <section className="paper-dashboard space-y-3 rounded-[1.35rem] p-4 text-paper">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-[11px] font-medium tracking-wide text-paper/75 uppercase">
+              <p className="text-xs font-medium text-teal-100">
                 Tổng chi so với hạn mức ({items.length} danh mục)
               </p>
               <p className="font-display mt-1 text-2xl font-semibold tabular-nums">
@@ -278,7 +275,7 @@ export function BudgetsManager({
       )}
 
       {items.length === 0 ? (
-        <div className="t-fade-up rounded-2xl border border-dashed border-line bg-card/70 p-6 text-center">
+        <div className="rounded-2xl border border-dashed border-line bg-card/70 p-6 text-center">
           <p className="text-sm font-medium text-ink-soft">
             Chưa thiết lập ngân sách nào cho tháng {month}.
           </p>
@@ -293,7 +290,7 @@ export function BudgetsManager({
         </div>
       ) : (
         <ul className="space-y-3">
-          {items.map((item, idx) => {
+          {items.map((item) => {
             const matchedCat = expenseCategories.find(
               (c) => c.id === item.categoryId
             );
@@ -324,20 +321,9 @@ export function BudgetsManager({
                       Icon: CheckCircle2,
                     };
             const BadgeIcon = badge.Icon;
-            const stagger =
-              idx === 0
-                ? "t-stagger-1"
-                : idx === 1
-                  ? "t-stagger-2"
-                  : idx === 2
-                    ? "t-stagger-3"
-                    : "t-stagger-4";
 
             return (
-              <li
-                key={item.id}
-                className={`t-fade-up ${stagger} t-card-hover paper-card space-y-3 p-4`}
-              >
+              <li key={item.id} className="paper-card space-y-3 p-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <CategoryIconBadge
@@ -361,7 +347,7 @@ export function BudgetsManager({
                     className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${badge.cls}`}
                   >
                     <BadgeIcon className="h-3 w-3" />
-                    {badge.text} · {item.percent}%
+                    {badge.text} ({item.percent}%)
                   </span>
                 </div>
 

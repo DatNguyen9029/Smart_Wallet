@@ -60,10 +60,7 @@ export default async function AdminPage() {
     <main className="mx-auto max-w-6xl px-6 py-8">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-vermilion">
-            Quản trị · PC
-          </p>
-          <h1 className="font-display mt-1 text-3xl font-semibold tracking-tight text-ink">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
             Quản trị Ví Thông Minh
           </h1>
         </div>
@@ -72,7 +69,7 @@ export default async function AdminPage() {
             href="/app/voice"
             className="rounded-xl border border-line bg-card px-3 py-1.5 text-sm font-medium text-ink-soft hover:bg-paper-deep"
           >
-            Ứng dụng (/app/voice)
+            Mở ứng dụng
           </Link>
           <Link
             href="/app/study"

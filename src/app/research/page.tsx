@@ -13,7 +13,7 @@ export default function ResearchPage() {
         <div>
           <Link
             href="/"
-            className="text-[11px] font-semibold uppercase tracking-[0.18em] text-moss hover:underline"
+            className="text-xs font-semibold text-moss hover:underline"
           >
             ← Ví Thông Minh
           </Link>

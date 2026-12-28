@@ -38,7 +38,7 @@ export function NicknameEditor() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="t-fade-up flex w-full flex-wrap items-center gap-1.5"
+      className="flex w-full flex-wrap items-center gap-1.5"
     >
       <label htmlFor="local-nickname" className="sr-only">
         Biệt danh hiển thị trên thiết bị này

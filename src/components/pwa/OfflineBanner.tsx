@@ -36,7 +36,7 @@ export function OfflineBanner() {
       aria-live="polite"
       className="bg-amber-800 px-4 py-2 text-center text-sm font-medium text-amber-50"
     >
-      Đang ngoại tuyến — tính năng ghi chép cần Internet. Bản nháp chưa gửi sẽ
+      Đang ngoại tuyến. Tính năng ghi chép cần Internet. Bản nháp chưa gửi sẽ
       không tự động gửi hàng loạt khi có mạng lại.
     </div>
   );

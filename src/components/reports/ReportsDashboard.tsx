@@ -57,7 +57,7 @@ interface MonthlyReportSummary {
 function ReportsSkeleton() {
   return (
     <div className="space-y-4">
-      <div className="t-skeleton h-36 w-full rounded-[1.6rem]" />
+      <div className="t-skeleton h-36 w-full rounded-[1.35rem]" />
       <div className="grid grid-cols-2 gap-3">
         <div className="t-skeleton h-24 rounded-2xl" />
         <div className="t-skeleton h-24 rounded-2xl" />
@@ -118,10 +118,7 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
     <div className="space-y-4">
       <div className="flex items-end justify-between gap-2">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-vermilion">
-            Báo cáo
-          </p>
-          <h1 className="font-display mt-1 text-2xl font-semibold tracking-tight text-ink">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">
             Tờ báo cáo tháng
           </h1>
           <p className="mt-0.5 text-xs text-ink-soft">
@@ -159,14 +156,14 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
             }`}
           >
             {/* Hero Net Balance */}
-            <section className="paper-dashboard t-fade-up t-stagger-1 relative overflow-hidden rounded-[1.6rem] p-5">
+            <section className="paper-dashboard relative overflow-hidden rounded-[1.35rem] p-5">
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-14 -right-12 h-40 w-40 rounded-full border border-paper/15"
               />
               <div className="relative flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-100">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-medium text-teal-100">
                     <Wallet className="h-3.5 w-3.5" />
                     Chênh lệch {formatMonthKeyLabel(report.monthKey)}
                   </p>
@@ -205,8 +202,8 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
             </section>
 
             {/* KPI Cards: Income & Expense */}
-            <section className="t-fade-up t-stagger-2 grid grid-cols-2 gap-3">
-              <div className="paper-card t-card-hover p-3.5">
+            <section className="grid grid-cols-2 gap-3">
+              <div className="paper-card p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-medium text-ink-soft">Tổng thu</p>
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
@@ -217,7 +214,7 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
                   {formatVnd(report.totalIncomeVnd)}
                 </p>
               </div>
-              <div className="paper-card t-card-hover p-3.5">
+              <div className="paper-card p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-medium text-ink-soft">Tổng chi</p>
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-rose-700">
@@ -232,21 +229,21 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
 
             {/* INV-03: Unknown date isolated block */}
             {report.unknownCount > 0 && (
-              <section className="t-fade-up flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
+              <section className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                 <div>
                   <strong>
                     Giao dịch chưa xác định ngày ({report.unknownCount}):
                   </strong>{" "}
-                  Chi {formatVnd(report.unknownExpenseVnd)} · Thu{" "}
-                  {formatVnd(report.unknownIncomeVnd)} —{" "}
+                  chi {formatVnd(report.unknownExpenseVnd)}, thu{" "}
+                  {formatVnd(report.unknownIncomeVnd)}. Các khoản này{" "}
                   <em>không cộng vào tổng tháng ở trên</em>.
                 </div>
               </section>
             )}
 
             {/* Chart 1: Donut by Category */}
-            <section className="paper-card t-fade-up t-stagger-3 space-y-3 p-4">
+            <section className="paper-card space-y-3 p-4">
               <div>
                 <h2 className="font-display text-lg font-semibold text-ink">
                   Chi tiêu theo danh mục
@@ -269,7 +266,7 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
             </section>
 
             {/* Chart 2: Area / Bar Daily Cashflow */}
-            <section className="paper-card t-fade-up t-stagger-4 space-y-3 p-4">
+            <section className="paper-card space-y-3 p-4">
               <div>
                 <h2 className="font-display text-lg font-semibold text-ink">
                   Biến động thu/chi theo ngày
@@ -282,7 +279,7 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
             </section>
 
             {/* CSV Export — phiếu rời */}
-            <section className="t-fade-up t-card-hover flex items-center justify-between gap-3 rounded-[1.35rem] border border-dashed border-moss/40 bg-card p-4 shadow-xs">
+            <section className="flex items-center justify-between gap-3 rounded-[1.1rem] border border-dashed border-moss/40 bg-card p-4 shadow-xs">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-paper-deep text-moss ring-1 ring-inset ring-line">
                   <FileSpreadsheet className="h-5 w-5" />

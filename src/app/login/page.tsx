@@ -37,9 +37,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           </Link>
 
           <div className="space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-vermilion">
-              Mở sổ của bạn
-            </p>
             <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">
               Đăng nhập Ví Thông Minh
             </h1>

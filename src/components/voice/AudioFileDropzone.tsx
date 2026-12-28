@@ -155,7 +155,7 @@ export function AudioFileDropzone({
             : "Kéo thả file ghi âm hoặc bấm để chọn"}
         </p>
         <p className="mt-0.5 text-[11px] text-ink-soft">
-          Hỗ trợ WAV, M4A, MP4, WebM, OGG · tối đa 2 MB
+          Hỗ trợ WAV, M4A, MP4, WebM, OGG. Tối đa 2 MB.
         </p>
       </div>
 
