@@ -33,7 +33,7 @@ export function CategoryDonutChart({
   return (
     <div className="space-y-4">
       <div
-        className="relative mx-auto h-60 w-full min-w-0 rounded-xl border border-slate-100 bg-slate-50/50"
+        className="relative mx-auto h-60 w-full min-w-0 rounded-xl border border-line bg-paper/60"
         onMouseLeave={() => setActiveIndex(null)}
       >
         <ResponsiveContainer width="100%" height="100%">
@@ -87,31 +87,29 @@ export function CategoryDonutChart({
                 categoryType="expense"
                 size="xs"
               />
-              <span className="inline-flex max-w-[116px] items-center justify-center gap-1 text-[11px] font-semibold text-slate-600">
+              <span className="inline-flex max-w-[116px] items-center justify-center gap-1 text-[11px] font-semibold text-ink-soft">
                 <span
                   className="h-2 w-2 shrink-0 rounded-full"
                   style={{ backgroundColor: activeColor }}
                 />
                 <span className="truncate">{activeItem.categoryName}</span>
               </span>
-              <p className="text-sm font-extrabold tabular-nums text-slate-900">
+              <p className="font-display text-base font-semibold tabular-nums text-ink">
                 {formatVnd(activeItem.totalVnd)}
               </p>
-              <p className="text-[10px] font-medium text-slate-500">
-                {activeItem.percent}% · {activeItem.count} giao dịch
+              <p className="text-[10px] font-medium text-ink-soft">
+                {activeItem.count} giao dịch, {activeItem.percent}%
               </p>
             </div>
           ) : (
             <div key="total" className="t-page-enter space-y-0.5">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <span className="text-[11px] font-medium text-ink-soft">
                 Tổng chi
               </span>
-              <p className="text-sm font-extrabold tabular-nums text-slate-900">
+              <p className="font-display text-lg font-semibold tabular-nums text-ink">
                 {formatVnd(totalExpenseVnd)}
               </p>
-              <p className="text-[10px] text-slate-500">
-                {exactCount} giao dịch
-              </p>
+              <p className="text-[10px] text-ink-soft">{exactCount} giao dịch</p>
             </div>
           )}
         </div>
@@ -120,7 +118,7 @@ export function CategoryDonutChart({
           <button
             type="button"
             onClick={() => setActiveIndex(null)}
-            className="t-press absolute right-2.5 top-2.5 rounded-full border border-slate-200 bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-slate-600 shadow-xs backdrop-blur hover:bg-white"
+            className="t-press absolute top-2.5 right-2.5 rounded-full border border-line bg-card/95 px-2.5 py-0.5 text-[10px] font-semibold text-ink-soft shadow-xs hover:bg-card"
           >
             Xem tổng
           </button>
@@ -138,12 +136,12 @@ export function CategoryDonutChart({
                 onClick={() => toggleIndex(idx)}
                 className={`t-press w-full space-y-1.5 rounded-xl px-2.5 py-2 text-left transition ${
                   isSelected
-                    ? "bg-slate-100/90 ring-1 ring-slate-200"
-                    : "hover:bg-slate-50"
+                    ? "bg-paper-deep/80 ring-1 ring-line"
+                    : "hover:bg-paper"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="flex min-w-0 items-center gap-2 font-medium text-slate-800">
+                  <span className="flex min-w-0 items-center gap-2 font-medium text-ink">
                     <CategoryIconBadge
                       icon={item.categoryIcon}
                       categoryName={item.categoryName}
@@ -153,18 +151,18 @@ export function CategoryDonutChart({
                     <span className="truncate font-semibold">
                       {item.categoryName}
                     </span>
-                    <span className="shrink-0 text-[11px] text-slate-400">
+                    <span className="shrink-0 text-[11px] text-ink-soft">
                       ({item.count})
                     </span>
                   </span>
-                  <span className="shrink-0 font-semibold tabular-nums text-slate-900">
+                  <span className="shrink-0 font-semibold tabular-nums text-ink">
                     {formatVnd(item.totalVnd)}{" "}
-                    <span className="text-[11px] font-medium text-slate-500">
-                      · {item.percent}%
+                    <span className="text-[11px] font-medium text-ink-soft">
+                      ({item.percent}%)
                     </span>
                   </span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-paper-deep">
                   <div
                     className="h-full rounded-full transition-all duration-500 ease-out"
                     style={{

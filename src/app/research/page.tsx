@@ -13,17 +13,17 @@ export default function ResearchPage() {
         <div>
           <Link
             href="/"
-            className="text-xs font-semibold uppercase tracking-wider text-teal-700 hover:underline"
+            className="text-xs font-semibold text-moss hover:underline"
           >
             ← Ví Thông Minh
           </Link>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">
+          <h1 className="font-display mt-1 text-2xl font-semibold tracking-tight text-ink">
             Thu thập dữ liệu giọng nói
           </h1>
         </div>
         <Link
           href="/research/withdraw"
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+          className="rounded-xl border border-line bg-card px-3 py-1.5 text-xs font-semibold text-ink-soft hover:bg-paper-deep"
         >
           Rút dữ liệu
         </Link>

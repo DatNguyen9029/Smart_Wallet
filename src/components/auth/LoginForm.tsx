@@ -92,7 +92,7 @@ export function LoginForm({ configured, nextPath = "/" }: LoginFormProps) {
         <div>
           <label
             htmlFor="login-email"
-            className="mb-1.5 block text-xs font-semibold text-slate-700"
+            className="mb-1.5 block text-xs font-semibold text-ink-soft"
           >
             Email
           </label>
@@ -105,14 +105,14 @@ export function LoginForm({ configured, nextPath = "/" }: LoginFormProps) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="ban@example.com"
-            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 disabled:bg-slate-100"
+            className="field-paper px-3.5 py-2.5 text-sm disabled:bg-paper-deep disabled:opacity-70"
           />
         </div>
 
         <div>
           <label
             htmlFor="login-password"
-            className="mb-1.5 block text-xs font-semibold text-slate-700"
+            className="mb-1.5 block text-xs font-semibold text-ink-soft"
           >
             Mật khẩu
           </label>
@@ -126,7 +126,7 @@ export function LoginForm({ configured, nextPath = "/" }: LoginFormProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-3.5 pr-11 text-sm text-slate-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 disabled:bg-slate-100"
+              className="field-paper py-2.5 pr-11 pl-3.5 text-sm disabled:bg-paper-deep disabled:opacity-70"
             />
             <button
               id="toggle-password-visibility"
@@ -134,7 +134,7 @@ export function LoginForm({ configured, nextPath = "/" }: LoginFormProps) {
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
               aria-pressed={showPassword}
-              className="t-press absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+              className="t-press absolute top-1/2 right-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-ink-soft hover:bg-paper-deep hover:text-ink"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" />
@@ -148,7 +148,7 @@ export function LoginForm({ configured, nextPath = "/" }: LoginFormProps) {
         {errorMessage && (
           <p
             role="alert"
-            className="t-fade-up rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
+            className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
           >
             {errorMessage}
           </p>
@@ -158,7 +158,7 @@ export function LoginForm({ configured, nextPath = "/" }: LoginFormProps) {
           id="btn-login-submit"
           type="submit"
           disabled={!configured || isSubmitting}
-          className="t-press inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-400"
+          className="t-press inline-flex w-full items-center justify-center gap-2 rounded-xl bg-moss px-4 py-2.5 text-sm font-semibold text-paper shadow-[3px_3px_0_rgba(29,27,24,0.16)] hover:bg-moss-deep disabled:cursor-not-allowed disabled:bg-line disabled:shadow-none"
         >
           {isSubmitting ? (
             <>

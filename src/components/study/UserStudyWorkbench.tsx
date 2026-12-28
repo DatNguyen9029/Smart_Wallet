@@ -291,21 +291,22 @@ export function UserStudyWorkbench({
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold text-slate-900">
+        <p className="text-xs font-medium text-ink-soft">Phiên khảo sát</p>
+        <h1 className="font-display mt-1 text-2xl font-semibold tracking-tight text-ink">
           Khảo sát trải nghiệm sử dụng
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="mt-0.5 text-xs text-ink-soft">
           So sánh nhập tay và nhập bằng AI qua thời gian, số thao tác và mức độ
           hài lòng.
         </p>
       </div>
 
       {phase === "setup" && (
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+        <section className="paper-card space-y-4 p-5">
           <div>
             <label
               htmlFor="study-user-code"
-              className="mb-1 block text-xs font-semibold text-slate-700"
+              className="mb-1 block text-xs font-semibold text-ink-soft"
             >
               Chọn mã người tham gia
             </label>
@@ -313,7 +314,7 @@ export function UserStudyWorkbench({
               id="study-user-code"
               value={userCode}
               onChange={(e) => setUserCode(e.target.value as StudyUserCode)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold"
+              className="field-paper px-3 py-2 text-sm font-semibold"
             >
               {(Object.keys(STUDY_USER_ASSIGNMENTS) as StudyUserCode[]).map(
                 (code) => (
@@ -327,7 +328,7 @@ export function UserStudyWorkbench({
               )}
             </select>
           </div>
-          <p className="rounded-lg bg-teal-50 p-3 text-xs text-teal-900">
+          <p className="rounded-xl bg-teal-50 p-3 text-xs text-moss-deep">
             Thứ tự của <strong>{userCode}</strong>:{" "}
             <strong>
               {methodOrder[0] === "manual" ? "Nhập tay" : "Giọng nói AI"}
@@ -347,7 +348,7 @@ export function UserStudyWorkbench({
               resetTaskFields();
               setPhase("running");
             }}
-            className="w-full rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
+            className="w-full rounded-xl bg-moss py-2.5 text-sm font-semibold text-paper hover:bg-moss-deep"
           >
             Bắt đầu phiên khảo sát
           </button>
@@ -355,18 +356,18 @@ export function UserStudyWorkbench({
       )}
 
       {phase === "running" && (
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+        <section className="paper-card space-y-4 p-5">
           <div className="flex items-center justify-between text-xs font-semibold">
-            <span className="text-teal-700">
+            <span className="text-moss">
               Khối {blockIndex + 1}/2 ·{" "}
               {currentMethod === "manual" ? "NHẬP TAY" : "AI (BẢN NHÁP)"}
             </span>
-            <span className="text-slate-500">Thẻ {taskIndex + 1}/5</span>
+            <span className="text-ink-soft">Thẻ {taskIndex + 1}/5</span>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm">
-            <p className="font-bold text-slate-900">{currentScenario.summary}</p>
-            <ul className="mt-1 space-y-0.5 text-xs text-slate-600">
+          <div className="paper-inset rounded-2xl p-3.5 text-sm">
+            <p className="font-bold text-ink">{currentScenario.summary}</p>
+            <ul className="mt-1 space-y-0.5 text-xs text-ink-soft">
               <li>
                 Loại:{" "}
                 <strong>
@@ -392,15 +393,15 @@ export function UserStudyWorkbench({
             <button
               type="button"
               onClick={handleStartTask}
-              className="w-full rounded-xl bg-teal-700 py-3 text-sm font-bold text-white hover:bg-teal-800"
+              className="w-full rounded-xl bg-moss py-3 text-sm font-bold text-paper hover:bg-moss-deep"
             >
               Bắt đầu bấm giờ
             </button>
           ) : (
             <div className="space-y-3">
               {currentMethod === "voice" && (
-                <div className="space-y-2 rounded-xl border border-teal-200 bg-teal-50/60 p-3">
-                  <p className="text-xs font-semibold text-teal-900">
+                <div className="space-y-2 rounded-xl border border-moss/20 bg-teal-50/60 p-3">
+                  <p className="text-xs font-semibold text-moss-deep">
                     Nhập câu nói tiếng Việt mô phỏng giọng nói:
                   </p>
                   <div className="flex gap-2">
@@ -409,13 +410,13 @@ export function UserStudyWorkbench({
                       value={voiceText}
                       onChange={(e) => setVoiceText(e.target.value)}
                       placeholder="Diễn đạt tự nhiên giao dịch trên..."
-                      className="w-full rounded-lg border border-teal-300 bg-white px-3 py-1.5 text-sm"
+                      className="field-paper px-3 py-1.5 text-sm"
                     />
                     <button
                       type="button"
                       disabled={busyAi}
                       onClick={() => void handleRunAiFromText()}
-                      className="shrink-0 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white"
+                      className="shrink-0 rounded-lg bg-moss px-3 py-1.5 text-xs font-semibold text-paper"
                     >
                       {busyAi ? "..." : "Phân tích"}
                     </button>
@@ -439,7 +440,7 @@ export function UserStudyWorkbench({
                     bumpAction();
                     if (currentMethod === "voice") setEditCount((c) => c + 1);
                   }}
-                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm"
+                  className="field-paper px-2.5 py-2 text-sm"
                 >
                   <option value="expense">Chi tiêu</option>
                   <option value="income">Thu nhập</option>
@@ -455,9 +456,9 @@ export function UserStudyWorkbench({
                       bumpAction();
                       if (currentMethod === "voice") setEditCount((c) => c + 1);
                     }}
-                    className="w-full rounded-lg border border-slate-300 py-2 pl-2.5 pr-12 text-sm tabular-nums"
+                    className="field-paper py-2 pr-12 pl-2.5 text-sm tabular-nums"
                   />
-                  <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-500">
+                  <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-ink-soft">
                     đ
                   </span>
                 </div>
@@ -468,7 +469,7 @@ export function UserStudyWorkbench({
                     bumpAction();
                     if (currentMethod === "voice") setEditCount((c) => c + 1);
                   }}
-                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm"
+                  className="field-paper px-2.5 py-2 text-sm"
                 >
                   {categories
                     .filter((c) => c.type === txType)
@@ -486,14 +487,14 @@ export function UserStudyWorkbench({
                     bumpAction();
                     if (currentMethod === "voice") setEditCount((c) => c + 1);
                   }}
-                  className="rounded-lg border border-slate-300 px-2.5 py-2 text-sm"
+                  className="field-paper px-2.5 py-2 text-sm"
                 />
               </div>
 
               <button
                 type="button"
                 onClick={() => void handleCompleteTask()}
-                className="w-full rounded-xl bg-emerald-700 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
+                className="w-full rounded-xl bg-moss py-2.5 text-sm font-semibold text-paper shadow-[2px_2px_0_rgba(29,27,24,0.14)] hover:bg-moss-deep"
               >
                 Xác nhận lưu &amp; qua thẻ tiếp theo
               </button>
@@ -505,14 +506,14 @@ export function UserStudyWorkbench({
       {phase === "survey" && (
         <form
           onSubmit={handleSubmitSurvey}
-          className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5"
+          className="paper-card space-y-4 p-5"
         >
-          <h2 className="text-base font-bold text-slate-900">
+          <h2 className="font-display text-lg font-semibold text-ink">
             Mức độ hài lòng (1 = Không đồng ý → 5 = Rất đồng ý)
           </h2>
           {LIKERT_QUESTIONS.map(([key, qText]) => (
             <div key={key} className="space-y-1.5">
-              <p className="text-xs font-medium text-slate-800">
+              <p className="text-xs font-medium text-ink">
                 <strong>{key.toUpperCase()}:</strong> {qText}
               </p>
               <div className="flex gap-2">
@@ -523,8 +524,8 @@ export function UserStudyWorkbench({
                     onClick={() => setLikert((p) => ({ ...p, [key]: val }))}
                     className={`h-8 w-8 rounded-full border text-xs font-bold ${
                       likert[key] === val
-                        ? "border-teal-700 bg-teal-700 text-white"
-                        : "border-slate-300 text-slate-600"
+                        ? "border-moss bg-moss text-paper"
+                        : "border-line bg-card text-ink-soft"
                     }`}
                   >
                     {val}
@@ -538,18 +539,18 @@ export function UserStudyWorkbench({
             placeholder="O1: Điểm hài lòng nhất..."
             value={openPositive}
             onChange={(e) => setOpenPositive(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+            className="field-paper px-3 py-2 text-xs"
           />
           <textarea
             rows={2}
             placeholder="O2: Điểm cần cải thiện nhất..."
             value={openImprove}
             onChange={(e) => setOpenImprove(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+            className="field-paper px-3 py-2 text-xs"
           />
           <button
             type="submit"
-            className="w-full rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
+            className="w-full rounded-xl bg-moss py-2.5 text-sm font-semibold text-paper hover:bg-moss-deep"
           >
             Hoàn tất &amp; xem tổng hợp
           </button>
@@ -557,20 +558,20 @@ export function UserStudyWorkbench({
       )}
 
       {phase === "done" && (
-        <section className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-          <h2 className="text-base font-bold text-emerald-950">
+        <section className="paper-card space-y-3 p-5">
+          <h2 className="font-display text-lg font-semibold text-moss">
             Hoàn tất phiên khảo sát {userCode}
           </h2>
           <div className="grid grid-cols-2 gap-2 text-xs">
-            <div className="rounded-lg bg-white p-3">
-              <p className="font-semibold text-slate-600">Nhập tay TB</p>
+            <div className="paper-inset rounded-xl p-3">
+              <p className="font-semibold text-ink-soft">Nhập tay TB</p>
               <p className="mt-1 font-bold">
                 {(avg(manualTrials.map((t) => t.completionTimeMs)) / 1000).toFixed(1)}s ·{" "}
                 {avg(manualTrials.map((t) => t.actionCount))} thao tác
               </p>
             </div>
-            <div className="rounded-lg bg-white p-3">
-              <p className="font-semibold text-slate-600">AI TB</p>
+            <div className="paper-inset rounded-xl p-3">
+              <p className="font-semibold text-ink-soft">AI TB</p>
               <p className="mt-1 font-bold">
                 {(avg(voiceTrials.map((t) => t.completionTimeMs)) / 1000).toFixed(1)}s ·{" "}
                 {avg(voiceTrials.map((t) => t.actionCount))} thao tác
@@ -580,7 +581,7 @@ export function UserStudyWorkbench({
           <button
             type="button"
             onClick={downloadStudyCsv}
-            className="w-full rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
+            className="w-full rounded-xl bg-moss py-2.5 text-sm font-semibold text-paper hover:bg-moss-deep"
           >
             Tải kết quả (CSV)
           </button>

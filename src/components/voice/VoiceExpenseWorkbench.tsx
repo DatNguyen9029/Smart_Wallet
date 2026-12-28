@@ -6,11 +6,13 @@ import {
   AlertTriangle,
   Captions,
   CheckCircle2,
+  Info,
   Keyboard,
+  Loader2,
   Mic,
+  PenLine,
   RotateCcw,
   Send,
-  Sparkles,
   Square,
   Trash2,
   WifiOff,
@@ -65,9 +67,9 @@ const EMPTY_WAVE = Array<number>(WAVE_BAR_COUNT).fill(10);
 const SNAPSHOT_DELAYS_MS = [2500, 5000] as const;
 
 const THINKING_STATES = [
-  "Đang chuẩn bị ghi âm...",
-  "Đang xử lý giọng nói...",
-  "AI đang phân tích giao dịch...",
+  "Đang tải bản ghi âm...",
+  "Đang nghe lại câu bạn nói...",
+  "Đang điền bản nháp giao dịch...",
 ] as const;
 
 const QUICK_EXAMPLES = [
@@ -145,7 +147,7 @@ const WARNING_LABELS: Record<string, string> = {
   AMOUNT_OUT_OF_REFERENCE_RANGE:
     "Số tiền nằm ngoài ngưỡng tham chiếu 1.000 – 10.000.000 đ. Vui lòng kiểm tra kỹ.",
   DATE_UNKNOWN:
-    "Chưa xác định được ngày cụ thể — giao dịch sẽ lưu ở nhóm 'Chưa xác định ngày'.",
+    "Chưa xác định được ngày cụ thể. Giao dịch sẽ lưu ở nhóm 'Chưa xác định ngày'.",
   MAPPING_CONFLICT:
     "Phát hiện nhiều quy tắc danh mục xung đột. Vui lòng chọn đúng danh mục.",
   FUTURE_DATE_BLOCKED:
@@ -606,7 +608,7 @@ export function VoiceExpenseWorkbench({
           await refreshOfflineDrafts();
           setTextInput("");
           setErrorMsg(
-            "Đang ngoại tuyến — đã lưu bản nháp câu chữ trên thiết bị (tối đa 24 giờ). Khi có mạng, bạn hãy chủ động bấm 'Gửi lại'."
+            "Đang ngoại tuyến. Đã lưu bản nháp câu chữ trên thiết bị (tối đa 24 giờ). Khi có mạng, bạn hãy chủ động bấm 'Gửi lại'."
           );
         } catch {
           setErrorMsg("Không thể lưu bản nháp ngoại tuyến trên trình duyệt này.");
@@ -685,7 +687,7 @@ export function VoiceExpenseWorkbench({
       setAudioPreviewUrl(nextUrl);
       setAudioTooQuiet(prepared.isTooQuiet);
       setAudioMetaLabel(
-        `Bản ghi âm · ${Math.max(1, Math.round(durationMs / 1000))} giây`
+        `Bản ghi âm, ${Math.max(1, Math.round(durationMs / 1000))} giây`
       );
 
       if (uploadBlob.size > MAX_CLIENT_AUDIO_BYTES) {
@@ -717,7 +719,7 @@ export function VoiceExpenseWorkbench({
           liveFallbackText.trim(),
           undefined,
           true,
-          "Bản ghi âm bị lặng do ứng dụng khác đang dùng micro — đã dùng chữ hiện trực tiếp để tạo bản nháp. Hãy kiểm tra kỹ trước khi xác nhận."
+          "Bản ghi âm bị lặng do ứng dụng khác đang dùng micro. Đã dùng chữ hiện trực tiếp để tạo bản nháp. Hãy kiểm tra kỹ trước khi xác nhận."
         );
         return;
       }
@@ -752,7 +754,7 @@ export function VoiceExpenseWorkbench({
               liveFallbackText.trim(),
               undefined,
               true,
-              "Chưa nhận dạng rõ âm thanh — đã dùng chữ hiện trực tiếp để tạo bản nháp. Vui lòng kiểm tra kỹ trước khi lưu."
+              "Chưa nhận dạng rõ âm thanh. Đã dùng chữ hiện trực tiếp để tạo bản nháp. Vui lòng kiểm tra kỹ trước khi lưu."
             );
             return;
           }
@@ -1027,7 +1029,7 @@ export function VoiceExpenseWorkbench({
     } catch {
       setStage("review");
       setErrorMsg(
-        "Mất kết nối khi xác nhận lưu. Bạn có thể bấm 'Xác nhận lưu' lại — giao dịch sẽ không bị lưu trùng."
+        "Mất kết nối khi xác nhận lưu. Bạn có thể bấm 'Xác nhận lưu' lại. Giao dịch sẽ không bị lưu trùng."
       );
     }
   };
@@ -1045,7 +1047,7 @@ export function VoiceExpenseWorkbench({
   return (
     <div className="space-y-4">
       <SlidingTabs
-        ariaLabel="Chọn chế độ nhập giao dịch AI"
+        ariaLabel="Chọn cách ghi chép"
         value={mode}
         onChange={setMode}
         items={[
@@ -1054,7 +1056,7 @@ export function VoiceExpenseWorkbench({
             label: (
               <>
                 <Mic className="h-4 w-4" />
-                Ghi âm AI (3–7s)
+                Nói một câu
               </>
             ),
           },
@@ -1063,17 +1065,24 @@ export function VoiceExpenseWorkbench({
             label: (
               <>
                 <Keyboard className="h-4 w-4" />
-                Nhập câu chữ
+                Gõ một câu
               </>
             ),
           },
         ]}
       />
+      <p className="flex items-start gap-1.5 px-1 text-[11px] leading-relaxed text-ink-soft">
+        <Info className="mt-0.5 h-3 w-3 shrink-0 text-moss" />
+        <span>
+          AI nghe và điền bản nháp, bạn luôn xem lại và xác nhận trước khi
+          lưu.
+        </span>
+      </p>
 
       {errorMsg && (
         <div
           role="alert"
-          className={`t-fade-up flex items-start gap-2.5 rounded-2xl border p-3.5 text-sm ${
+          className={`flex items-start gap-2.5 rounded-2xl border p-3.5 text-sm ${
             errorCode === "PROVIDER_QUOTA_EXCEEDED"
               ? "border-amber-300 bg-amber-50 text-amber-900"
               : "border-rose-200 bg-rose-50 text-rose-700"
@@ -1089,24 +1098,32 @@ export function VoiceExpenseWorkbench({
       {noticeMsg && (
         <div
           role="status"
-          className="t-fade-up flex items-start gap-2 rounded-2xl border border-teal-200 bg-teal-50/90 px-3.5 py-2.5 text-xs font-medium text-teal-900"
+          className="flex items-start gap-2 rounded-2xl border border-teal-200 bg-teal-50/90 px-3.5 py-2.5 text-xs font-medium text-teal-900"
         >
-          <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-700" />
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-moss" />
           <span>{noticeMsg}</span>
         </div>
       )}
 
       {stage === "saved" && savedSummary && (
-        <div className="t-fade-up rounded-2xl border border-emerald-200 bg-emerald-50/90 p-5 text-center text-emerald-950 shadow-xs">
+        <div className="paper-card relative overflow-hidden p-6 text-center">
+          <span
+            aria-hidden="true"
+            className="t-stamp-in paper-stamp-round absolute top-3 right-3 flex-col text-vermilion"
+          >
+            Đã
+            <br />
+            ghi
+          </span>
           <div className="mb-2 flex justify-center">
             <AnimatedSuccessCheck active size={52} />
           </div>
           <p className="text-sm font-bold text-emerald-800">
             {savedSummary.replayed
-              ? "Giao dịch này đã được lưu trước đó."
-              : "Đã xác nhận và lưu giao dịch"}
+              ? "Khoản này đã được ghi trước đó."
+              : "Đã ghi vào sổ"}
           </p>
-          <p className="mt-1.5 text-2xl font-extrabold tracking-tight tabular-nums">
+          <p className="font-display mt-1.5 text-3xl font-semibold tracking-tight tabular-nums text-ink">
             {formatVnd(savedSummary.amountVnd)}
           </p>
           {savedSummary.note && (
@@ -1122,16 +1139,16 @@ export function VoiceExpenseWorkbench({
                 setNoticeMsg(null);
                 setStage("idle");
               }}
-              className="t-press inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-teal-800"
+              className="t-press inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-moss py-2.5 text-sm font-semibold text-paper shadow-[3px_3px_0_rgba(29,27,24,0.16)] hover:bg-moss-deep"
             >
               <Mic className="h-4 w-4" />
-              Ghi giao dịch mới
+              Ghi khoản mới
             </button>
             <Link
               href="/app/transactions"
-              className="t-press inline-flex w-full items-center justify-center rounded-xl border border-emerald-300 bg-white py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
+              className="t-press inline-flex w-full items-center justify-center rounded-xl border border-line bg-card py-2 text-xs font-semibold text-moss hover:bg-paper-deep"
             >
-              Xem lịch sử giao dịch →
+              Xem lịch sử giao dịch
             </Link>
           </div>
         </div>
@@ -1141,10 +1158,11 @@ export function VoiceExpenseWorkbench({
       {(stage === "idle" || isActiveMic || stage === "saved") &&
         mode === "voice" && (
           <div className="space-y-4">
-            <section className="t-fade-up t-stagger-1 flex flex-col items-center rounded-2xl border border-slate-200/90 bg-white p-5 text-center shadow-sm">
+            <section className="paper-card flex flex-col items-center p-5 text-center">
               <div className="flex w-full items-center justify-between gap-2 pb-1">
-                <span className="text-[11px] font-medium text-slate-500">
-                  Mục tiêu 3–7 giây
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-ink-soft">
+                  <span className="h-1.5 w-1.5 rounded-full bg-vermilion" />
+                  Ghi âm 3–7 giây
                 </span>
                 <button
                   id="toggle-live-caption"
@@ -1153,8 +1171,8 @@ export function VoiceExpenseWorkbench({
                   aria-pressed={livePreviewEnabled}
                   className={`t-press inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
                     livePreviewEnabled
-                      ? "border-teal-200 bg-teal-50 text-teal-800"
-                      : "border-slate-200 bg-slate-50 text-slate-500"
+                      ? "border-moss/30 bg-teal-50 text-moss"
+                      : "border-line bg-paper text-ink-soft"
                   }`}
                 >
                   <Captions className="h-3.5 w-3.5" />
@@ -1177,13 +1195,13 @@ export function VoiceExpenseWorkbench({
                 )}
 
                 {stage === "preparing" ? (
-                  <div className="relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full bg-amber-500 text-white shadow-lg ring-8 ring-amber-100 transition">
+                  <div className="relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full bg-amber-500 text-paper shadow-lg ring-8 ring-amber-100 transition">
                     <Mic className="mb-1 h-5 w-5 animate-pulse" />
                     <span className="text-xs font-semibold">Đang mở...</span>
                   </div>
                 ) : stage === "finishing" ? (
-                  <div className="relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full bg-teal-600 text-white shadow-lg ring-8 ring-teal-100 transition">
-                    <Sparkles className="mb-1 h-5 w-5 animate-pulse" />
+                  <div className="relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full bg-moss text-paper shadow-[4px_5px_0_rgba(29,27,24,0.18)] ring-8 ring-paper-deep transition">
+                    <Loader2 className="mb-1 h-5 w-5 animate-spin" />
                     <span className="text-xs font-semibold">Đang chốt...</span>
                   </div>
                 ) : stage === "recording" ? (
@@ -1191,7 +1209,7 @@ export function VoiceExpenseWorkbench({
                     id="btn-stop-recording"
                     type="button"
                     onClick={handleStopRecording}
-                    className="t-press relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full bg-rose-600 text-white shadow-lg shadow-rose-600/30 ring-8 ring-rose-100 hover:bg-rose-700"
+                    className="t-press relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full bg-rose-600 text-paper shadow-[4px_5px_0_rgba(29,27,24,0.18)] ring-8 ring-rose-100 hover:bg-rose-700"
                   >
                     <Square className="mb-1 h-5 w-5 fill-current" />
                     <span className="text-base font-bold tabular-nums">
@@ -1204,7 +1222,7 @@ export function VoiceExpenseWorkbench({
                     id="btn-start-recording"
                     type="button"
                     onClick={() => void handleStartRecording()}
-                    className="t-press relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full bg-gradient-to-br from-teal-600 to-emerald-600 text-white shadow-lg shadow-teal-700/25 ring-[10px] ring-teal-50 hover:from-teal-700 hover:to-emerald-700"
+                    className="t-press relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full bg-moss text-paper shadow-[4px_5px_0_rgba(29,27,24,0.2)] ring-8 ring-paper-deep hover:bg-moss-deep"
                   >
                     <Mic className="mb-1 h-6 w-6" strokeWidth={2.2} />
                     <span className="text-sm font-bold">Bấm nói</span>
@@ -1217,7 +1235,7 @@ export function VoiceExpenseWorkbench({
                 <div className="w-full max-w-xs space-y-3">
                   {/* Sóng âm 16 cột trực tiếp */}
                   <div
-                    className="flex h-11 items-center justify-center gap-1 rounded-xl bg-slate-50 px-3 ring-1 ring-inset ring-slate-200/80"
+                    className="flex h-11 items-center justify-center gap-1 rounded-xl bg-paper-deep/60 px-3 ring-1 ring-inset ring-line"
                     aria-hidden="true"
                   >
                     {waveBars.map((heightPct, idx) => (
@@ -1226,16 +1244,16 @@ export function VoiceExpenseWorkbench({
                         className={`w-1.5 rounded-full transition-[height,background-color] duration-75 ${
                           stage === "recording"
                             ? heightPct > 45
-                              ? "bg-teal-500"
-                              : "bg-teal-400/75"
-                            : "bg-amber-400/80"
+                              ? "bg-moss"
+                              : "bg-moss/55"
+                            : "bg-amber-500/80"
                         }`}
                         style={{ height: `${Math.max(12, Math.min(100, heightPct))}%` }}
                       />
                     ))}
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] font-medium text-slate-600">
+                  <div className="flex items-center justify-between text-[11px] font-medium text-ink-soft">
                     <span>
                       {stage === "preparing"
                         ? "Chờ micro ổn định..."
@@ -1249,14 +1267,14 @@ export function VoiceExpenseWorkbench({
                   <button
                     type="button"
                     onClick={handleCancelRecording}
-                    className="text-xs font-semibold text-slate-500 underline hover:text-slate-800"
+                    className="text-xs font-semibold text-ink-soft underline hover:text-ink"
                   >
                     Hủy ghi âm
                   </button>
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <p className="text-xs leading-relaxed text-slate-500">
+                  <p className="text-xs leading-relaxed text-ink-soft">
                     Chữ sẽ hiện trực tiếp khi bạn nói; hệ thống sẽ kiểm tra lại
                     để có kết quả chính xác nhất.
                   </p>
@@ -1269,7 +1287,7 @@ export function VoiceExpenseWorkbench({
                           setMode("text");
                           setTextInput(example);
                         }}
-                        className="t-press rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800"
+                        className="t-press rounded-lg border border-line bg-paper px-2.5 py-1 text-[11px] font-medium text-ink-soft hover:border-moss/40 hover:bg-teal-50 hover:text-moss"
                       >
                         “{example}”
                       </button>
@@ -1283,9 +1301,9 @@ export function VoiceExpenseWorkbench({
             {showLiveBox && (
               <section
                 aria-live="polite"
-                className="t-fade-up space-y-2 rounded-2xl border border-teal-200/90 bg-white p-4 shadow-xs"
+                className="paper-card space-y-2 p-4"
               >
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-teal-800">
                     <span
                       className={`h-2 w-2 rounded-full ${
@@ -1295,17 +1313,17 @@ export function VoiceExpenseWorkbench({
                       }`}
                     />
                     {liveSource === "whisper"
-                      ? "Chữ trực tiếp · Xem trước"
+                      ? "Chữ trực tiếp, xem trước"
                       : liveSpeechStatus === "listening"
-                        ? "Trực tiếp · Xem trước"
+                        ? "Giọng nói trực tiếp, xem trước"
                         : "Đang lắng nghe..."}
                   </span>
-                  <span className="text-[10px] font-medium text-slate-400">
-                    Tạm thời — sẽ chốt sau khi dừng
+                  <span className="text-[10px] font-medium text-ink-soft">
+                    Sẽ chốt sau khi dừng
                   </span>
                 </div>
 
-                <div className="min-h-[3.25rem] rounded-xl bg-slate-50/90 px-3.5 py-2.5 text-sm leading-relaxed text-slate-900">
+                <div className="ledger-lines min-h-[4.2rem] rounded-xl border border-line px-3.5 py-2 text-sm text-ink">
                   {hasLiveCaption ? (
                     <p>
                       {finalWords.map((word, idx) => (
@@ -1314,7 +1332,7 @@ export function VoiceExpenseWorkbench({
                         </span>
                       ))}
                       {liveInterimText && (
-                        <span className="italic text-teal-700">
+                        <span className="italic text-vermilion">
                           {liveInterimText}{" "}
                         </span>
                       )}
@@ -1323,7 +1341,7 @@ export function VoiceExpenseWorkbench({
                       )}
                     </p>
                   ) : (
-                    <p className="text-xs italic text-slate-400">
+                    <p className="text-xs italic text-ink-soft">
                       Hãy bắt đầu nói, chữ sẽ xuất hiện tại đây theo thời gian
                       thực...{" "}
                       {isActiveMic && (
@@ -1337,9 +1355,9 @@ export function VoiceExpenseWorkbench({
 
             {/* Kéo thả file ghi âm */}
             {!isActiveMic && (
-              <section className="t-fade-up t-stagger-2 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
-                <p className="mb-2.5 text-xs font-semibold text-slate-700">
-                  Hoặc tải lên file ghi âm có sẵn
+              <section className="paper-card p-4">
+                <p className="mb-2.5 text-xs font-semibold text-ink-soft">
+                  Hoặc tải lên bản ghi âm có sẵn
                 </p>
                 <AudioFileDropzone
                   onAudioFileReady={(file, durationMs) => {
@@ -1356,12 +1374,12 @@ export function VoiceExpenseWorkbench({
         )}
 
       {(stage === "idle" || stage === "saved") && mode === "text" && (
-        <section className="t-fade-up t-stagger-1 space-y-3 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+        <section className="paper-card space-y-3 p-5">
           <label
             htmlFor="ai-text-input"
-            className="block text-sm font-semibold text-slate-800"
+            className="font-display block text-lg font-semibold text-ink"
           >
-            Nhập một câu mô tả giao dịch tiếng Việt
+            Gõ một câu về khoản bạn vừa chi hoặc nhận
           </label>
           <textarea
             id="ai-text-input"
@@ -1370,7 +1388,7 @@ export function VoiceExpenseWorkbench({
             value={textInput}
             onChange={(e) => setTextInput(e.target.value)}
             placeholder="Ví dụ: Sáng nay quất ly cafe hết 10 ngàn"
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+            className="field-paper px-3.5 py-2.5 text-sm"
           />
           <div className="flex flex-wrap gap-1.5">
             {QUICK_EXAMPLES.map((example) => (
@@ -1378,7 +1396,7 @@ export function VoiceExpenseWorkbench({
                 key={example}
                 type="button"
                 onClick={() => setTextInput(example)}
-                className="t-press rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800"
+                className="t-press rounded-lg border border-line bg-paper px-2.5 py-1 text-[11px] font-medium text-ink-soft hover:border-moss/40 hover:bg-teal-50 hover:text-moss"
               >
                 {example}
               </button>
@@ -1388,19 +1406,19 @@ export function VoiceExpenseWorkbench({
             id="btn-submit-ai-text"
             type="button"
             onClick={() => void submitTextQuery(textInput)}
-            className="t-press inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-800"
+            className="t-press inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-moss py-2.5 text-sm font-semibold text-paper shadow-[3px_3px_0_rgba(29,27,24,0.16)] hover:bg-moss-deep"
           >
-            <Sparkles className="h-4 w-4" />
-            Phân tích giao dịch
+            <PenLine className="h-4 w-4" />
+            Điền vào phiếu nháp
           </button>
         </section>
       )}
 
       {/* Trình nghe lại tạm thời nếu vừa ghi âm bị lỗi */}
       {stage === "idle" && audioPreviewUrl && (
-        <section className="space-y-2 rounded-2xl border border-slate-200 bg-white p-4">
-          <div className="flex items-center justify-between text-xs text-slate-600">
-            <span className="font-semibold text-slate-800">
+        <section className="paper-card space-y-2 p-4">
+          <div className="flex items-center justify-between text-xs text-ink-soft">
+            <span className="font-semibold text-ink">
               Nghe lại bản ghi gần nhất
             </span>
             {audioMetaLabel && <span>{audioMetaLabel}</span>}
@@ -1408,7 +1426,7 @@ export function VoiceExpenseWorkbench({
           <audio controls src={audioPreviewUrl} className="w-full" />
           {audioTooQuiet && (
             <p className="text-xs text-amber-700">
-              Âm lượng micro hơi nhỏ — hãy nói gần micro hơn hoặc kiểm tra lại
+              Âm lượng micro hơi nhỏ. Hãy nói gần micro hơn hoặc kiểm tra lại
               mức thu âm của thiết bị.
             </p>
           )}
@@ -1421,9 +1439,9 @@ export function VoiceExpenseWorkbench({
           {showLiveBox && (
             <section
               aria-live="polite"
-              className="rounded-2xl border border-teal-200/80 bg-white px-4 py-3 text-sm text-slate-800 shadow-xs"
+              className="paper-card px-4 py-3 text-sm text-ink"
             >
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-teal-700">
+              <p className="mb-1 text-xs font-semibold text-teal-700">
                 Phụ đề bạn vừa nói
               </p>
               <p className="leading-relaxed">
@@ -1431,7 +1449,7 @@ export function VoiceExpenseWorkbench({
               </p>
             </section>
           )}
-          <section className="rounded-2xl border border-teal-200 bg-teal-50/80 p-6 text-center">
+          <section className="paper-card p-6 text-center">
             <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-4 border-teal-200 border-t-teal-700" />
             <p className="t-think text-sm font-semibold">
               <span
@@ -1450,9 +1468,9 @@ export function VoiceExpenseWorkbench({
 
       {/* Kết quả Từ chối ngoài phạm vi (reject) */}
       {stage === "rejected" && currentResult && (
-        <section className="t-fade-up space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-5 shadow-xs">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-800">
-            <AlertTriangle className="h-3.5 w-3.5" />
+        <section className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-5 shadow-xs">
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-amber-900">
+            <AlertTriangle className="h-4 w-4" />
             Không thể tạo bản nháp
           </p>
           <p className="text-sm font-medium text-amber-950">
@@ -1461,8 +1479,8 @@ export function VoiceExpenseWorkbench({
           </p>
 
           {audioPreviewUrl && (
-            <div className="space-y-1 rounded-lg bg-white/80 p-2.5">
-              <div className="flex items-center justify-between text-[11px] text-slate-600">
+            <div className="space-y-1 rounded-lg bg-card/80 p-2.5">
+              <div className="flex items-center justify-between text-[11px] text-ink-soft">
                 <span>Nghe lại bản ghi âm</span>
                 {audioMetaLabel && <span>{audioMetaLabel}</span>}
               </div>
@@ -1483,14 +1501,14 @@ export function VoiceExpenseWorkbench({
                 type="text"
                 value={editableTranscript}
                 onChange={(e) => setEditableTranscript(e.target.value)}
-                className="w-full rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-sm text-slate-900 outline-none focus:border-teal-600"
+                className="w-full rounded-lg border border-amber-300 bg-card px-3 py-1.5 text-sm text-ink outline-none focus:border-moss"
               />
               <button
                 type="button"
                 onClick={() =>
                   void submitTextQuery(editableTranscript, undefined, true)
                 }
-                className="shrink-0 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-800"
+                className="shrink-0 rounded-lg bg-moss px-3 py-1.5 text-xs font-semibold text-paper hover:bg-moss-deep"
               >
                 Phân tích lại
               </button>
@@ -1505,7 +1523,7 @@ export function VoiceExpenseWorkbench({
               revokePreviewUrl();
               setStage("idle");
             }}
-            className="t-press inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-amber-700 py-2.5 text-sm font-semibold text-white hover:bg-amber-800"
+            className="t-press inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-amber-700 py-2.5 text-sm font-semibold text-paper hover:bg-amber-800"
           >
             <RotateCcw className="h-4 w-4" />
             Ghi âm lại
@@ -1515,13 +1533,20 @@ export function VoiceExpenseWorkbench({
 
       {/* Bản nháp & Hỏi làm rõ (Human-in-the-loop — INV-01) */}
       {(stage === "review" || stage === "confirming") && currentResult && (
-        <section className="t-fade-up space-y-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+        <section className="paper-card space-y-4 p-5">
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-              {currentResult.status === "needs_clarification"
-                ? "Cần bạn làm rõ thông tin"
-                : "Bản nháp chờ xác nhận"}
-            </p>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-lg font-semibold text-ink">
+                {currentResult.status === "needs_clarification"
+                  ? "Cần bạn làm rõ thông tin"
+                  : "Phiếu nháp chờ xác nhận"}
+              </h2>
+              <span className="paper-stamp shrink-0 text-vermilion">
+                {currentResult.status === "needs_clarification"
+                  ? "Hỏi thêm"
+                  : "Bản nháp"}
+              </span>
+            </div>
 
             <div className="space-y-1.5">
               <div className="flex gap-2">
@@ -1530,36 +1555,36 @@ export function VoiceExpenseWorkbench({
                   aria-label="Sửa câu nhận dạng"
                   value={editableTranscript}
                   onChange={(e) => setEditableTranscript(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-sm text-slate-800 outline-none focus:border-teal-600 focus:bg-white"
+                  className="w-full rounded-lg border border-line bg-paper px-2.5 py-1.5 text-sm text-ink outline-none focus:border-moss focus:bg-card"
                 />
                 <button
                   type="button"
                   onClick={() =>
                     void submitTextQuery(editableTranscript, undefined, true)
                   }
-                  className="t-press shrink-0 rounded-lg border border-teal-700 px-2.5 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-50"
+                  className="t-press shrink-0 rounded-lg border border-moss/40 px-2.5 py-1.5 text-xs font-semibold text-moss hover:bg-teal-50"
                 >
                   Phân tích lại
                 </button>
               </div>
               {editableTranscript.trim() !== currentResult.transcript.trim() && (
-                <p className="text-[11px] text-teal-700">
-                  Bấm <strong>Phân tích lại</strong> để AI trích xuất lại từ câu
-                  bạn vừa sửa.
+                <p className="text-[11px] text-moss">
+                  Bấm <strong>Phân tích lại</strong> để sổ đọc lại từ câu bạn
+                  vừa sửa.
                 </p>
               )}
             </div>
 
             {audioPreviewUrl && (
-              <div className="space-y-1 rounded-xl border border-slate-200 bg-slate-50 p-2.5">
-                <div className="flex items-center justify-between text-[11px] text-slate-600">
+              <div className="space-y-1 rounded-xl border border-line bg-paper p-2.5">
+                <div className="flex items-center justify-between text-[11px] text-ink-soft">
                   <span className="font-medium">Nghe lại bản ghi âm</span>
                   {audioMetaLabel && <span>{audioMetaLabel}</span>}
                 </div>
                 <audio controls src={audioPreviewUrl} className="w-full" />
                 {audioTooQuiet && (
                   <p className="text-[11px] text-amber-700">
-                    Âm lượng gốc hơi nhỏ — lần sau hãy nói gần micro hơn để
+                    Âm lượng gốc hơi nhỏ. Lần sau hãy nói gần micro hơn để
                     nhận dạng chính xác hơn.
                   </p>
                 )}
@@ -1568,7 +1593,7 @@ export function VoiceExpenseWorkbench({
           </div>
 
           {currentResult.clarificationQuestion && (
-            <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+            <div className="rounded-xl border border-amber-300 border-l-4 border-l-amber-500 bg-amber-50 p-3 text-sm text-amber-950">
               <strong>Cần bổ sung:</strong>{" "}
               {currentResult.clarificationQuestion}
             </div>
@@ -1605,8 +1630,8 @@ export function VoiceExpenseWorkbench({
                         onClick={() => setEditCategoryId(cand.categoryId)}
                         className={`t-press inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition ${
                           editCategoryId === cand.categoryId
-                            ? "bg-teal-700 text-white"
-                            : "border border-orange-300 bg-white text-orange-900 hover:bg-orange-100"
+                            ? "bg-moss text-paper"
+                            : "border border-orange-300 bg-card text-orange-900 hover:bg-orange-100"
                         }`}
                       >
                         <CategoryIconBadge
@@ -1635,7 +1660,7 @@ export function VoiceExpenseWorkbench({
                 className={`t-press rounded-xl border py-2 text-sm font-semibold ${
                   editType === "expense"
                     ? "border-rose-600 bg-rose-50 text-rose-700"
-                    : "border-slate-300 text-slate-600"
+                    : "border-line text-ink-soft"
                 }`}
               >
                 Chi tiêu
@@ -1650,7 +1675,7 @@ export function VoiceExpenseWorkbench({
                 className={`t-press rounded-xl border py-2 text-sm font-semibold ${
                   editType === "income"
                     ? "border-emerald-600 bg-emerald-50 text-emerald-700"
-                    : "border-slate-300 text-slate-600"
+                    : "border-line text-ink-soft"
                 }`}
               >
                 Thu nhập
@@ -1660,7 +1685,7 @@ export function VoiceExpenseWorkbench({
             <div>
               <label
                 htmlFor="draft-amount"
-                className="mb-1 block text-xs font-semibold text-slate-700"
+                className="mb-1 block text-xs font-semibold text-ink"
               >
                 Số tiền (đ)
               </label>
@@ -1672,14 +1697,14 @@ export function VoiceExpenseWorkbench({
             </div>
 
             <div className="space-y-1.5">
-              <span className="block text-xs font-semibold text-slate-700">
+              <span className="block text-xs font-semibold text-ink">
                 Danh mục
               </span>
               <CategorySelector
                 categories={filteredCategories}
                 value={editCategoryId}
                 onChange={setEditCategoryId}
-                ariaLabel="Chọn danh mục cho bản nháp AI"
+                ariaLabel="Chọn danh mục cho phiếu nháp"
               />
             </div>
 
@@ -1687,11 +1712,11 @@ export function VoiceExpenseWorkbench({
               <div className="flex items-center justify-between">
                 <label
                   htmlFor="draft-date"
-                  className="text-xs font-semibold text-slate-700"
+                  className="text-xs font-semibold text-ink"
                 >
                   Ngày giao dịch
                 </label>
-                <label className="flex items-center gap-1.5 text-xs text-slate-600">
+                <label className="flex items-center gap-1.5 text-xs text-ink-soft">
                   <input
                     type="checkbox"
                     checked={editDateStatus === "unknown"}
@@ -1711,7 +1736,7 @@ export function VoiceExpenseWorkbench({
                     type="date"
                     value={editDate}
                     onChange={(e) => setEditDate(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+                    className="field-paper px-3.5 py-2 text-sm"
                   />
                   {editDate && (
                     <p className="text-[11px] font-medium text-teal-700">
@@ -1725,7 +1750,7 @@ export function VoiceExpenseWorkbench({
             <div>
               <label
                 htmlFor="draft-note"
-                className="mb-1 block text-xs font-semibold text-slate-700"
+                className="mb-1 block text-xs font-semibold text-ink"
               >
                 Ghi chú
               </label>
@@ -1735,7 +1760,7 @@ export function VoiceExpenseWorkbench({
                 maxLength={300}
                 value={editNote}
                 onChange={(e) => setEditNote(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+                className="field-paper px-3.5 py-2 text-sm"
               />
             </div>
           </div>
@@ -1752,7 +1777,7 @@ export function VoiceExpenseWorkbench({
                 setStage("idle");
                 setErrorMsg(null);
               }}
-              className="t-press w-1/3 rounded-xl border border-slate-300 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              className="t-press w-1/3 rounded-xl border border-line bg-card py-2.5 text-sm font-semibold text-ink-soft hover:bg-paper-deep disabled:opacity-50"
             >
               Hủy
             </button>
@@ -1760,10 +1785,10 @@ export function VoiceExpenseWorkbench({
               type="button"
               disabled={stage === "confirming"}
               onClick={() => void handleConfirmSave()}
-              className="t-press inline-flex w-2/3 items-center justify-center gap-1.5 rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 disabled:opacity-60"
+              className="t-press inline-flex w-2/3 items-center justify-center gap-1.5 rounded-xl bg-moss py-2.5 text-sm font-semibold text-paper shadow-[3px_3px_0_rgba(29,27,24,0.16)] hover:bg-moss-deep disabled:opacity-60"
             >
               <CheckCircle2 className="h-4 w-4" />
-              {stage === "confirming" ? "Đang lưu..." : "Xác nhận lưu"}
+              {stage === "confirming" ? "Đang ghi..." : "Ghi vào sổ"}
             </button>
           </div>
         </section>
@@ -1771,23 +1796,23 @@ export function VoiceExpenseWorkbench({
 
       {/* Danh sách bản nháp ngoại tuyến (IndexedDB TTL ≤ 24h — chỉ gửi khi người dùng bấm) */}
       {offlineDrafts.length > 0 && (
-        <section className="t-fade-up space-y-2 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-          <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-900">
-            <WifiOff className="h-3.5 w-3.5" />
+        <section className="space-y-2 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+          <h2 className="flex items-center gap-1.5 text-sm font-semibold text-amber-900">
+            <WifiOff className="h-4 w-4" />
             Bản nháp chưa đồng bộ ({offlineDrafts.length})
           </h2>
           <ul className="space-y-2">
             {offlineDrafts.map((item) => (
               <li
                 key={item.requestId}
-                className="t-card-hover rounded-xl border border-amber-200 bg-white p-3 text-sm"
+                className="rounded-xl border border-amber-200 bg-card p-3 text-sm"
               >
-                <p className="text-slate-800">{item.text}</p>
+                <p className="text-ink">{item.text}</p>
                 <div className="mt-2 flex gap-2">
                   <button
                     type="button"
                     onClick={() => void submitTextQuery(item.text, item.requestId)}
-                    className="t-press inline-flex items-center gap-1 rounded-lg bg-teal-700 px-3 py-1 text-xs font-semibold text-white hover:bg-teal-800"
+                    className="t-press inline-flex items-center gap-1 rounded-lg bg-moss px-3 py-1 text-xs font-semibold text-paper hover:bg-moss-deep"
                   >
                     <Send className="h-3 w-3" />
                     Gửi lại
@@ -1798,7 +1823,7 @@ export function VoiceExpenseWorkbench({
                       await deleteOfflineTextDraft(item.requestId);
                       await refreshOfflineDrafts();
                     }}
-                    className="t-press inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                    className="t-press inline-flex items-center gap-1 rounded-lg border border-line px-3 py-1 text-xs font-medium text-ink-soft hover:bg-paper-deep"
                   >
                     <Trash2 className="h-3 w-3" />
                     Xóa

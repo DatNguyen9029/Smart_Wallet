@@ -25,7 +25,7 @@ export function SignOutButton() {
       type="button"
       onClick={handleSignOut}
       disabled={loading}
-      className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
+      className="t-press rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink-soft hover:border-moss/40 hover:bg-paper-deep hover:text-ink disabled:opacity-50"
     >
       {loading ? "Đang thoát..." : "Đăng xuất"}
     </button>

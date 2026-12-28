@@ -30,10 +30,10 @@ export function ToastBanner({
 
   const variantClass =
     toast?.variant === "error"
-      ? "border-rose-200 bg-rose-950 text-rose-50"
+      ? "border-rose-300 bg-rose-900 text-rose-50"
       : toast?.variant === "info"
-        ? "border-sky-200/40 bg-slate-900 text-sky-50"
-        : "border-emerald-300/40 bg-emerald-950 text-emerald-50";
+        ? "border-line bg-ink text-paper"
+        : "border-moss-deep bg-moss text-paper";
 
   const Icon =
     toast?.variant === "error"
@@ -60,7 +60,7 @@ export function ToastBanner({
             type="button"
             onClick={onDismiss}
             aria-label="Đóng thông báo"
-            className="shrink-0 rounded-full p-1 opacity-75 hover:bg-white/15 hover:opacity-100"
+            className="shrink-0 rounded-full p-1 opacity-75 hover:bg-card/15 hover:opacity-100"
           >
             <X className="h-3.5 w-3.5" />
           </button>

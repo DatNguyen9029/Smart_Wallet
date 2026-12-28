@@ -5,7 +5,7 @@
  * - KHÔNG tự động gửi lại request khi mạng trở lại.
  */
 
-const CACHE_NAME = "smart-wallet-shell-v1";
+const CACHE_NAME = "smart-wallet-shell-v2";
 const STATIC_SHELL_PATHS = [
   "/offline",
   "/manifest.webmanifest",

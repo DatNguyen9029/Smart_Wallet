@@ -240,7 +240,7 @@ export function AdminConsole() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-line pb-3">
         {(
           [
             ["logs", `Nhật ký AI (${stats.total})`],
@@ -255,8 +255,8 @@ export function AdminConsole() {
             onClick={() => setTab(key)}
             className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
               tab === key
-                ? "bg-teal-700 text-white"
-                : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                ? "bg-moss text-paper"
+                : "border border-line bg-card text-ink-soft hover:bg-paper-deep"
             }`}
           >
             {label}
@@ -265,12 +265,12 @@ export function AdminConsole() {
       </div>
 
       {errorMsg && (
-        <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <p className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
           {errorMsg}
         </p>
       )}
       {infoMsg && (
-        <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+        <p className="rounded-xl border border-moss/25 bg-teal-50 p-3 text-sm text-moss-deep">
           {infoMsg}
         </p>
       )}
@@ -278,35 +278,35 @@ export function AdminConsole() {
       {tab === "logs" && (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-            <div className="rounded-xl border border-slate-200 bg-white p-3">
-              <p className="text-xs text-slate-500">Tổng lượt</p>
-              <p className="text-lg font-bold">{stats.total}</p>
+            <div className="paper-card p-3">
+              <p className="text-xs font-medium text-ink-soft">Tổng lượt</p>
+              <p className="font-display mt-0.5 text-xl font-semibold text-ink">{stats.total}</p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-3">
-              <p className="text-xs text-slate-500">Lỗi kỹ thuật</p>
-              <p className="text-lg font-bold text-rose-700">
+            <div className="paper-card p-3">
+              <p className="text-xs font-medium text-ink-soft">Lỗi kỹ thuật</p>
+              <p className="font-display mt-0.5 text-xl font-semibold text-rose-700">
                 {stats.failedCount}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-3">
-              <p className="text-xs text-slate-500">Xung đột map</p>
-              <p className="text-lg font-bold text-amber-700">
+            <div className="paper-card p-3">
+              <p className="text-xs font-medium text-ink-soft">Xung đột mapping</p>
+              <p className="font-display mt-0.5 text-xl font-semibold text-amber-700">
                 {stats.conflictCount}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-3">
-              <p className="text-xs text-slate-500">Latency p50</p>
-              <p className="text-lg font-bold">{stats.p50LatencyMs} ms</p>
+            <div className="paper-card p-3">
+              <p className="text-xs font-medium text-ink-soft">Độ trễ p50</p>
+              <p className="font-display mt-0.5 text-xl font-semibold text-ink">{stats.p50LatencyMs} ms</p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-3">
-              <p className="text-xs text-slate-500">Latency p95</p>
-              <p className="text-lg font-bold">{stats.p95LatencyMs} ms</p>
+            <div className="paper-card p-3">
+              <p className="text-xs font-medium text-ink-soft">Độ trễ p95</p>
+              <p className="font-display mt-0.5 text-xl font-semibold text-ink">{stats.p95LatencyMs} ms</p>
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <div className="paper-card overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+              <thead className="border-b border-line bg-paper-deep/50 text-ink-soft">
                 <tr>
                   <th className="px-3 py-2">Thời gian</th>
                   <th className="px-3 py-2">Mode</th>
@@ -317,10 +317,10 @@ export function AdminConsole() {
                   <th className="px-3 py-2">Latency</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line/70">
                 {logs.map((l) => (
                   <tr key={l.id}>
-                    <td className="px-3 py-2 whitespace-nowrap text-slate-600">
+                    <td className="px-3 py-2 whitespace-nowrap text-ink-soft">
                       {new Date(l.created_at).toLocaleString("vi-VN")}
                     </td>
                     <td className="px-3 py-2">{l.input_mode}</td>
@@ -351,7 +351,7 @@ export function AdminConsole() {
         <div className="space-y-4">
           <form
             onSubmit={handleCreateUser}
-            className="grid gap-2 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-4"
+            className="paper-card grid gap-2 p-4 sm:grid-cols-4"
           >
             <input
               type="email"
@@ -359,7 +359,7 @@ export function AdminConsole() {
               placeholder="email@demo.local"
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="field-paper px-3 py-2 text-sm"
             />
             <input
               type="password"
@@ -368,29 +368,29 @@ export function AdminConsole() {
               placeholder="Mật khẩu (>=6 ký tự)"
               value={newPass}
               onChange={(e) => setNewPass(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="field-paper px-3 py-2 text-sm"
             />
             <select
               value={newRole}
               onChange={(e) =>
                 setNewRole(e.target.value === "admin" ? "admin" : "user")
               }
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="field-paper px-3 py-2 text-sm"
             >
               <option value="user">user</option>
               <option value="admin">admin</option>
             </select>
             <button
               type="submit"
-              className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+              className="t-press rounded-xl bg-moss px-4 py-2 text-sm font-semibold text-paper shadow-[2px_2px_0_rgba(29,27,24,0.14)] hover:bg-moss-deep"
             >
               Tạo tài khoản
             </button>
           </form>
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <div className="paper-card overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs text-slate-600">
+              <thead className="border-b border-line bg-paper-deep/50 text-xs text-ink-soft">
                 <tr>
                   <th className="px-4 py-2">Email</th>
                   <th className="px-4 py-2">Vai trò</th>
@@ -398,7 +398,7 @@ export function AdminConsole() {
                   <th className="px-4 py-2 text-right">Thao tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line/70">
                 {users.map((u) => (
                   <tr key={u.id}>
                     <td className="px-4 py-2 font-medium">{u.email}</td>
@@ -410,7 +410,7 @@ export function AdminConsole() {
                       <button
                         type="button"
                         onClick={() => void handleToggleRole(u)}
-                        className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium hover:bg-slate-100"
+                        className="rounded-lg border border-line px-2.5 py-1 text-xs font-medium hover:bg-paper-deep"
                       >
                         Đổi sang {u.role === "admin" ? "user" : "admin"}
                       </button>
@@ -427,7 +427,7 @@ export function AdminConsole() {
         <div className="space-y-4">
           <form
             onSubmit={handleCreateCategory}
-            className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
+            className="paper-card space-y-3 p-4"
           >
             <div className="flex flex-wrap gap-2">
               <input
@@ -436,21 +436,21 @@ export function AdminConsole() {
                 placeholder="Tên danh mục mặc định"
                 value={newCatName}
                 onChange={(e) => setNewCatName(e.target.value)}
-                className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                className="field-paper flex-1 px-3 py-2 text-sm"
               />
               <select
                 value={newCatType}
                 onChange={(e) =>
                   setNewCatType(e.target.value === "income" ? "income" : "expense")
                 }
-                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="field-paper px-3 py-2 text-sm"
               >
                 <option value="expense">expense</option>
                 <option value="income">income</option>
               </select>
               <button
                 type="submit"
-                className="t-press rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+                className="t-press rounded-xl bg-moss px-4 py-2 text-sm font-semibold text-paper shadow-[2px_2px_0_rgba(29,27,24,0.14)] hover:bg-moss-deep"
               >
                 Thêm mặc định
               </button>
@@ -468,7 +468,7 @@ export function AdminConsole() {
             {categories.map((c) => (
               <li
                 key={c.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm shadow-xs"
+                className="paper-card flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   <CategoryIconBadge
@@ -477,7 +477,7 @@ export function AdminConsole() {
                     categoryType={c.type}
                     size="sm"
                   />
-                  <span className="truncate font-semibold text-slate-900">
+                  <span className="truncate font-semibold text-ink">
                     {c.name}
                   </span>
                 </span>
@@ -500,7 +500,7 @@ export function AdminConsole() {
         <div className="space-y-4">
           <form
             onSubmit={handleCreateMapping}
-            className="grid gap-2 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-4"
+            className="paper-card grid gap-2 p-4 sm:grid-cols-4"
           >
             <select
               value={newMapType}
@@ -509,7 +509,7 @@ export function AdminConsole() {
                   e.target.value === "keyword" ? "keyword" : "merchant"
                 )
               }
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="field-paper px-3 py-2 text-sm"
             >
               <option value="merchant">merchant</option>
               <option value="keyword">keyword</option>
@@ -520,12 +520,12 @@ export function AdminConsole() {
               placeholder="Từ khóa / Thương hiệu"
               value={newMapPattern}
               onChange={(e) => setNewMapPattern(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="field-paper px-3 py-2 text-sm"
             />
             <select
               value={newMapCatId}
               onChange={(e) => setNewMapCatId(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="field-paper px-3 py-2 text-sm"
             >
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -535,14 +535,14 @@ export function AdminConsole() {
             </select>
             <button
               type="submit"
-              className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+              className="t-press rounded-xl bg-moss px-4 py-2 text-sm font-semibold text-paper shadow-[2px_2px_0_rgba(29,27,24,0.14)] hover:bg-moss-deep"
             >
               Thêm quy tắc
             </button>
           </form>
 
           {conflicts.length > 0 && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+            <div className="paper-inset rounded-2xl p-3 text-xs text-amber-900">
               <strong>Ca phát sinh cờ xung đột gần đây ({conflicts.length}):</strong>{" "}
               {conflicts
                 .slice(0, 5)
@@ -555,16 +555,16 @@ export function AdminConsole() {
             {mappings.map((m) => (
               <div
                 key={m.id}
-                className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs"
+                className="paper-card flex items-center justify-between px-3 py-2 text-xs"
               >
                 <span>
-                  <strong className="uppercase text-slate-500">
+                  <strong className="text-ink-soft">
                     {m.match_type}
                   </strong>{" "}
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-semibold text-ink">
                     {m.pattern}
                   </span>{" "}
-                  → <span className="text-teal-800">{m.category_name}</span>
+                  → <span className="text-moss">{m.category_name}</span>
                 </span>
               </div>
             ))}

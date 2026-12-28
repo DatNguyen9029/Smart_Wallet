@@ -5,7 +5,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   Download,
-  ListOrdered,
   Mic,
   Pencil,
   Plus,
@@ -26,6 +25,7 @@ import {
   parseVndInput,
 } from "@/lib/format/currency";
 import { formatVnDateWithWeekday } from "@/lib/format/date";
+import { formatMonthKeyLabel } from "@/lib/personalization/local-profile";
 
 export interface CategoryOption {
   id: string;
@@ -310,10 +310,7 @@ export function TransactionsManager({
     const iconKey = tx.category_icon ?? matchedCat?.icon ?? null;
 
     return (
-      <li
-        key={tx.id}
-        className="t-card-hover rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs"
-      >
+      <li key={tx.id} className="paper-card p-3.5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-start gap-2.5">
             <CategoryIconBadge
@@ -323,20 +320,21 @@ export function TransactionsManager({
               size="md"
             />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-slate-900">
+              <p className="truncate text-sm font-semibold text-ink">
                 {tx.note || tx.category_name}
               </p>
-              <p className="mt-0.5 text-[11px] text-slate-500">
-                <span className="font-medium text-slate-700">
+              <p className="mt-0.5 text-[11px] text-ink-soft">
+                <span className="font-medium text-ink-soft">
                   {tx.category_name}
-                </span>{" "}
-                · {SOURCE_LABELS[tx.input_source] ?? tx.input_source}
-                {tx.date_status === "unknown" && " · Chưa rõ ngày"}
+                </span>
+                {", "}
+                {SOURCE_LABELS[tx.input_source] ?? tx.input_source}
+                {tx.date_status === "unknown" && ", chưa rõ ngày"}
               </p>
             </div>
           </div>
           <p
-            className={`shrink-0 text-sm font-bold tabular-nums ${
+            className={`font-display shrink-0 text-base font-semibold tabular-nums ${
               isIncome ? "text-emerald-700" : "text-rose-700"
             }`}
           >
@@ -345,11 +343,11 @@ export function TransactionsManager({
           </p>
         </div>
 
-        <div className="mt-2.5 flex items-center justify-end gap-2 border-t border-slate-100 pt-2">
+        <div className="mt-2.5 flex items-center justify-end gap-2 border-t border-line/80 pt-2">
           <button
             type="button"
             onClick={() => openEditForm(tx)}
-            className="t-press inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+            className="t-press inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-xs font-medium text-ink-soft hover:bg-paper-deep"
           >
             <Pencil className="h-3 w-3" />
             Sửa
@@ -359,14 +357,14 @@ export function TransactionsManager({
               <button
                 type="button"
                 onClick={() => void handleDelete(tx.id)}
-                className="t-press rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-700"
+                className="t-press rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-paper hover:bg-rose-700"
               >
                 Xác nhận xóa
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmDeleteId(null)}
-                className="t-press rounded-lg px-2 py-1 text-xs text-slate-500 hover:text-slate-800"
+                className="t-press rounded-lg px-2 py-1 text-xs text-ink-soft hover:text-ink"
               >
                 Hủy
               </button>
@@ -388,14 +386,13 @@ export function TransactionsManager({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-end justify-between gap-2">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold text-slate-900">
-            <ListOrdered className="h-5 w-5 text-teal-700" />
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">
             Giao dịch
           </h1>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Nhóm theo ngày, lọc nhanh &amp; xuất báo cáo CSV.
+          <p className="mt-0.5 text-xs text-ink-soft">
+            Nhóm theo ngày, lọc nhanh và xuất CSV khi cần.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -404,7 +401,7 @@ export function TransactionsManager({
             type="button"
             onClick={() => setExportOpen(true)}
             aria-label="Xuất file CSV"
-            className="t-press inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 shadow-xs hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800"
+            className="t-press inline-flex items-center gap-1 rounded-xl border border-line bg-card px-2.5 py-2 text-xs font-semibold text-ink-soft shadow-xs hover:border-moss/30 hover:bg-teal-50 hover:text-moss"
           >
             <Download className="h-3.5 w-3.5" />
             CSV
@@ -413,7 +410,7 @@ export function TransactionsManager({
             id="btn-add-transaction"
             type="button"
             onClick={openCreateForm}
-            className="t-press inline-flex items-center gap-1 rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white shadow-xs hover:bg-teal-800"
+            className="t-press inline-flex items-center gap-1 rounded-xl bg-moss px-3 py-2 text-xs font-semibold text-paper shadow-[2px_2px_0_rgba(29,27,24,0.14)] hover:bg-moss-deep"
           >
             <Plus className="h-3.5 w-3.5" />
             Thêm tay
@@ -422,7 +419,7 @@ export function TransactionsManager({
       </div>
 
       {/* Bộ lọc gọn */}
-      <section className="t-fade-up t-stagger-1 space-y-2.5 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs">
+      <section className="paper-card space-y-2.5 p-3.5">
         <SlidingTabs
           size="sm"
           ariaLabel="Lọc nhanh loại giao dịch"
@@ -441,7 +438,7 @@ export function TransactionsManager({
             aria-label="Chọn tháng"
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 outline-none focus:border-teal-600"
+            className="field-paper px-2.5 py-1.5 text-xs font-medium"
           />
           <select
             aria-label="Lọc trạng thái ngày"
@@ -455,7 +452,7 @@ export function TransactionsManager({
                     : "all"
               )
             }
-            className="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 outline-none focus:border-teal-600"
+            className="field-paper px-2.5 py-1.5 text-xs font-medium"
           >
             <option value="all">Mọi trạng thái ngày</option>
             <option value="exact">Ngày chính xác</option>
@@ -467,7 +464,7 @@ export function TransactionsManager({
           aria-label="Lọc danh mục"
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 outline-none focus:border-teal-600"
+          className="field-paper px-2.5 py-1.5 text-xs font-medium"
         >
           <option value="all">Mọi danh mục</option>
           {categories.map((c) => (
@@ -478,21 +475,21 @@ export function TransactionsManager({
         </select>
 
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
           <input
             id="tx-search-input"
             type="search"
             placeholder="Tìm theo ghi chú hoặc danh mục..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-9 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+            className="field-paper py-2 pr-9 pl-9 text-sm"
           />
           {query && (
             <button
               type="button"
               aria-label="Xóa từ khóa tìm kiếm"
               onClick={() => setQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink-soft hover:bg-paper-deep hover:text-ink-soft"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -522,48 +519,51 @@ export function TransactionsManager({
         </div>
       ) : (
         <>
-          <section className="t-fade-up t-stagger-2 grid grid-cols-3 gap-2">
-            <div className="t-card-hover rounded-xl border border-emerald-200/80 bg-emerald-50 p-2.5 text-center">
-              <p className="text-[10px] font-medium text-emerald-800">Thu</p>
-              <p className="text-xs font-bold tabular-nums text-emerald-900">
+          <section className="paper-card grid grid-cols-3 divide-x divide-line/80">
+            <div className="px-3 py-2.5">
+              <p className="text-[11px] font-medium text-ink-soft">Thu</p>
+              <p className="font-display mt-0.5 text-sm font-semibold tabular-nums text-emerald-700">
                 +{formatVnd(exactIncomeTotal)}
               </p>
             </div>
-            <div className="t-card-hover rounded-xl border border-rose-200/80 bg-rose-50 p-2.5 text-center">
-              <p className="text-[10px] font-medium text-rose-800">Chi</p>
-              <p className="text-xs font-bold tabular-nums text-rose-900">
+            <div className="px-3 py-2.5">
+              <p className="text-[11px] font-medium text-ink-soft">Chi</p>
+              <p className="font-display mt-0.5 text-sm font-semibold tabular-nums text-rose-700">
                 -{formatVnd(exactExpenseTotal)}
               </p>
             </div>
-            <div className="t-card-hover rounded-xl border border-slate-200/90 bg-white p-2.5 text-center">
-              <p className="text-[10px] font-medium text-slate-600">Dư</p>
-              <p className="text-xs font-bold tabular-nums text-slate-900">
+            <div className="px-3 py-2.5">
+              <p className="text-[11px] font-medium text-ink-soft">Dư</p>
+              <p className="font-display mt-0.5 text-sm font-semibold tabular-nums text-ink">
                 {formatVnd(exactIncomeTotal - exactExpenseTotal)}
               </p>
             </div>
           </section>
 
-          <section className="t-fade-up t-stagger-3 space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Trong tháng {month} ({exactRows.length})
+          <section className="space-y-3">
+            <h2 className="font-display px-1 text-lg font-semibold text-ink">
+              {month ? `Trong ${formatMonthKeyLabel(month)}` : "Trong tháng"}
+              <span className="ml-1.5 text-sm font-normal text-ink-soft">
+                ({exactRows.length} giao dịch)
+              </span>
             </h2>
             {groupedExactRows.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center">
-                <p className="text-sm font-medium text-slate-700">
+              <div className="rounded-2xl border border-dashed border-line bg-card/70 p-6 text-center">
+                <p className="text-sm font-medium text-ink-soft">
                   Chưa có giao dịch có ngày chính xác trong tháng này.
                 </p>
                 <div className="mt-3 flex justify-center gap-2">
                   <Link
                     href="/app/voice"
-                    className="t-press inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-800"
+                    className="t-press inline-flex items-center gap-1.5 rounded-xl bg-moss px-3.5 py-2 text-xs font-semibold text-paper hover:bg-moss-deep"
                   >
                     <Mic className="h-3.5 w-3.5" />
-                    Nói AI ngay
+                    Ghi chép ngay
                   </Link>
                   <button
                     type="button"
                     onClick={openCreateForm}
-                    className="t-press inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="t-press inline-flex items-center gap-1 rounded-xl border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink-soft hover:bg-paper-deep/50"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Thêm tay
@@ -575,7 +575,7 @@ export function TransactionsManager({
                 {groupedExactRows.map((group) => (
                   <div key={group.date} className="space-y-2">
                     <div className="flex items-center justify-between gap-2 px-1 text-[11px] font-semibold">
-                      <span className="text-slate-600">
+                      <span className="text-ink-soft">
                         {formatVnDateWithWeekday(group.date)}
                       </span>
                       <span className="flex items-center gap-2 tabular-nums">
@@ -599,10 +599,10 @@ export function TransactionsManager({
           </section>
 
           {unknownRows.length > 0 && (
-            <section className="t-fade-up space-y-2 rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5">
-              <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-900">
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
-                Chưa xác định ngày ({unknownRows.length}) — Không cộng vào tổng
+            <section className="space-y-2 rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5">
+              <h2 className="flex items-center gap-1.5 text-sm font-semibold text-amber-900">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
+                Chưa xác định ngày ({unknownRows.length}), không cộng vào tổng
                 tháng
               </h2>
               <ul className="space-y-2">{unknownRows.map(renderRow)}</ul>
@@ -628,7 +628,7 @@ export function TransactionsManager({
                 setShowForm(false);
                 setEditingId(null);
               }}
-              className="t-press w-1/3 rounded-xl border border-slate-300 bg-white py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+              className="t-press w-1/3 rounded-xl border border-line bg-card py-2.5 text-sm font-semibold text-ink-soft hover:bg-paper-deep"
             >
               Đóng
             </button>
@@ -636,7 +636,7 @@ export function TransactionsManager({
               type="submit"
               form="tx-sheet-form"
               disabled={saving}
-              className="t-press w-2/3 rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-teal-800 disabled:opacity-60"
+              className="t-press w-2/3 rounded-xl bg-moss py-2.5 text-sm font-semibold text-paper shadow-xs hover:bg-moss-deep disabled:opacity-60"
             >
               {saving ? "Đang lưu..." : editingId ? "Cập nhật" : "Lưu giao dịch"}
             </button>
@@ -668,7 +668,7 @@ export function TransactionsManager({
               className={`t-press rounded-xl border py-2 text-xs font-semibold ${
                 formType === "expense"
                   ? "border-rose-600 bg-rose-50 text-rose-700"
-                  : "border-slate-300 bg-white text-slate-600"
+                  : "border-line bg-card text-ink-soft"
               }`}
             >
               Chi tiêu
@@ -683,7 +683,7 @@ export function TransactionsManager({
               className={`t-press rounded-xl border py-2 text-xs font-semibold ${
                 formType === "income"
                   ? "border-emerald-600 bg-emerald-50 text-emerald-700"
-                  : "border-slate-300 bg-white text-slate-600"
+                  : "border-line bg-card text-ink-soft"
               }`}
             >
               Thu nhập
@@ -693,7 +693,7 @@ export function TransactionsManager({
           <div className="space-y-1.5">
             <label
               htmlFor="tx-amount"
-              className="block text-xs font-semibold text-slate-700"
+              className="block text-xs font-semibold text-ink-soft"
             >
               Số tiền (đ)
             </label>
@@ -706,7 +706,7 @@ export function TransactionsManager({
           </div>
 
           <div className="space-y-1.5">
-            <span className="block text-xs font-semibold text-slate-700">
+            <span className="block text-xs font-semibold text-ink-soft">
               Danh mục
             </span>
             <CategorySelector
@@ -718,7 +718,7 @@ export function TransactionsManager({
           </div>
 
           <div className="space-y-1.5">
-            <label className="flex items-center gap-1.5 text-xs text-slate-700">
+            <label className="flex items-center gap-1.5 text-xs text-ink-soft">
               <input
                 type="checkbox"
                 checked={formDateStatus === "unknown"}
@@ -735,10 +735,10 @@ export function TransactionsManager({
                   value={formDate}
                   max={todayVn}
                   onChange={(e) => setFormDate(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="field-paper px-3 py-2 text-sm"
                 />
                 {formDate && (
-                  <p className="text-[11px] font-medium text-teal-700">
+                  <p className="text-[11px] font-medium text-moss">
                     {formatVnDateWithWeekday(formDate)}
                   </p>
                 )}
@@ -752,7 +752,7 @@ export function TransactionsManager({
             placeholder="Ghi chú ngắn gọn"
             value={formNote}
             onChange={(e) => setFormNote(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="field-paper px-3 py-2 text-sm"
           />
         </form>
       </DraggableBottomSheet>

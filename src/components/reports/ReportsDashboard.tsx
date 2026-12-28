@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { CsvExportSheet } from "@/components/reports/CsvExportSheet";
 import { formatVnd } from "@/lib/format/currency";
+import { formatMonthKeyLabel } from "@/lib/personalization/local-profile";
 import type {
   CategoryBreakdownItem,
   DailySeriesItem,
@@ -56,10 +57,10 @@ interface MonthlyReportSummary {
 function ReportsSkeleton() {
   return (
     <div className="space-y-4">
-      <div className="t-skeleton h-32 w-full rounded-2xl" />
+      <div className="t-skeleton h-36 w-full rounded-[1.35rem]" />
       <div className="grid grid-cols-2 gap-3">
-        <div className="t-skeleton h-20 rounded-2xl" />
-        <div className="t-skeleton h-20 rounded-2xl" />
+        <div className="t-skeleton h-24 rounded-2xl" />
+        <div className="t-skeleton h-24 rounded-2xl" />
       </div>
       <div className="t-skeleton h-72 w-full rounded-2xl" />
       <div className="t-skeleton h-64 w-full rounded-2xl" />
@@ -115,21 +116,23 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-end justify-between gap-2">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Báo cáo tháng</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">
+            Tờ báo cáo tháng
+          </h1>
+          <p className="mt-0.5 text-xs text-ink-soft">
             Chỉ cộng giao dịch có ngày chính xác.
           </p>
         </div>
-        <label className="t-press inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 shadow-xs">
-          <Calendar className="h-3.5 w-3.5 text-teal-700" />
+        <label className="t-press inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1.5 text-xs font-medium text-ink-soft shadow-xs">
+          <Calendar className="h-3.5 w-3.5 text-moss" />
           <input
             type="month"
             aria-label="Chọn tháng báo cáo"
             value={month}
             onChange={(e) => handleMonthChange(e.target.value)}
-            className="bg-transparent text-xs font-semibold outline-none"
+            className="bg-transparent text-xs font-semibold text-ink outline-none"
           />
         </label>
       </div>
@@ -152,21 +155,24 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
               loading ? "opacity-60" : "opacity-100"
             }`}
           >
-            {/* Hero Net Balance Card */}
-            <section className="t-fade-up t-stagger-1 relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-teal-950 to-teal-800 p-5 text-white shadow-md shadow-slate-900/15">
-              <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-teal-400/20 blur-2xl" />
+            {/* Hero Net Balance */}
+            <section className="paper-dashboard relative overflow-hidden rounded-[1.35rem] p-5">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-14 -right-12 h-40 w-40 rounded-full border border-paper/15"
+              />
               <div className="relative flex items-start justify-between gap-3">
-                <div>
+                <div className="min-w-0">
                   <p className="inline-flex items-center gap-1.5 text-xs font-medium text-teal-100">
                     <Wallet className="h-3.5 w-3.5" />
-                    Chênh lệch ròng tháng {report.monthKey}
+                    Chênh lệch {formatMonthKeyLabel(report.monthKey)}
                   </p>
-                  <p className="mt-1.5 text-2xl font-extrabold tracking-tight tabular-nums">
+                  <p className="font-display mt-2 text-[2.2rem] leading-none font-medium tracking-tight tabular-nums text-paper">
                     {report.netVnd >= 0 ? "+" : ""}
                     {formatVnd(report.netVnd)}
                   </p>
                 </div>
-                <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-teal-50 backdrop-blur-sm">
+                <span className="shrink-0 rounded-full border border-paper/25 px-2.5 py-1 text-[11px] font-semibold text-paper">
                   {report.exactCount} giao dịch
                 </span>
               </div>
@@ -180,14 +186,14 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
                       : "Chưa có thu nhập"}
                   </span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-white/15">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-paper/15">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ease-out ${
                       expenseRatio >= 100
-                        ? "bg-rose-400"
+                        ? "bg-rose-300"
                         : expenseRatio >= 80
                           ? "bg-amber-300"
-                          : "bg-emerald-400"
+                          : "bg-emerald-300"
                     }`}
                     style={{ width: `${expenseRatio}%` }}
                   />
@@ -196,26 +202,26 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
             </section>
 
             {/* KPI Cards: Income & Expense */}
-            <section className="t-fade-up t-stagger-2 grid grid-cols-2 gap-3">
-              <div className="t-card-hover rounded-2xl border border-emerald-200/80 bg-white p-3.5 shadow-xs">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-medium text-slate-600">Tổng thu</p>
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+            <section className="grid grid-cols-2 gap-3">
+              <div className="paper-card p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-medium text-ink-soft">Tổng thu</p>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
                     <TrendingUp className="h-4 w-4" />
                   </span>
                 </div>
-                <p className="mt-2 text-base font-bold tabular-nums text-emerald-700">
+                <p className="font-display mt-2 text-xl font-semibold tabular-nums text-emerald-700">
                   {formatVnd(report.totalIncomeVnd)}
                 </p>
               </div>
-              <div className="t-card-hover rounded-2xl border border-rose-200/80 bg-white p-3.5 shadow-xs">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-medium text-slate-600">Tổng chi</p>
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
+              <div className="paper-card p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-medium text-ink-soft">Tổng chi</p>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-rose-700">
                     <TrendingDown className="h-4 w-4" />
                   </span>
                 </div>
-                <p className="mt-2 text-base font-bold tabular-nums text-rose-700">
+                <p className="font-display mt-2 text-xl font-semibold tabular-nums text-rose-700">
                   {formatVnd(report.totalExpenseVnd)}
                 </p>
               </div>
@@ -223,31 +229,31 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
 
             {/* INV-03: Unknown date isolated block */}
             {report.unknownCount > 0 && (
-              <section className="t-fade-up flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <section className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                 <div>
                   <strong>
                     Giao dịch chưa xác định ngày ({report.unknownCount}):
                   </strong>{" "}
-                  Chi {formatVnd(report.unknownExpenseVnd)} · Thu{" "}
-                  {formatVnd(report.unknownIncomeVnd)} —{" "}
+                  chi {formatVnd(report.unknownExpenseVnd)}, thu{" "}
+                  {formatVnd(report.unknownIncomeVnd)}. Các khoản này{" "}
                   <em>không cộng vào tổng tháng ở trên</em>.
                 </div>
               </section>
             )}
 
-            {/* Chart 1: Rounded Donut by Category */}
-            <section className="t-fade-up t-stagger-3 t-card-hover space-y-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
+            {/* Chart 1: Donut by Category */}
+            <section className="paper-card space-y-3 p-4">
               <div>
-                <h2 className="text-sm font-bold text-slate-900">
+                <h2 className="font-display text-lg font-semibold text-ink">
                   Chi tiêu theo danh mục
                 </h2>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-ink-soft">
                   Phân bổ tỷ trọng các khoản chi có ngày chính xác
                 </p>
               </div>
               {report.expenseByCategory.length === 0 ? (
-                <p className="rounded-xl bg-slate-50 py-8 text-center text-xs text-slate-500">
+                <p className="rounded-xl bg-paper-deep/60 py-8 text-center text-xs text-ink-soft">
                   Chưa có khoản chi nào có ngày chính xác trong tháng này.
                 </p>
               ) : (
@@ -260,29 +266,29 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
             </section>
 
             {/* Chart 2: Area / Bar Daily Cashflow */}
-            <section className="t-fade-up t-stagger-4 t-card-hover space-y-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
+            <section className="paper-card space-y-3 p-4">
               <div>
-                <h2 className="text-sm font-bold text-slate-900">
+                <h2 className="font-display text-lg font-semibold text-ink">
                   Biến động thu/chi theo ngày
                 </h2>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-ink-soft">
                   Chuyển đổi giữa biểu đồ miền và biểu đồ cột
                 </p>
               </div>
               <DailyCashflowChart data={report.dailySeries} />
             </section>
 
-            {/* Accounting-grade CSV Export Card */}
-            <section className="t-fade-up t-card-hover flex items-center justify-between gap-3 rounded-2xl border border-teal-200/90 bg-teal-50/70 p-4 shadow-xs">
+            {/* CSV Export — phiếu rời */}
+            <section className="flex items-center justify-between gap-3 rounded-[1.1rem] border border-dashed border-moss/40 bg-card p-4 shadow-xs">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-teal-700 ring-1 ring-inset ring-teal-200">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-paper-deep text-moss ring-1 ring-inset ring-line">
                   <FileSpreadsheet className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-slate-900">
+                  <p className="font-display text-base font-semibold text-ink">
                     Xuất báo cáo CSV
                   </p>
-                  <p className="truncate text-[11px] text-slate-600">
+                  <p className="truncate text-[11px] text-ink-soft">
                     Tổng hợp thu chi, phân bổ theo danh mục và chi tiết giao
                     dịch.
                   </p>
@@ -292,7 +298,7 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
                 id="btn-open-csv-export"
                 type="button"
                 onClick={() => setExportOpen(true)}
-                className="t-press inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-teal-800"
+                className="t-press inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-moss px-3.5 py-2 text-xs font-semibold text-paper shadow-[3px_3px_0_rgba(29,27,24,0.16)] hover:bg-moss-deep"
               >
                 <Download className="h-3.5 w-3.5" />
                 Xuất CSV

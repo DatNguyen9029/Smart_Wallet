@@ -25,7 +25,7 @@ export function AnimatedSuccessCheck({
 
   return (
     <span
-      className={`t-success-check inline-flex items-center justify-center rounded-full bg-emerald-100 text-emerald-700 ${className}`}
+      className={`t-success-check inline-flex items-center justify-center rounded-full bg-teal-100 text-moss ${className}`}
       data-state={active ? "in" : "out"}
       style={{ width: size, height: size }}
       aria-hidden="true"

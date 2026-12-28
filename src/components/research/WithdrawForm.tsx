@@ -65,12 +65,12 @@ export function WithdrawForm() {
   return (
     <form
       onSubmit={handleWithdraw}
-      className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+      className="paper-card space-y-4 p-6"
     >
       <div>
         <label
           htmlFor="withdraw-code"
-          className="mb-1.5 block text-sm font-semibold text-slate-800"
+          className="mb-1.5 block text-sm font-semibold text-ink"
         >
           Nhập Mã rút lui của bạn
         </label>
@@ -81,7 +81,7 @@ export function WithdrawForm() {
           placeholder="W-XXXX-XXXX"
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
-          className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-center font-mono text-base font-bold uppercase tracking-widest text-slate-900"
+          className="field-paper px-3.5 py-2.5 text-center font-mono text-base font-bold tracking-widest uppercase"
         />
       </div>
 
@@ -91,7 +91,7 @@ export function WithdrawForm() {
         </p>
       )}
       {resultMsg && (
-        <p className="rounded-xl border border-teal-200 bg-teal-50 p-3 text-sm text-teal-900">
+        <p className="rounded-xl border border-moss/25 bg-teal-50 p-3 text-sm text-moss-deep">
           {resultMsg}
         </p>
       )}
@@ -101,14 +101,14 @@ export function WithdrawForm() {
           type="button"
           disabled={busy || !code.trim()}
           onClick={() => void handleCheckStatus()}
-          className="w-1/2 rounded-xl border border-slate-300 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+          className="w-1/2 rounded-xl border border-line py-2.5 text-sm font-semibold text-ink-soft hover:bg-paper-deep disabled:opacity-50"
         >
           Tra cứu trạng thái
         </button>
         <button
           type="submit"
           disabled={busy || !code.trim()}
-          className="w-1/2 rounded-xl bg-red-600 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+          className="w-1/2 rounded-xl bg-vermilion py-2.5 text-sm font-semibold text-paper hover:bg-rose-800 disabled:opacity-50"
         >
           Yêu cầu xóa dữ liệu
         </button>

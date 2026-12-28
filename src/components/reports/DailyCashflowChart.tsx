@@ -16,6 +16,10 @@ import { SlidingTabs } from "@/components/ui/SlidingTabs";
 import { formatVnd } from "@/lib/format/currency";
 import { formatVnDateWithWeekday } from "@/lib/format/date";
 import {
+  CHART_GRID_COLOR,
+  CHART_TICK_COLOR,
+  EXPENSE_CHART_COLOR,
+  INCOME_CHART_COLOR,
   formatShortVndAxis,
   type DailySeriesItem,
 } from "@/components/reports/chart-palette";
@@ -34,8 +38,8 @@ function CashflowTooltip({ active, payload }: CashflowTooltipProps) {
   if (!item) return null;
   const net = item.incomeVnd - item.expenseVnd;
   return (
-    <div className="rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2 text-xs shadow-lg backdrop-blur">
-      <p className="font-semibold text-slate-900">
+    <div className="rounded-xl border border-line bg-card px-3 py-2 text-xs shadow-lg">
+      <p className="font-semibold text-ink">
         {formatVnDateWithWeekday(item.date)}
       </p>
       <div className="mt-1 space-y-0.5 tabular-nums">
@@ -47,7 +51,7 @@ function CashflowTooltip({ active, payload }: CashflowTooltipProps) {
           <span>Chi</span>
           <span className="font-bold">{formatVnd(item.expenseVnd)}</span>
         </p>
-        <p className="flex items-center justify-between gap-4 border-t border-slate-100 pt-1 text-slate-800">
+        <p className="flex items-center justify-between gap-4 border-t border-line pt-1 text-ink">
           <span>Ròng</span>
           <span className="font-bold">{formatVnd(net)}</span>
         </p>
@@ -62,13 +66,19 @@ export function DailyCashflowChart({ data }: { data: DailySeriesItem[] }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-3 text-[11px] font-medium text-slate-600">
+        <div className="flex items-center gap-3 text-[11px] font-medium text-ink-soft">
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+            <span
+              className="h-2.5 w-2.5 rounded-full"
+              style={{ backgroundColor: INCOME_CHART_COLOR }}
+            />
             Thu
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
+            <span
+              className="h-2.5 w-2.5 rounded-full"
+              style={{ backgroundColor: EXPENSE_CHART_COLOR }}
+            />
             Chi
           </span>
         </div>
@@ -86,7 +96,7 @@ export function DailyCashflowChart({ data }: { data: DailySeriesItem[] }) {
         />
       </div>
 
-      <div className="h-56 w-full min-w-0 rounded-xl border border-slate-100 bg-slate-50/50 pt-2 pr-2">
+      <div className="h-56 w-full min-w-0 rounded-xl border border-line bg-paper/60 pt-2 pr-2">
         <ResponsiveContainer width="100%" height="100%">
           {chartMode === "area" ? (
             <AreaChart
@@ -95,31 +105,47 @@ export function DailyCashflowChart({ data }: { data: DailySeriesItem[] }) {
             >
               <defs>
                 <linearGradient id="evilIncomeGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#10b981" stopOpacity={0.38} />
-                  <stop offset="95%" stopColor="#10b981" stopOpacity={0.02} />
+                  <stop
+                    offset="5%"
+                    stopColor={INCOME_CHART_COLOR}
+                    stopOpacity={0.32}
+                  />
+                  <stop
+                    offset="95%"
+                    stopColor={INCOME_CHART_COLOR}
+                    stopOpacity={0.02}
+                  />
                 </linearGradient>
                 <linearGradient id="evilExpenseGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.38} />
-                  <stop offset="95%" stopColor="#f43f5e" stopOpacity={0.02} />
+                  <stop
+                    offset="5%"
+                    stopColor={EXPENSE_CHART_COLOR}
+                    stopOpacity={0.3}
+                  />
+                  <stop
+                    offset="95%"
+                    stopColor={EXPENSE_CHART_COLOR}
+                    stopOpacity={0.02}
+                  />
                 </linearGradient>
               </defs>
               <CartesianGrid
                 strokeDasharray="3 3"
                 vertical={false}
-                stroke="#e2e8f0"
+                stroke={CHART_GRID_COLOR}
               />
               <XAxis
                 dataKey="day"
                 tickLine={false}
                 axisLine={false}
-                tick={{ fill: "#64748b", fontSize: 10 }}
+                tick={{ fill: CHART_TICK_COLOR, fontSize: 10 }}
                 interval="preserveStartEnd"
                 minTickGap={16}
               />
               <YAxis
                 tickLine={false}
                 axisLine={false}
-                tick={{ fill: "#64748b", fontSize: 10 }}
+                tick={{ fill: CHART_TICK_COLOR, fontSize: 10 }}
                 tickFormatter={formatShortVndAxis}
                 width={48}
               />
@@ -128,7 +154,7 @@ export function DailyCashflowChart({ data }: { data: DailySeriesItem[] }) {
                 type="monotone"
                 dataKey="incomeVnd"
                 name="Thu"
-                stroke="#10b981"
+                stroke={INCOME_CHART_COLOR}
                 strokeWidth={2.2}
                 fillOpacity={1}
                 fill="url(#evilIncomeGrad)"
@@ -139,7 +165,7 @@ export function DailyCashflowChart({ data }: { data: DailySeriesItem[] }) {
                 type="monotone"
                 dataKey="expenseVnd"
                 name="Chi"
-                stroke="#f43f5e"
+                stroke={EXPENSE_CHART_COLOR}
                 strokeWidth={2.2}
                 fillOpacity={1}
                 fill="url(#evilExpenseGrad)"
@@ -156,31 +182,31 @@ export function DailyCashflowChart({ data }: { data: DailySeriesItem[] }) {
               <CartesianGrid
                 strokeDasharray="3 3"
                 vertical={false}
-                stroke="#e2e8f0"
+                stroke={CHART_GRID_COLOR}
               />
               <XAxis
                 dataKey="day"
                 tickLine={false}
                 axisLine={false}
-                tick={{ fill: "#64748b", fontSize: 10 }}
+                tick={{ fill: CHART_TICK_COLOR, fontSize: 10 }}
                 interval="preserveStartEnd"
                 minTickGap={16}
               />
               <YAxis
                 tickLine={false}
                 axisLine={false}
-                tick={{ fill: "#64748b", fontSize: 10 }}
+                tick={{ fill: CHART_TICK_COLOR, fontSize: 10 }}
                 tickFormatter={formatShortVndAxis}
                 width={48}
               />
               <Tooltip
-                cursor={{ fill: "rgba(15, 23, 42, 0.04)" }}
+                cursor={{ fill: "rgba(29, 27, 24, 0.05)" }}
                 content={<CashflowTooltip />}
               />
               <Bar
                 dataKey="incomeVnd"
                 name="Thu"
-                fill="#10b981"
+                fill={INCOME_CHART_COLOR}
                 radius={[5, 5, 0, 0]}
                 maxBarSize={14}
                 animationDuration={500}
@@ -188,7 +214,7 @@ export function DailyCashflowChart({ data }: { data: DailySeriesItem[] }) {
               <Bar
                 dataKey="expenseVnd"
                 name="Chi"
-                fill="#f43f5e"
+                fill={EXPENSE_CHART_COLOR}
                 radius={[5, 5, 0, 0]}
                 maxBarSize={14}
                 animationDuration={500}

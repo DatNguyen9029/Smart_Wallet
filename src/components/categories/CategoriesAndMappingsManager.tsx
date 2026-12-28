@@ -2,11 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ArrowRight,
   GripVertical,
   Plus,
   Search,
-  Sparkles,
   Tags,
   Trash2,
   X,
@@ -395,15 +393,13 @@ export function CategoriesAndMappingsManager() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-end justify-between gap-2">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold text-slate-900">
-            <Tags className="h-5 w-5 text-teal-700" />
-            Danh mục &amp; quy tắc phân loại
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">
+            Danh mục và quy tắc phân loại
           </h1>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Kéo thả sắp xếp thứ tự ưu tiên hiển thị &amp; chọn biểu tượng trực
-            quan.
+          <p className="mt-0.5 text-xs text-ink-soft">
+            Kéo thả để sắp xếp thứ tự hiển thị và chọn biểu tượng trực quan.
           </p>
         </div>
         {tab === "categories" && (
@@ -411,7 +407,7 @@ export function CategoriesAndMappingsManager() {
             id="btn-add-category"
             type="button"
             onClick={openCreateSheet}
-            className="t-press inline-flex shrink-0 items-center gap-1 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-teal-800"
+            className="t-press inline-flex shrink-0 items-center gap-1 rounded-xl bg-moss px-3.5 py-2 text-xs font-semibold text-paper shadow-[2px_2px_0_rgba(29,27,24,0.14)] hover:bg-moss-deep"
           >
             <Plus className="h-3.5 w-3.5" />
             Thêm mới
@@ -435,7 +431,7 @@ export function CategoriesAndMappingsManager() {
       {errorMsg && (
         <p
           role="alert"
-          className="t-fade-up rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+          className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
         >
           {errorMsg}
         </p>
@@ -469,29 +465,29 @@ export function CategoriesAndMappingsManager() {
                   onClick={() => setTypeFilter(key)}
                   className={`t-press rounded-full px-3 py-1 text-xs font-semibold ${
                     typeFilter === key
-                      ? "bg-slate-900 text-white"
-                      : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                      ? "bg-moss text-paper"
+                      : "border border-line bg-card text-ink-soft hover:bg-paper-deep/60"
                   }`}
                 >
                   {label}
                 </button>
               ))}
             </div>
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500">
-              <GripVertical className="h-3.5 w-3.5 text-teal-600" />
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-soft">
+              <GripVertical className="h-3.5 w-3.5 text-moss" />
               Giữ &amp; kéo để sắp xếp
             </span>
           </div>
 
           {visibleCategories.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center">
-              <p className="text-sm font-medium text-slate-700">
+            <div className="rounded-2xl border border-dashed border-line bg-card/70 p-6 text-center">
+              <p className="text-sm font-medium text-ink-soft">
                 Chưa có danh mục nào trong nhóm này.
               </p>
               <button
                 type="button"
                 onClick={openCreateSheet}
-                className="t-press mt-3 inline-flex items-center gap-1 rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800"
+                className="t-press mt-3 inline-flex items-center gap-1 rounded-xl bg-moss px-4 py-2 text-xs font-semibold text-paper hover:bg-moss-deep"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Tạo danh mục đầu tiên
@@ -510,13 +506,13 @@ export function CategoriesAndMappingsManager() {
         <div className="space-y-4">
           <form
             onSubmit={handleAddMapping}
-            className="t-fade-up space-y-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs"
+            className="paper-card space-y-3 p-4"
           >
-            <p className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
-              <Sparkles className="h-4 w-4 text-teal-700" />
+            <p className="font-display flex items-center gap-1.5 text-base font-semibold text-ink">
+              <Tags className="h-4 w-4 text-moss" />
               Thêm quy tắc phân loại
             </p>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-ink-soft">
               Quy tắc <strong>Thương hiệu</strong> được ưu tiên trước{" "}
               <strong>Từ khóa</strong> khi phân loại câu nói.
             </p>
@@ -529,7 +525,7 @@ export function CategoriesAndMappingsManager() {
                     e.target.value === "keyword" ? "keyword" : "merchant"
                   )
                 }
-                className="rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+                className="field-paper px-2.5 py-2 text-xs font-semibold"
               >
                 <option value="merchant">Thương hiệu</option>
                 <option value="keyword">Từ khóa</option>
@@ -541,11 +537,11 @@ export function CategoriesAndMappingsManager() {
                 placeholder="vd: Katinat, trà chanh"
                 value={newPattern}
                 onChange={(e) => setNewPattern(e.target.value)}
-                className="col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+                className="field-paper col-span-2 px-3 py-2 text-sm"
               />
             </div>
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-slate-700">
+              <p className="text-xs font-semibold text-ink-soft">
                 Phân loại vào danh mục
               </p>
               <CategorySelector
@@ -558,28 +554,28 @@ export function CategoriesAndMappingsManager() {
             <button
               type="submit"
               disabled={savingMap || !newMapCategoryId}
-              className="t-press w-full rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-teal-800 disabled:opacity-60"
+              className="t-press w-full rounded-xl bg-moss py-2.5 text-sm font-semibold text-paper shadow-xs hover:bg-moss-deep disabled:opacity-60"
             >
               {savingMap ? "Đang thêm..." : "Thêm quy tắc"}
             </button>
           </form>
 
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
             <input
               id="mapping-search-input"
               type="search"
               placeholder="Tìm thương hiệu, từ khóa hoặc danh mục..."
               value={mappingSearch}
               onChange={(e) => setMappingSearch(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-9 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+              className="field-paper py-2 pr-9 pl-9 text-sm"
             />
             {mappingSearch && (
               <button
                 type="button"
                 aria-label="Xóa từ khóa tìm kiếm"
                 onClick={() => setMappingSearch("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink-soft hover:bg-paper-deep hover:text-ink-soft"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -588,14 +584,14 @@ export function CategoriesAndMappingsManager() {
 
           <ul className="space-y-2">
             {filteredMappings.length === 0 ? (
-              <li className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-center text-xs text-slate-500">
+              <li className="rounded-2xl border border-dashed border-line bg-card/70 p-5 text-center text-xs text-ink-soft">
                 Không tìm thấy quy tắc phân loại phù hợp.
               </li>
             ) : (
               filteredMappings.map((m) => (
                 <li
                   key={m.id}
-                  className="t-card-hover flex items-center justify-between gap-2 rounded-2xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-xs shadow-xs"
+                  className="paper-card flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     <CategoryIconBadge
@@ -607,37 +603,37 @@ export function CategoriesAndMappingsManager() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
-                          className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                          className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${
                             m.match_type === "merchant"
-                              ? "bg-sky-50 text-sky-700 ring-1 ring-inset ring-sky-200"
-                              : "bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-200"
+                              ? "bg-teal-50 text-moss ring-1 ring-inset ring-teal-200"
+                              : "bg-paper-deep text-ink-soft ring-1 ring-inset ring-line"
                           }`}
                         >
                           {m.match_type === "merchant"
                             ? "Thương hiệu"
                             : "Từ khóa"}
                         </span>
-                        <span className="truncate text-sm font-semibold text-slate-900">
+                        <span className="truncate text-sm font-semibold text-ink">
                           {m.pattern}
                         </span>
                       </div>
-                      <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-slate-500">
-                        <ArrowRight className="h-3 w-3 text-teal-600" />
-                        <span className="font-medium text-teal-800">
+                      <p className="mt-0.5 text-[11px] text-ink-soft">
+                        Phân loại vào{" "}
+                        <span className="font-medium text-moss">
                           {m.category_name}
                         </span>
                       </p>
                     </div>
                   </div>
                   {m.is_default ? (
-                    <span className="shrink-0 text-[10px] font-medium text-slate-400">
+                    <span className="shrink-0 text-[10px] font-medium text-ink-soft">
                       Mặc định
                     </span>
                   ) : confirmDeleteMapId === m.id ? (
                     <button
                       type="button"
                       onClick={() => void handleDeleteMapping(m.id)}
-                      className="t-press shrink-0 rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-rose-700"
+                      className="t-press shrink-0 rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-paper hover:bg-rose-700"
                     >
                       Xóa?
                     </button>
@@ -668,7 +664,7 @@ export function CategoriesAndMappingsManager() {
             <button
               type="button"
               onClick={() => setSheetOpen(false)}
-              className="t-press w-1/3 rounded-xl border border-slate-300 bg-white py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+              className="t-press w-1/3 rounded-xl border border-line bg-card py-2.5 text-sm font-semibold text-ink-soft hover:bg-paper-deep"
             >
               Hủy
             </button>
@@ -676,7 +672,7 @@ export function CategoriesAndMappingsManager() {
               type="submit"
               form="category-sheet-form"
               disabled={savingCat}
-              className="t-press w-2/3 rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-teal-800 disabled:opacity-60"
+              className="t-press w-2/3 rounded-xl bg-moss py-2.5 text-sm font-semibold text-paper shadow-xs hover:bg-moss-deep disabled:opacity-60"
             >
               {savingCat
                 ? "Đang lưu..."
@@ -695,7 +691,7 @@ export function CategoriesAndMappingsManager() {
           <div className="space-y-1.5">
             <label
               htmlFor="category-name-input"
-              className="block text-xs font-semibold text-slate-700"
+              className="block text-xs font-semibold text-ink-soft"
             >
               Tên danh mục
             </label>
@@ -707,12 +703,12 @@ export function CategoriesAndMappingsManager() {
               placeholder="Ví dụ: Thú cưng, Cà phê sáng..."
               value={catName}
               onChange={(e) => handleCatNameChange(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+              className="field-paper px-3.5 py-2.5 text-sm"
             />
           </div>
 
           <div className="space-y-1.5">
-            <span className="block text-xs font-semibold text-slate-700">
+            <span className="block text-xs font-semibold text-ink-soft">
               Loại giao dịch
             </span>
             <div className="grid grid-cols-2 gap-2">
@@ -723,7 +719,7 @@ export function CategoriesAndMappingsManager() {
                 className={`t-press rounded-xl border py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${
                   catType === "expense"
                     ? "border-rose-500 bg-rose-50 text-rose-700"
-                    : "border-slate-200 bg-white text-slate-600"
+                    : "border-line bg-card text-ink-soft"
                 }`}
               >
                 Chi tiêu
@@ -735,7 +731,7 @@ export function CategoriesAndMappingsManager() {
                 className={`t-press rounded-xl border py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${
                   catType === "income"
                     ? "border-emerald-500 bg-emerald-50 text-emerald-700"
-                    : "border-slate-200 bg-white text-slate-600"
+                    : "border-line bg-card text-ink-soft"
                 }`}
               >
                 Thu nhập
@@ -744,7 +740,7 @@ export function CategoriesAndMappingsManager() {
           </div>
 
           <div className="space-y-1.5">
-            <span className="block text-xs font-semibold text-slate-700">
+            <span className="block text-xs font-semibold text-ink-soft">
               Chọn biểu tượng có sẵn
             </span>
             <CategoryIconPicker

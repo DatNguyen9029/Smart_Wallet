@@ -31,13 +31,13 @@ type PadVariant = "digit" | "utility" | "operator" | "primary";
 
 const PAD_VARIANT_CLASS: Record<PadVariant, string> = {
   digit:
-    "border-slate-200 bg-white text-slate-900 hover:bg-slate-50 active:bg-slate-100",
+    "border-line bg-card text-ink hover:bg-paper-deep active:bg-line/60",
   utility:
-    "border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 active:bg-slate-300",
+    "border-line bg-paper-deep text-ink-soft hover:bg-line/60 active:bg-line/80",
   operator:
-    "border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 active:bg-teal-200",
+    "border-moss/25 bg-teal-50 text-moss hover:bg-teal-100 active:bg-teal-200",
   primary:
-    "border-teal-700 bg-teal-700 text-white shadow-xs hover:bg-teal-800 disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400",
+    "border-moss bg-moss text-paper shadow-xs hover:bg-moss-deep disabled:border-line disabled:bg-paper-deep disabled:text-ink-soft",
 };
 
 function PadKey({
@@ -137,13 +137,13 @@ export function VndAmountInput({
   };
 
   let hintText = "";
-  let hintClass = "text-slate-500";
+  let hintClass = "text-ink-soft";
   if (overMax) {
     hintText = "Số tiền tối đa 1.000.000.000.000 đ";
     hintClass = "text-amber-700";
   } else if (showExpr && previewVnd !== null) {
     hintText = `= ${formatVndNumber(previewVnd)} đ`;
-    hintClass = "text-teal-700";
+    hintClass = "text-moss";
   } else if (showExpr) {
     hintText = "Hoàn tất phép tính (> 0)";
     hintClass = "text-amber-700";
@@ -185,9 +185,9 @@ export function VndAmountInput({
             }
           }}
           placeholder={placeholder}
-          className="w-full rounded-2xl border border-slate-300 bg-white py-3 pl-4 pr-10 text-right text-2xl font-extrabold tracking-tight tabular-nums text-slate-900 outline-none placeholder:font-semibold placeholder:text-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+          className="w-full rounded-2xl border border-line bg-card py-3 pr-10 pl-4 text-right text-2xl font-extrabold tracking-tight tabular-nums text-ink outline-none placeholder:font-semibold placeholder:text-ink-soft/50 focus:border-moss focus:ring-2 focus:ring-moss/20"
         />
-        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-base font-bold text-teal-700">
+        <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-base font-bold text-moss">
           đ
         </span>
       </div>
@@ -200,15 +200,15 @@ export function VndAmountInput({
       </p>
 
       {keypadOpen && (
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-2 shadow-xs">
+        <div className="rounded-2xl border border-line bg-paper-deep/50 p-2 shadow-xs">
           <div className="flex items-center justify-between gap-2 px-1 pb-1.5">
-            <span className="text-[11px] font-semibold text-slate-500">
+            <span className="text-[11px] font-semibold text-ink-soft">
               Bàn phím số
             </span>
             <button
               type="button"
               onClick={() => setKeypadOpen(false)}
-              className="t-press rounded-lg px-2 py-0.5 text-[11px] font-semibold text-teal-700 hover:bg-teal-50"
+              className="t-press rounded-lg px-2 py-0.5 text-[11px] font-semibold text-moss hover:bg-teal-50"
             >
               Xong
             </button>
