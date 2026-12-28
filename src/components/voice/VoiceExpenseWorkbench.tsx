@@ -4,10 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
-  Captions,
   CheckCircle2,
   Info,
-  Keyboard,
   Loader2,
   Mic,
   PenLine,
@@ -20,7 +18,6 @@ import {
 import { CategoryIconBadge } from "@/components/categories/CategoryIconBadge";
 import { CategorySelector } from "@/components/categories/CategorySelector";
 import { AnimatedSuccessCheck } from "@/components/ui/AnimatedSuccessCheck";
-import { SlidingTabs } from "@/components/ui/SlidingTabs";
 import { VndAmountInput } from "@/components/ui/VndAmountInput";
 import { AudioFileDropzone } from "@/components/voice/AudioFileDropzone";
 import {
@@ -61,22 +58,15 @@ import {
   type OfflineTextDraft,
 } from "@/lib/pwa/offline-drafts";
 
-const LIVE_CAPTION_STORAGE_KEY = "smart_wallet_live_caption_v1";
 const WAVE_BAR_COUNT = 16;
 const EMPTY_WAVE = Array<number>(WAVE_BAR_COUNT).fill(10);
 const SNAPSHOT_DELAYS_MS = [2500, 5000] as const;
+const EXAMPLE_SENTENCE = "Sáng nay ăn phở bốn lăm ngàn";
 
 const THINKING_STATES = [
   "Đang tải bản ghi âm...",
   "Đang nghe lại câu bạn nói...",
   "Đang điền bản nháp giao dịch...",
-] as const;
-
-const QUICK_EXAMPLES = [
-  "Sáng nay ăn phở bốn lăm ngàn",
-  "Highlands ly trà sữa 55 cành",
-  "Đổ xăng 50k hôm qua",
-  "Nhận lương 8 triệu",
 ] as const;
 
 interface CategoryOption {
@@ -160,25 +150,14 @@ const REJECT_LABELS: Record<string, string> = {
   NOT_A_TRANSACTION:
     "Câu này không phải là giao dịch tài chính. Hãy thử ví dụ: 'Sáng nay ăn phở bốn lăm ngàn'.",
   UNINTELLIGIBLE:
-    "Chưa nghe rõ nội dung giao dịch. Vui lòng ghi âm lại nơi yên tĩnh hoặc nhập câu chữ.",
+    "Chưa nghe rõ nội dung giao dịch. Vui lòng ghi âm lại nơi yên tĩnh hoặc sửa câu nhận dạng bên dưới.",
 };
-
-function readInitialLiveCaptionPref(): boolean {
-  if (typeof window === "undefined") return true;
-  try {
-    const val = window.localStorage.getItem(LIVE_CAPTION_STORAGE_KEY);
-    if (val === "0") return false;
-    return true;
-  } catch {
-    return true;
-  }
-}
 
 export function VoiceExpenseWorkbench({
   initialCategories,
 }: VoiceExpenseWorkbenchProps) {
   const [stage, setStage] = useState<UiStage>("idle");
-  const [mode, setMode] = useState<"voice" | "text">("voice");
+  const [textFallbackOpen, setTextFallbackOpen] = useState(false);
   const [textInput, setTextInput] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
@@ -191,9 +170,6 @@ export function VoiceExpenseWorkbench({
   const [offlineDrafts, setOfflineDrafts] = useState<OfflineTextDraft[]>([]);
 
   // Phụ đề trực tiếp theo thời gian thực (lớp xem trước — STT chính vẫn là Whisper P-01)
-  const [livePreviewEnabled, setLivePreviewEnabled] = useState<boolean>(() =>
-    readInitialLiveCaptionPref()
-  );
   const [liveSpeechStatus, setLiveSpeechStatus] =
     useState<LiveSpeechStatus>("idle");
   const [liveSource, setLiveSource] = useState<"speech" | "whisper" | null>(
@@ -294,11 +270,7 @@ export function VoiceExpenseWorkbench({
   }, []);
 
   const scheduleWhisperFallback = useCallback(() => {
-    if (
-      !livePreviewEnabled ||
-      whisperFallbackStartedRef.current ||
-      previewQuotaHitRef.current
-    ) {
+    if (whisperFallbackStartedRef.current || previewQuotaHitRef.current) {
       return;
     }
     whisperFallbackStartedRef.current = true;
@@ -354,19 +326,7 @@ export function VoiceExpenseWorkbench({
       }, delay);
       snapshotTimersRef.current.push(id);
     }
-  }, [clearLiveSnapshots, livePreviewEnabled]);
-
-  const toggleLivePreview = () => {
-    setLivePreviewEnabled((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem(LIVE_CAPTION_STORAGE_KEY, next ? "1" : "0");
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  };
+  }, [clearLiveSnapshots]);
 
   const refreshOfflineDrafts = useCallback(async () => {
     try {
@@ -552,6 +512,7 @@ export function VoiceExpenseWorkbench({
     (payload: DraftPayload) => {
       setCurrentResult(payload);
       setEditableTranscript(payload.transcript);
+      setTextFallbackOpen(false);
 
       if (payload.status === "rejected") {
         setStage("rejected");
@@ -662,7 +623,7 @@ export function VoiceExpenseWorkbench({
 
       if (rawBlob.size === 0) {
         setStage("idle");
-        setErrorMsg("Bản ghi âm rỗng. Vui lòng ghi âm lại hoặc nhập câu chữ.");
+        setErrorMsg("Bản ghi âm rỗng. Vui lòng bấm nói và ghi âm lại.");
         return;
       }
       if (durationMs < MIN_CLIENT_DURATION_MS) {
@@ -692,14 +653,15 @@ export function VoiceExpenseWorkbench({
 
       if (uploadBlob.size > MAX_CLIENT_AUDIO_BYTES) {
         setStage("idle");
+        setTextFallbackOpen(true);
         setErrorMsg(
-          "Bản ghi âm vượt quá 2 MB. Vui lòng nói ngắn gọn 3–7 giây hoặc nhập câu chữ."
+          "Bản ghi âm vượt quá 2 MB. Vui lòng nói ngắn gọn 3–7 giây hoặc nhập câu chữ bên dưới."
         );
         return;
       }
       if (!navigator.onLine) {
         setStage("idle");
-        setMode("text");
+        setTextFallbackOpen(true);
         if (liveFallbackText.trim().length >= 2) {
           setTextInput(liveFallbackText.trim());
         }
@@ -762,10 +724,14 @@ export function VoiceExpenseWorkbench({
           setErrorCode(code);
           setErrorMsg(
             json?.error?.message ??
-              "Không xử lý được bản ghi âm. Vui lòng nghe lại hoặc nhập câu chữ."
+              "Không xử lý được bản ghi âm. Vui lòng thử ghi âm lại."
           );
-          if (code === "PROVIDER_QUOTA_EXCEEDED" || code === "STT_PROVIDER_ERROR") {
-            setMode("text");
+          if (
+            code === "PROVIDER_QUOTA_EXCEEDED" ||
+            code === "STT_PROVIDER_ERROR" ||
+            code === "STT_EMPTY_TRANSCRIPT"
+          ) {
+            setTextFallbackOpen(true);
           }
           setStage("idle");
           return;
@@ -774,6 +740,7 @@ export function VoiceExpenseWorkbench({
         populateDraftForm(json.data as DraftPayload);
       } catch {
         setStage("idle");
+        setTextFallbackOpen(true);
         setErrorMsg(
           "Mất kết nối mạng khi gửi bản ghi âm. Bạn có thể thử lại hoặc nhập câu chữ dự phòng."
         );
@@ -789,9 +756,10 @@ export function VoiceExpenseWorkbench({
     setSavedSummary(null);
     revokePreviewUrl();
     resetLiveTranscript();
+    setTextFallbackOpen(false);
 
     if (!isRecordingSupported()) {
-      setMode("text");
+      setTextFallbackOpen(true);
       setErrorMsg(
         "Trình duyệt này chưa hỗ trợ ghi âm. Vui lòng dùng ô nhập câu chữ dự phòng."
       );
@@ -861,30 +829,28 @@ export function VoiceExpenseWorkbench({
         recorderRef.current = recorder;
         setStage("recording");
 
-        // Khởi động lớp phụ đề thời gian thực (nếu người dùng bật)
-        if (livePreviewEnabled) {
-          const session = createLiveSpeechSession({
-            lang: "vi-VN",
-            onTranscript: ({ finalText, interimText, combinedText }) => {
-              liveTranscriptRef.current = combinedText;
-              setLiveFinalText(finalText);
-              setLiveInterimText(interimText);
-            },
-            onStatusChange: (status) => {
-              setLiveSpeechStatus(status);
-              if (status === "listening") {
-                setLiveSource("speech");
-              } else if (
-                status === "unsupported" ||
-                status === "fallback_chunk"
-              ) {
-                scheduleWhisperFallback();
-              }
-            },
-          });
-          liveSessionRef.current = session;
-          session.start();
-        }
+        // Luôn khởi động lớp phụ đề thời gian thực khi ghi âm
+        const session = createLiveSpeechSession({
+          lang: "vi-VN",
+          onTranscript: ({ finalText, interimText, combinedText }) => {
+            liveTranscriptRef.current = combinedText;
+            setLiveFinalText(finalText);
+            setLiveInterimText(interimText);
+          },
+          onStatusChange: (status) => {
+            setLiveSpeechStatus(status);
+            if (status === "listening") {
+              setLiveSource("speech");
+            } else if (
+              status === "unsupported" ||
+              status === "fallback_chunk"
+            ) {
+              scheduleWhisperFallback();
+            }
+          },
+        });
+        liveSessionRef.current = session;
+        session.start();
 
         timerRef.current = window.setInterval(() => {
           setElapsedMs(Date.now() - recordStartRef.current);
@@ -898,7 +864,7 @@ export function VoiceExpenseWorkbench({
       }, MIC_WARMUP_MS);
     } catch (error) {
       cleanupRecording(true);
-      setMode("text");
+      setTextFallbackOpen(true);
       setErrorMsg(mapMicErrorToVietnamese(error));
     }
   };
@@ -1040,37 +1006,11 @@ export function VoiceExpenseWorkbench({
   const finalWords = tokenizeLiveWords(liveFinalText);
   const hasLiveCaption = Boolean(liveFinalText || liveInterimText);
   const showLiveBox =
-    livePreviewEnabled &&
-    (isActiveMic ||
-      ((stage === "uploading" || stage === "processing") && hasLiveCaption));
+    isActiveMic ||
+    ((stage === "uploading" || stage === "processing") && hasLiveCaption);
 
   return (
     <div className="space-y-4">
-      <SlidingTabs
-        ariaLabel="Chọn cách ghi chép"
-        value={mode}
-        onChange={setMode}
-        items={[
-          {
-            value: "voice",
-            label: (
-              <>
-                <Mic className="h-4 w-4" />
-                Nói một câu
-              </>
-            ),
-          },
-          {
-            value: "text",
-            label: (
-              <>
-                <Keyboard className="h-4 w-4" />
-                Gõ một câu
-              </>
-            ),
-          },
-        ]}
-      />
       <p className="flex items-start gap-1.5 px-1 text-[11px] leading-relaxed text-ink-soft">
         <Info className="mt-0.5 h-3 w-3 shrink-0 text-moss" />
         <span>
@@ -1155,31 +1095,9 @@ export function VoiceExpenseWorkbench({
       )}
 
       {/* Khu vực Ghi âm + Waveform + Phụ đề thời gian thực */}
-      {(stage === "idle" || isActiveMic || stage === "saved") &&
-        mode === "voice" && (
+      {(stage === "idle" || isActiveMic || stage === "saved") && (
           <div className="space-y-4">
             <section className="paper-card flex flex-col items-center p-5 text-center">
-              <div className="flex w-full items-center justify-between gap-2 pb-1">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-ink-soft">
-                  <span className="h-1.5 w-1.5 rounded-full bg-vermilion" />
-                  Ghi âm 3–7 giây
-                </span>
-                <button
-                  id="toggle-live-caption"
-                  type="button"
-                  onClick={toggleLivePreview}
-                  aria-pressed={livePreviewEnabled}
-                  className={`t-press inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
-                    livePreviewEnabled
-                      ? "border-moss/30 bg-teal-50 text-moss"
-                      : "border-line bg-paper text-ink-soft"
-                  }`}
-                >
-                  <Captions className="h-3.5 w-3.5" />
-                  Chữ trực tiếp: {livePreviewEnabled ? "Bật" : "Tắt"}
-                </button>
-              </div>
-
               <div className="relative my-5 flex h-36 w-36 items-center justify-center">
                 {stage === "recording" && (
                   <>
@@ -1273,27 +1191,9 @@ export function VoiceExpenseWorkbench({
                   </button>
                 </div>
               ) : (
-                <div className="space-y-3">
-                  <p className="text-xs leading-relaxed text-ink-soft">
-                    Chữ sẽ hiện trực tiếp khi bạn nói; hệ thống sẽ kiểm tra lại
-                    để có kết quả chính xác nhất.
-                  </p>
-                  <div className="flex flex-wrap justify-center gap-1.5">
-                    {QUICK_EXAMPLES.map((example) => (
-                      <button
-                        key={example}
-                        type="button"
-                        onClick={() => {
-                          setMode("text");
-                          setTextInput(example);
-                        }}
-                        className="t-press rounded-lg border border-line bg-paper px-2.5 py-1 text-[11px] font-medium text-ink-soft hover:border-moss/40 hover:bg-teal-50 hover:text-moss"
-                      >
-                        “{example}”
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <p className="text-xs text-ink-soft">
+                  Ví dụ: “{EXAMPLE_SENTENCE}”
+                </p>
               )}
             </section>
 
@@ -1366,6 +1266,7 @@ export function VoiceExpenseWorkbench({
                   onError={(msg) => {
                     setErrorCode("INVALID_AUDIO_FILE");
                     setErrorMsg(msg);
+                    setTextFallbackOpen(true);
                   }}
                 />
               </section>
@@ -1373,35 +1274,32 @@ export function VoiceExpenseWorkbench({
           </div>
         )}
 
-      {(stage === "idle" || stage === "saved") && mode === "text" && (
+      {(stage === "idle" || stage === "saved") && textFallbackOpen && (
         <section className="paper-card space-y-3 p-5">
-          <label
-            htmlFor="ai-text-input"
-            className="font-display block text-lg font-semibold text-ink"
-          >
-            Gõ một câu về khoản bạn vừa chi hoặc nhận
-          </label>
+          <div className="flex items-start justify-between gap-2">
+            <label
+              htmlFor="ai-text-input"
+              className="font-display block text-lg font-semibold text-ink"
+            >
+              Nhập câu chữ dự phòng
+            </label>
+            <button
+              type="button"
+              onClick={() => setTextFallbackOpen(false)}
+              className="t-press shrink-0 rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-semibold text-ink-soft hover:bg-paper-deep"
+            >
+              Đóng
+            </button>
+          </div>
           <textarea
             id="ai-text-input"
             rows={3}
             maxLength={300}
             value={textInput}
             onChange={(e) => setTextInput(e.target.value)}
-            placeholder="Ví dụ: Sáng nay quất ly cafe hết 10 ngàn"
+            placeholder="Nhập câu mô tả giao dịch..."
             className="field-paper px-3.5 py-2.5 text-sm"
           />
-          <div className="flex flex-wrap gap-1.5">
-            {QUICK_EXAMPLES.map((example) => (
-              <button
-                key={example}
-                type="button"
-                onClick={() => setTextInput(example)}
-                className="t-press rounded-lg border border-line bg-paper px-2.5 py-1 text-[11px] font-medium text-ink-soft hover:border-moss/40 hover:bg-teal-50 hover:text-moss"
-              >
-                {example}
-              </button>
-            ))}
-          </div>
           <button
             id="btn-submit-ai-text"
             type="button"

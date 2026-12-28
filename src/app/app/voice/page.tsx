@@ -15,8 +15,7 @@ export default async function VoicePage() {
           Hôm nay bạn ghi khoản gì?
         </h1>
         <p className="mt-1 text-xs leading-relaxed text-ink-soft">
-          Nói 3–7 giây hoặc gõ một câu. Sổ điền bản nháp, bạn xem lại rồi xác
-          nhận trước khi lưu.
+          Nói một câu 3–7 giây về khoản bạn vừa chi hoặc nhận.
         </p>
       </div>
       <VoiceExpenseWorkbench initialCategories={categories} />
