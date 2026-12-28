@@ -323,4 +323,56 @@ describe("Cloudflare AI providers & orchestrator (retry + quota 429/3036)", () =
     });
     expect(JSON.stringify(insertedLogs[0])).not.toContain("UklGR");
   });
+
+  it("runTextPipeline dừng ngay khi lần retry gặp mã 3036, không gọi lần 3 và ghi ai_logs sạch transcript", async () => {
+    vi.stubEnv("CLOUDFLARE_ACCOUNT_ID", "test-cf-account");
+    vi.stubEnv("CLOUDFLARE_API_TOKEN", "test-cf-token");
+
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          success: true,
+          result: { response: "not-a-json-payload" },
+        })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(
+          {
+            success: false,
+            errors: [
+              {
+                code: 3036,
+                message: "Exceeded daily free allocation of 10,000 neurons",
+              },
+            ],
+          },
+          400
+        )
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { supabase, insertedLogs } = createMockSupabase();
+    const requestId = "550e8400-e29b-41d4-a716-446655440004";
+
+    await expect(
+      runTextPipeline({
+        supabase,
+        userId: "u-1",
+        requestId,
+        capturedAt: "2026-12-27T05:00:00.000Z",
+        text: "Sáng nay ăn phở bí mật 45k",
+      })
+    ).rejects.toBeInstanceOf(ProviderQuotaError);
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(insertedLogs).toHaveLength(1);
+    expect(insertedLogs[0]).toMatchObject({
+      input_mode: "text",
+      pipeline_status: "failed",
+      error_code: "PROVIDER_QUOTA_EXCEEDED",
+      eval_group: "d_tech_error",
+    });
+    expect(JSON.stringify(insertedLogs[0])).not.toContain("bí mật");
+  });
 });
