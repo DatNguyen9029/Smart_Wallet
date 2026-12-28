@@ -3,6 +3,7 @@
  * - Resample về 16 kHz mono 16-bit PCM WAV (tần số gốc tối ưu cho Whisper, ~32 KB/s).
  * - Chuẩn hóa biên độ (peak normalization có trần gain) giúp mic laptop/điện thoại nhỏ vẫn rõ chữ.
  * - Đệm khoảng lặng 200ms ở đầu và cuối để không bị cắt mất âm đầu ("Sáng") hoặc âm cuối ("ngàn").
+ * - Phát hiện bản ghi quá nhỏ, quá ồn (nền ồn cao so với giọng) hoặc bị rè để cảnh báo người dùng.
  * - Fallback an toàn về Blob gốc nếu trình duyệt không hỗ trợ AudioContext/decodeAudioData hoặc file > 2 MB.
  */
 
@@ -15,10 +16,26 @@ const SILENCE_FLOOR = 0.005;
 const TARGET_PEAK = 0.84;
 const MAX_GAIN = 10;
 
+/** Kích thước khung phân tích năng lượng để ước lượng nền ồn và mức giọng nói. */
+export const LOUDNESS_FRAME_MS = 50;
+/** Nền ồn (RMS khung yên lặng) từ ngưỡng này trở lên mới đáng cảnh báo "nơi ồn". */
+export const NOISY_MIN_NOISE_FLOOR_RMS = 0.045;
+/** Tỉ lệ giọng/nền dưới ngưỡng này (khoảng < 9.5 dB) được coi là nơi ồn. */
+export const NOISY_MAX_SPEECH_TO_NOISE_RATIO = 3;
+/** Mẫu chạm ngưỡng coi như bão hòa biên độ (clipping). */
+export const CLIPPING_SAMPLE_THRESHOLD = 0.995;
+/** Tỉ lệ mẫu bị bão hòa từ ngưỡng này trở lên được coi là bản ghi bị rè. */
+export const CLIPPING_MIN_RATIO = 0.002;
+
 export interface LoudnessStats {
   peak: number;
   rms: number;
   isTooQuiet: boolean;
+  noiseFloorRms: number;
+  speechRms: number;
+  speechToNoiseRatio: number | null;
+  isTooNoisy: boolean;
+  isClipped: boolean;
 }
 
 export interface PreparedSttAudio {
@@ -26,37 +43,93 @@ export interface PreparedSttAudio {
   mimeType: string;
   peak: number;
   isTooQuiet: boolean;
+  isTooNoisy: boolean;
+  isClipped: boolean;
+  /** false khi không giải mã được audio trên trình duyệt (không kết luận chất lượng âm thanh). */
+  analysisAvailable: boolean;
   convertedToWav: boolean;
 }
 
-export function analyzePcmLoudness(samples: Float32Array): LoudnessStats {
+export function analyzePcmLoudness(
+  samples: Float32Array,
+  sampleRate = TARGET_SAMPLE_RATE
+): LoudnessStats {
   if (samples.length === 0) {
-    return { peak: 0, rms: 0, isTooQuiet: true };
+    return {
+      peak: 0,
+      rms: 0,
+      isTooQuiet: true,
+      noiseFloorRms: 0,
+      speechRms: 0,
+      speechToNoiseRatio: null,
+      isTooNoisy: false,
+      isClipped: false,
+    };
   }
 
   let peak = 0;
   let sumSq = 0;
+  let clippedCount = 0;
   for (let i = 0; i < samples.length; i += 1) {
     const v = samples[i];
     const abs = Math.abs(v);
     if (abs > peak) peak = abs;
+    if (abs >= CLIPPING_SAMPLE_THRESHOLD) clippedCount += 1;
     sumSq += v * v;
   }
 
   const rms = Math.sqrt(sumSq / samples.length);
+
+  // Chia thành các khung ngắn, lấy bách phân vị 10 (nền ồn) và 90 (giọng nói).
+  const frameLength = Math.max(
+    1,
+    Math.round((sampleRate * LOUDNESS_FRAME_MS) / 1000)
+  );
+  const frameRms: number[] = [];
+  for (let start = 0; start < samples.length; start += frameLength) {
+    const end = Math.min(samples.length, start + frameLength);
+    let frameSumSq = 0;
+    for (let i = start; i < end; i += 1) {
+      frameSumSq += samples[i] * samples[i];
+    }
+    frameRms.push(Math.sqrt(frameSumSq / (end - start)));
+  }
+  frameRms.sort((a, b) => a - b);
+
+  const percentile = (p: number) =>
+    frameRms[Math.min(frameRms.length - 1, Math.floor(p * (frameRms.length - 1)))];
+  const noiseFloorRms = percentile(0.1);
+  const speechRms = percentile(0.9);
+  const speechToNoiseRatio =
+    noiseFloorRms > SILENCE_FLOOR ? speechRms / noiseFloorRms : null;
+
+  const isTooNoisy =
+    frameRms.length >= 2 &&
+    noiseFloorRms >= NOISY_MIN_NOISE_FLOOR_RMS &&
+    speechRms / noiseFloorRms < NOISY_MAX_SPEECH_TO_NOISE_RATIO;
+  const isClipped =
+    clippedCount > 0 && clippedCount / samples.length >= CLIPPING_MIN_RATIO;
+
   return {
     peak,
     rms,
     isTooQuiet: peak < TOO_QUIET_PEAK_THRESHOLD,
+    noiseFloorRms,
+    speechRms,
+    speechToNoiseRatio,
+    isTooNoisy,
+    isClipped,
   };
 }
 
 /**
- * Chuẩn hóa biên độ (không khuếch đại khoảng lặng tuyệt đối) và đệm 200ms im lặng ở đầu/cuối.
+ * Chuẩn hóa biên độ (không khuếch đại khoảng lặng tuyệt đối, không khuếch đại khi nền ồn cao)
+ * và đệm 200ms im lặng ở đầu/cuối.
  */
 export function normalizeAndPadPcm(
   samples: Float32Array,
-  sampleRate = TARGET_SAMPLE_RATE
+  sampleRate = TARGET_SAMPLE_RATE,
+  options: { skipGain?: boolean } = {}
 ): Float32Array {
   const padSamples = Math.round(sampleRate * PAD_SILENCE_SECONDS);
   const output = new Float32Array(samples.length + padSamples * 2);
@@ -68,7 +141,7 @@ export function normalizeAndPadPcm(
   }
 
   let gain = 1;
-  if (peak >= SILENCE_FLOOR && peak < TARGET_PEAK) {
+  if (!options.skipGain && peak >= SILENCE_FLOOR && peak < TARGET_PEAK) {
     gain = Math.min(TARGET_PEAK / peak, MAX_GAIN);
   }
 
@@ -137,6 +210,9 @@ export async function prepareAudioForStt(
     mimeType: fallbackMime,
     peak: 0,
     isTooQuiet: false,
+    isTooNoisy: false,
+    isClipped: false,
+    analysisAvailable: false,
     convertedToWav: false,
   };
 
@@ -176,14 +252,23 @@ export async function prepareAudioForStt(
     const rendered = await offlineCtx.startRendering();
     const rawMono = rendered.getChannelData(0);
     const stats = analyzePcmLoudness(rawMono);
-    const processed = normalizeAndPadPcm(rawMono, TARGET_SAMPLE_RATE);
+    const analysis = {
+      peak: stats.peak,
+      isTooQuiet: stats.isTooQuiet,
+      isTooNoisy: stats.isTooNoisy,
+      isClipped: stats.isClipped,
+      analysisAvailable: true,
+    };
+    // Không khuếch đại khi bản ghi có nền ồn cao để tránh khuếch đại luôn tạp âm.
+    const processed = normalizeAndPadPcm(rawMono, TARGET_SAMPLE_RATE, {
+      skipGain: stats.isTooNoisy,
+    });
     const wavBytes = encodeMonoPcm16Wav(processed, TARGET_SAMPLE_RATE);
 
     if (wavBytes.byteLength > MAX_CLIENT_AUDIO_BYTES) {
       return {
         ...fallback,
-        peak: stats.peak,
-        isTooQuiet: stats.isTooQuiet,
+        ...analysis,
       };
     }
 
@@ -194,8 +279,7 @@ export async function prepareAudioForStt(
     return {
       blob: wavBlob,
       mimeType: "audio/wav",
-      peak: stats.peak,
-      isTooQuiet: stats.isTooQuiet,
+      ...analysis,
       convertedToWav: true,
     };
   } catch {

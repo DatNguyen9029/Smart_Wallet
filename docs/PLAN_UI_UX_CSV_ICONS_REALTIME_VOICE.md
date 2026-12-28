@@ -39,7 +39,7 @@ Nâng cấp toàn diện trải nghiệm người dùng cho ứng dụng Ví Th�
 | `INV-11` | Cổng xác minh bắt buộc | Sau khi triển khai sẽ chạy đầy đủ `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, đọc toàn bộ log đầu ra và kiểm tra giao diện bằng trình duyệt. |
 | `D-06` | Khóa dependency | **0 gói npm mới.** Tái sử dụng `lucide-react@1.96.0`, `zod@4.6.7`, `recharts@3.11.3`, `tailwindcss@4.3.5`, `next@16.5.3`. |
 | `D-08` | Không dùng Web Speech API làm STT chính | `SpeechRecognition` (nếu trình duyệt hỗ trợ) chỉ đóng vai trò **xem trước trực tiếp (live preview)** khi đang thu âm. Bản ghi cuối cùng **luôn** gửi lên Cloudflare Workers AI Whisper (`/api/ai/parse-voice`) làm STT chính. Có fallback snapshot Whisper (`/api/ai/stt-preview`) cho trình duyệt không có Web Speech API. |
-| `D-12` | Ngân sách 0 VNĐ/tháng | Toàn bộ tính năng mới dùng Web APIs miễn phí + `Cloudflare Workers AI Free` hiện có (giới hạn tối đa 2 snapshot preview khi fallback để tiết kiệm Neurons). |
+| `D-12` | Ngân sách 0 VNĐ/tháng | Toàn bộ tính năng mới dùng Web APIs miễn phí + `Cloudflare Workers AI Free` hiện có (giới hạn tối đa 1 snapshot preview khi fallback để tiết kiệm Neurons). |
 | `D-14` | Xuất CSV an toàn | 3 byte đầu tiên luôn là `EF BB BF` (UTF-8 BOM); thoát cả các tiền tố `=`, `+`, `-`, `@`, `\t`, `\r` **lẫn khoảng trắng đứng trước ký tự công thức** (ví dụ `" =SUM(A1)"` → `"' =SUM(A1)"`); không xuất `sep=,` trước BOM; không dùng công thức Excel. |
 | `P-01` / `P-02` | Model AI đã khóa | Giữ nguyên `@cf/openai/whisper-large-v3-turbo` và `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. |
 
@@ -55,7 +55,7 @@ flowchart TD
     G --> W["AudioContext + AnalyserNode (Sóng âm 16 cột)"]
     G --> L{"Trình duyệt hỗ trợ<br/>SpeechRecognition (vi-VN)?"}
     L -- "Có" --> SR["Lớp xem trước trực tiếp<br/>(Web Speech API: final + interim)"]
-    L -- "Không / audio-capture" --> PCM["Fallback: LivePcmSampler<br/>(Tối đa 2 snapshot 2.5s & 5.0s khi có tiếng)"]
+    L -- "Không / audio-capture" --> PCM["Fallback: LivePcmSampler<br/>(1 snapshot ~3.5s khi có tiếng)"]
     PCM --> STTP["POST /api/ai/stt-preview<br/>(Không ghi ai_logs, INV-07/INV-09)"]
     SR --> UI["Hộp Transcript trực tiếp<br/>(.t-stream-w + con trỏ nhấp nháy)"]
     STTP --> UI
@@ -122,7 +122,7 @@ flowchart LR
 
 ### 4.4. Ghi âm Thời gian thực, Sóng âm & Audio Dropzone
 - **`[NEW]` `src/lib/pwa/live-speech-preview.ts`** & **`src/lib/pwa/__tests__/live-speech-preview.test.ts`**: Wrapper strict TypeScript (không dùng `any`) cho `SpeechRecognition`/`webkitSpeechRecognition`, tự khởi động lại khi trình duyệt ngắt sớm giữa chừng, tự chuyển sang fallback chunk khi `audio-capture`/`not-allowed`, dọn sạch tài nguyên khi dừng/hủy.
-- **`[NEW]` `src/lib/pwa/live-pcm-sampler.ts`**: Thu mẫu PCM mono từ `AudioContext` đang ghi để đóng gói tối đa 2 snapshot WAV 16 kHz khi trình duyệt không hỗ trợ Web Speech API.
+- **`[NEW]` `src/lib/pwa/live-pcm-sampler.ts`**: Thu mẫu PCM mono từ `AudioContext` đang ghi để đóng gói tối đa 1 snapshot WAV 16 kHz (mốc ~3,5s kể từ lúc bắt đầu ghi) khi trình duyệt không hỗ trợ Web Speech API.
 - **`[NEW]` `src/app/api/ai/stt-preview/route.ts`**: `POST` xác thực JWT, kiểm tra audio qua `validateAudioUpload()`, gọi `CloudflareSTTProvider.transcribe()`, trả `{ transcript, latencyMs }`, **không ghi `ai_logs`**.
 - **`[NEW]` `src/components/voice/AudioFileDropzone.tsx`**: Vùng kéo thả file ghi âm chuẩn `51-file-dropzone`, kiểm tra định dạng & ≤ 2 MB phía client rồi chuyển vào `submitVoiceBlob()`.
 - **`[MODIFY]` `src/components/voice/VoiceExpenseWorkbench.tsx`**: Tích hợp `SlidingTabs`, vòng xung pulse đồng tâm + sóng âm 16 cột trực tiếp, hộp transcript thời gian thực (toggle bật/tắt lưu `localStorage`, `.t-stream-w`, badge nguồn preview), dòng trạng thái AI `t-think`, chip câu mẫu nhanh, `AudioFileDropzone`, `CategorySelector` trong bản nháp và `AnimatedSuccessCheck` khi lưu xong.

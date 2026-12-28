@@ -1,7 +1,7 @@
 # TEST_PLAN.md — Kế hoạch Kiểm thử Hệ thống & Giao thức Đánh giá AI
 
 > **Tên đề tài:** Xây dựng ứng dụng PWA quản lý chi tiêu cá nhân tích hợp AI nhận dạng giọng nói và trích xuất thông tin giao dịch tiếng Việt  
-> **Đồng bộ với:** `AGENTS.md`, `DECISION_REGISTER.md`, `SPEC.md`, `IMPLEMENTATION_ROADMAP.md` (Cập nhật tiến độ: **27/12/2026** — `INV-11` PASS: 23/23 test files, 88/88 unit tests, 21/21 `§2`, 0 lỗi `lint`/`typecheck`/`build`)  
+> **Đồng bộ với:** `AGENTS.md`, `DECISION_REGISTER.md`, `SPEC.md`, `IMPLEMENTATION_ROADMAP.md` (Cập nhật tiến độ: **28/12/2026** — `INV-11` PASS: 26/26 test files, 112/112 unit tests, 27/27 `§2`, 0 lỗi `lint`/`typecheck`/`build`)  
 > **Nguyên tắc:** Không báo cáo *Pass* khi chưa chạy thực tế; không loại mẫu lỗi kỹ thuật khỏi bảng kết quả chính; mọi hạn chế phần cứng (đặc biệt thiết bị iPhone thật) phải ghi nhận trung thực.
 
 ---
@@ -57,9 +57,12 @@ Trước khi kết luận xong bất kỳ task hoặc phase mã nguồn nào, l�
 - [x] File rỗng (0 byte) → `400 AUDIO_EMPTY`. *(PASS — `audio-validator.test.ts`, `errors.test.ts`.)*
 - [x] File vượt 2 MB → `413 AUDIO_TOO_LARGE`. *(PASS — `audio-validator.test.ts`, `errors.test.ts`.)*
 - [x] File đổi đuôi giả mạo (ví dụ `.txt` đổi thành `.webm` kèm header `audio/webm`) → kiểm tra magic bytes phát hiện và trả `400 INVALID_AUDIO_MIME`. *(PASS — `audio-validator.test.ts` & `verify-api-e2e.mjs`.)*
-- [x] Mô phỏng Cloudflare trả `429` / mã `3036` → API trả `503 PROVIDER_QUOTA_EXCEEDED`, UI hiển thị thông báo rõ và mở ô nhập câu chữ/nhập tay, không tự đổi provider. *(PASS — `src/lib/ai/__tests__/cloudflare-providers.test.ts` mock HTTP `429` LLM & mã `3036` STT, `errors.test.ts` kiểm contract `503`; luồng UI mở ô nhập câu chữ cài tại `VoiceExpenseWorkbench.tsx`.)*
+- [x] Mô phỏng Cloudflare trả `429` / mã `3036` → API trả `503 PROVIDER_QUOTA_EXCEEDED`, UI hiển thị thông báo rõ và mở ô nhập câu chữ/nhập tay, không tự đổi provider. *(PASS — `src/lib/ai/__tests__/cloudflare-providers.test.ts` mock HTTP `429` LLM, mã `3036` STT và mã `3036` ở lần retry của LLM (dừng ở lần gọi thứ 2, không gọi lần 3); `src/app/api/ai/parse-voice/__tests__/route.test.ts` kiểm contract `503 PROVIDER_QUOTA_EXCEEDED` qua Route Handler; `errors.test.ts` kiểm contract `503`; luồng UI mở ô nhập câu chữ cài tại `VoiceExpenseWorkbench.tsx`.)*
+- [x] File WAV: đọc thời lượng thật từ header RIFF/WAVE phía server, không tin `client_duration_ms`; từ chối WAV thật < 0,8s hoặc > 10s kể cả khi client khai hợp lệ. *(PASS — `audio-validator.test.ts`, `audio-processor.test.ts`.)*
+- [x] Phân tích chất lượng bản ghi phía client: phát hiện quá nhỏ, nền ồn cao so với giọng (`isTooNoisy`), bão hòa biên độ (`isClipped`); bỏ khuếch đại khi quá ồn; không kết luận khi không giải mã được audio. *(PASS — `audio-processor.test.ts`. Chưa kiểm thử trên thiết bị thật trong môi trường ồn.)*
+- [x] Đọc thời lượng thật phía server từ container MP4 (`mvhd`/`mehd`), OGG (granule Opus/Vorbis), WebM (`Info/Duration`; nếu thiếu thì quét `Cluster/Timecode/SimpleBlock` + `BlockGroup/BlockDuration` để ước lượng theo block cuối, chịu được Segment/Cluster kích thước vô hạn); ưu tiên thời lượng server thay vì `client_duration_ms`, chỉ fallback client khi không đọc được metadata/block. *(PASS — `audio-duration.test.ts`; `src/app/api/ai/parse-voice/__tests__/route.test.ts` kiểm tích hợp Route Handler: WebM thiếu `Duration` ước lượng 80 ms khai 3000 ms bị từ chối `400 AUDIO_DURATION_INVALID` và không gọi AI; WebM ước lượng 3,5 s khai 500 ms được chấp nhận, chuyển `audio/webm` vào pipeline.)*
 
-*(Bộ test hiện hành trên nhánh `feat/ui-ux-csv-icons-realtime-voice`: **21/21** ca `§2` PASS; bổ sung `cloudflare-providers.test.ts` (5 tests), `pipeline-rules.test.ts` (8 tests), `icon-catalog.test.ts` (4 tests), `live-speech-preview.test.ts` (4 tests) và mở rộng `csv-exporter.test.ts` lên 6 tests — tổng `23/23` test files, `88/88` tests PASS.)*
+*(Bộ test hiện hành trên nhánh `feat/ui-ux-csv-icons-realtime-voice`: **27/27** ca `§2` PASS; bổ sung `cloudflare-providers.test.ts` (6 tests), `pipeline-rules.test.ts` (8 tests), `icon-catalog.test.ts` (4 tests), `live-speech-preview.test.ts` (4 tests), `audio-duration.test.ts` (9 tests) và `src/app/api/ai/parse-voice/__tests__/route.test.ts` (3 tests tích hợp Route Handler); mở rộng `csv-exporter.test.ts` lên 6 tests. Cập nhật 28/12/2026: `npm run test` đạt `26/26` test files, `112/112` tests PASS.)*
 
 ---
 
