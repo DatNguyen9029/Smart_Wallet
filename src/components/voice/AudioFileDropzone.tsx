@@ -6,7 +6,7 @@ import { MAX_CLIENT_AUDIO_BYTES } from "@/lib/pwa/audio-recorder";
 
 interface AudioFileDropzoneProps {
   disabled?: boolean;
-  onAudioFileReady: (file: File, durationMs: number) => void;
+  onAudioFileReady: (file: File, durationMs: number | null) => void;
   onError?: (message: string) => void;
 }
 
@@ -21,13 +21,13 @@ const ACCEPTED_MIME_PREFIXES = [
   "audio/ogg",
 ];
 
-async function probeAudioDurationMs(file: File): Promise<number> {
-  if (typeof window === "undefined") return 3500;
+async function probeAudioDurationMs(file: File): Promise<number | null> {
+  if (typeof window === "undefined") return null;
   const AudioCtx =
     window.AudioContext ||
     (window as unknown as { webkitAudioContext?: typeof AudioContext })
       .webkitAudioContext;
-  if (!AudioCtx) return 3500;
+  if (!AudioCtx) return null;
 
   let ctx: AudioContext | null = null;
   try {
@@ -35,9 +35,9 @@ async function probeAudioDurationMs(file: File): Promise<number> {
     const buf = await file.arrayBuffer();
     const decoded = await ctx.decodeAudioData(buf.slice(0));
     const ms = Math.round(decoded.duration * 1000);
-    return Number.isFinite(ms) && ms > 0 ? ms : 3500;
+    return Number.isFinite(ms) && ms > 0 ? ms : null;
   } catch {
-    return 3500;
+    return null;
   } finally {
     if (ctx) {
       void ctx.close().catch(() => {});

@@ -122,7 +122,9 @@ export async function POST(request: Request) {
         split: "pilot",
         difficulty: diffParsed.success ? diffParsed.data : "clear",
         actual_mime: validation.mimeType,
-        duration_ms: validation.durationMs ?? 3000,
+        duration_ms:
+          validation.durationMs ??
+          (Number.isFinite(durationRaw) ? Math.round(durationRaw) : 3000),
         size_bytes: validation.sizeBytes,
         storage_path: storagePath,
       });

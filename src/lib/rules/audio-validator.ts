@@ -1,7 +1,17 @@
 /**
  * Kiểm tra audio phía server bằng magic bytes (file signature), kích thước và thời lượng (INV-09).
  * Không tin mù quáng Content-Type hay phần mở rộng file do client gửi.
+ * Với các container đọc được metadata (WAV, MP4/M4A, OGG, WebM có Duration hoặc quét
+ * Cluster để ước lượng), thời lượng được đọc trực tiếp từ file thay vì tin `clientDurationMs`
+ * do frontend gửi (AGENTS.md §6.3).
  */
+
+import {
+  parseMp4DurationMs,
+  parseOggDurationMs,
+  parseWavDurationMs,
+  parseWebmDurationMs,
+} from "./audio-duration";
 
 export const MAX_AUDIO_BYTES = 2 * 1024 * 1024; // 2 MB (dưới giới hạn 4.5 MB Vercel Functions)
 export const MIN_AUDIO_DURATION_MS = 800; // 0.8s
@@ -12,6 +22,14 @@ export type VerifiedAudioMime =
   | "audio/mp4"
   | "audio/ogg"
   | "audio/wav";
+
+export type AudioDurationSource =
+  | "server_wav"
+  | "server_mp4"
+  | "server_ogg"
+  | "server_webm"
+  | "client"
+  | "none";
 
 export type AudioValidationErrorCode =
   | "AUDIO_EMPTY"
@@ -25,6 +43,7 @@ export type AudioValidationResult =
       mimeType: VerifiedAudioMime;
       sizeBytes: number;
       durationMs: number | null;
+      durationSource: AudioDurationSource;
     }
   | {
       ok: false;
@@ -84,6 +103,35 @@ export function detectAudioMimeFromMagicBytes(
   return null;
 }
 
+function readServerDuration(
+  bytes: Uint8Array,
+  mimeType: VerifiedAudioMime
+): { durationMs: number; source: AudioDurationSource } | null {
+  let durationMs: number | null = null;
+  let source: AudioDurationSource = "none";
+
+  switch (mimeType) {
+    case "audio/wav":
+      durationMs = parseWavDurationMs(bytes);
+      source = "server_wav";
+      break;
+    case "audio/mp4":
+      durationMs = parseMp4DurationMs(bytes);
+      source = "server_mp4";
+      break;
+    case "audio/ogg":
+      durationMs = parseOggDurationMs(bytes);
+      source = "server_ogg";
+      break;
+    case "audio/webm":
+      durationMs = parseWebmDurationMs(bytes);
+      source = "server_webm";
+      break;
+  }
+
+  return durationMs !== null ? { durationMs, source } : null;
+}
+
 export interface ValidateAudioUploadInput {
   bytes: Uint8Array;
   clientDurationMs?: number | null;
@@ -121,11 +169,19 @@ export function validateAudioUpload(
     };
   }
 
+  // Ưu tiên thời lượng đọc được từ container phía server; chỉ fallback client khi không đọc được.
+  const serverDuration = readServerDuration(bytes, mimeType);
+  const effectiveDurationMs =
+    serverDuration?.durationMs ?? clientDurationMs ?? null;
+
   let validatedDurationMs: number | null = null;
-  if (typeof clientDurationMs === "number" && Number.isFinite(clientDurationMs)) {
+  if (
+    typeof effectiveDurationMs === "number" &&
+    Number.isFinite(effectiveDurationMs)
+  ) {
     if (
-      clientDurationMs < MIN_AUDIO_DURATION_MS ||
-      clientDurationMs > MAX_AUDIO_DURATION_MS
+      effectiveDurationMs < MIN_AUDIO_DURATION_MS ||
+      effectiveDurationMs > MAX_AUDIO_DURATION_MS
     ) {
       return {
         ok: false,
@@ -134,13 +190,20 @@ export function validateAudioUpload(
           "Thời lượng ghi âm không hợp lệ (hỗ trợ 0,8–10 giây, khuyến nghị 3–7 giây). Vui lòng ghi lại hoặc nhập câu chữ.",
       };
     }
-    validatedDurationMs = Math.round(clientDurationMs);
+    validatedDurationMs = Math.round(effectiveDurationMs);
   }
+
+  const durationSource: AudioDurationSource = serverDuration
+    ? serverDuration.source
+    : validatedDurationMs !== null
+      ? "client"
+      : "none";
 
   return {
     ok: true,
     mimeType,
     sizeBytes: bytes.length,
     durationMs: validatedDurationMs,
+    durationSource,
   };
 }

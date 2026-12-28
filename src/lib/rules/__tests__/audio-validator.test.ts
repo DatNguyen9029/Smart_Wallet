@@ -4,6 +4,15 @@ import {
   detectAudioMimeFromMagicBytes,
   validateAudioUpload,
 } from "@/lib/rules/audio-validator";
+import { parseWavDurationMs } from "@/lib/rules/audio-duration";
+import {
+  TARGET_SAMPLE_RATE,
+  encodeMonoPcm16Wav,
+} from "@/lib/pwa/audio-processor";
+
+function makeWav(sampleCount: number, sampleRate = TARGET_SAMPLE_RATE): Uint8Array {
+  return encodeMonoPcm16Wav(new Float32Array(sampleCount), sampleRate);
+}
 
 describe("audio-validator (INV-09)", () => {
   it("nhận diện đúng magic bytes WebM, MP4/M4A, OGG, WAV", () => {
@@ -55,6 +64,41 @@ describe("audio-validator (INV-09)", () => {
       mimeType: "audio/mp4",
       sizeBytes: 2048,
       durationMs: 4200,
+      durationSource: "client",
     });
+  });
+
+  it("đọc thời lượng thật từ header WAV và không tin client_duration_ms", () => {
+    const oneSecond = makeWav(TARGET_SAMPLE_RATE);
+    expect(parseWavDurationMs(oneSecond)).toBeCloseTo(1000, 1);
+
+    // Client khai 5 giây nhưng file thật chỉ 2 giây -> dùng 2 giây từ server
+    const twoSeconds = makeWav(TARGET_SAMPLE_RATE * 2);
+    expect(
+      validateAudioUpload({ bytes: twoSeconds, clientDurationMs: 5000 })
+    ).toMatchObject({
+      ok: true,
+      mimeType: "audio/wav",
+      durationMs: 2000,
+      durationSource: "server_wav",
+    });
+
+    // Client khai 3 giây hợp lệ nhưng file thật 0,25 giây -> từ chối
+    const tooShort = makeWav(TARGET_SAMPLE_RATE / 4);
+    expect(
+      validateAudioUpload({ bytes: tooShort, clientDurationMs: 3000 })
+    ).toMatchObject({ ok: false, code: "AUDIO_DURATION_INVALID" });
+
+    // File thật 12 giây nhưng client khai 4 giây -> từ chối
+    const tooLong = makeWav(TARGET_SAMPLE_RATE * 12);
+    expect(
+      validateAudioUpload({ bytes: tooLong, clientDurationMs: 4000 })
+    ).toMatchObject({ ok: false, code: "AUDIO_DURATION_INVALID" });
+  });
+
+  it("không đọc được thời lượng WAV bị cắt cụt thì trả null", () => {
+    const full = makeWav(TARGET_SAMPLE_RATE);
+    const truncatedHeader = full.slice(0, 20);
+    expect(parseWavDurationMs(truncatedHeader)).toBeNull();
   });
 });
