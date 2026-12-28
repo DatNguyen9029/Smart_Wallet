@@ -60,8 +60,15 @@ import {
 
 const WAVE_BAR_COUNT = 16;
 const EMPTY_WAVE = Array<number>(WAVE_BAR_COUNT).fill(10);
-const SNAPSHOT_DELAYS_MS = [2500, 5000] as const;
+// Chỉ chụp tối đa 1 snapshot Whisper xem trước cho mỗi lần ghi để tiết kiệm quota AI
+const SNAPSHOT_AT_ELAPSED_MS = 3_500;
+const SNAPSHOT_MIN_DELAY_MS = 300;
 const EXAMPLE_SENTENCE = "Sáng nay ăn phở bốn lăm ngàn";
+
+// Ngưỡng cảnh báo trực tiếp khi đang ghi âm
+const QUIET_LIVE_MIC_LEVEL = 6;
+const LIVE_MIC_HINT_DELAY_MS = 1_200;
+const LIVE_CLIP_HINT_DELAY_MS = 400;
 
 const THINKING_STATES = [
   "Đang tải bản ghi âm...",
@@ -153,6 +160,52 @@ const REJECT_LABELS: Record<string, string> = {
     "Chưa nghe rõ nội dung giao dịch. Vui lòng ghi âm lại nơi yên tĩnh hoặc sửa câu nhận dạng bên dưới.",
 };
 
+interface AudioQualityFlags {
+  tooQuiet: boolean;
+  tooNoisy: boolean;
+  clipped: boolean;
+  analysisAvailable: boolean;
+}
+
+function AudioQualityNotices({
+  quality,
+  compact = false,
+}: {
+  quality: AudioQualityFlags;
+  compact?: boolean;
+}) {
+  if (!quality.analysisAvailable) return null;
+  const notices: string[] = [];
+  if (quality.tooQuiet) {
+    notices.push(
+      "Âm lượng gốc hơi nhỏ. Lần sau hãy nói gần micro hơn để nhận dạng chính xác hơn."
+    );
+  }
+  if (quality.tooNoisy) {
+    notices.push(
+      "Có vẻ bạn đang ở nơi ồn. Hãy thử ghi lại gần micro hơn ở nơi yên tĩnh hoặc nhập câu chữ để nhận dạng chính xác hơn."
+    );
+  }
+  if (quality.clipped) {
+    notices.push(
+      "Âm thanh quá lớn nên có thể bị rè. Hãy nói nhỏ hơn hoặc để micro xa hơn một chút."
+    );
+  }
+  if (notices.length === 0) return null;
+
+  return (
+    <ul
+      className={`space-y-1 text-amber-700 ${
+        compact ? "text-[11px]" : "text-xs"
+      }`}
+    >
+      {notices.map((notice) => (
+        <li key={notice}>{notice}</li>
+      ))}
+    </ul>
+  );
+}
+
 export function VoiceExpenseWorkbench({
   initialCategories,
 }: VoiceExpenseWorkbenchProps) {
@@ -182,7 +235,10 @@ export function VoiceExpenseWorkbench({
   // Xem lại tạm thời bản ghi âm trong bộ nhớ (tự thu hồi URL khi hủy/đóng — INV-07/INV-08)
   const [audioPreviewUrl, setAudioPreviewUrl] = useState<string | null>(null);
   const [audioMetaLabel, setAudioMetaLabel] = useState<string | null>(null);
-  const [audioTooQuiet, setAudioTooQuiet] = useState(false);
+  const [audioQuality, setAudioQuality] = useState<AudioQualityFlags | null>(
+    null
+  );
+  const [liveMicHint, setLiveMicHint] = useState<"quiet" | "loud" | null>(null);
 
   // Dữ liệu bản nháp hiện tại để người dùng kiểm tra & chỉnh sửa (INV-01)
   const [currentResult, setCurrentResult] = useState<DraftPayload | null>(null);
@@ -214,6 +270,9 @@ export function VoiceExpenseWorkbench({
   const rafRef = useRef<number | null>(null);
   const previewUrlRef = useRef<string | null>(null);
   const micLevelRef = useRef<number>(0);
+  const liveMicHintRef = useRef<"quiet" | "loud" | null>(null);
+  const quietSinceRef = useRef<number | null>(null);
+  const clippingSinceRef = useRef<number | null>(null);
 
   const liveSessionRef = useRef<LiveSpeechSession | null>(null);
   const pcmSamplerRef = useRef<LivePcmSampler | null>(null);
@@ -230,7 +289,7 @@ export function VoiceExpenseWorkbench({
     }
     setAudioPreviewUrl(null);
     setAudioMetaLabel(null);
-    setAudioTooQuiet(false);
+    setAudioQuality(null);
   }, []);
 
   const clearLiveSnapshots = useCallback(() => {
@@ -276,56 +335,62 @@ export function VoiceExpenseWorkbench({
     whisperFallbackStartedRef.current = true;
     setLiveSource("whisper");
 
-    for (const delay of SNAPSHOT_DELAYS_MS) {
-      const id = window.setTimeout(() => {
-        if (
-          cancelledRef.current ||
-          previewQuotaHitRef.current ||
-          !navigator.onLine ||
-          !pcmSamplerRef.current
-        ) {
-          return;
-        }
-        if (micLevelRef.current < 12) return;
-        const wavBlob = pcmSamplerRef.current.exportWavSnapshot(6.5);
-        if (!wavBlob || wavBlob.size > MAX_CLIENT_AUDIO_BYTES) return;
+    // Mốc 3,5s tính từ lúc bắt đầu ghi; nếu fallback phát hiện muộn hơn thì chụp bù sau 300ms.
+    const elapsedMs = Date.now() - recordStartRef.current;
+    const delayMs = Math.max(
+      SNAPSHOT_MIN_DELAY_MS,
+      SNAPSHOT_AT_ELAPSED_MS - elapsedMs
+    );
+    const id = window.setTimeout(() => {
+      if (
+        cancelledRef.current ||
+        previewQuotaHitRef.current ||
+        !navigator.onLine ||
+        !pcmSamplerRef.current
+      ) {
+        return;
+      }
+      if (micLevelRef.current < 12) return;
+      const wavBlob = pcmSamplerRef.current.exportWavSnapshot(6.5);
+      if (!wavBlob || wavBlob.size > MAX_CLIENT_AUDIO_BYTES) return;
 
-        previewAbortRef.current?.abort();
-        const controller = new AbortController();
-        previewAbortRef.current = controller;
+      previewAbortRef.current?.abort();
+      const controller = new AbortController();
+      previewAbortRef.current = controller;
 
-        const fd = new FormData();
-        fd.append("audio", wavBlob, "preview.wav");
+      const fd = new FormData();
+      fd.append("audio", wavBlob, "preview.wav");
 
-        fetch("/api/ai/stt-preview", {
-          method: "POST",
-          body: fd,
-          signal: controller.signal,
+      fetch("/api/ai/stt-preview", {
+        method: "POST",
+        body: fd,
+        signal: controller.signal,
+      })
+        .then((res) => res.json().catch(() => null))
+        .then((json) => {
+          if (controller.signal.aborted || !json) return;
+          if (!json.ok && json.error?.code === "PROVIDER_QUOTA_EXCEEDED") {
+            // Hết hạn mức: dừng xem trước, tránh hiển thị nhãn "Chữ trực tiếp" khi không còn snapshot.
+            previewQuotaHitRef.current = true;
+            clearLiveSnapshots();
+            setLiveSource(null);
+            return;
+          }
+          const text =
+            typeof json.data?.transcript === "string"
+              ? json.data.transcript.trim()
+              : "";
+          if (text) {
+            liveTranscriptRef.current = text;
+            setLiveFinalText(text);
+            setLiveInterimText("");
+          }
         })
-          .then((res) => res.json().catch(() => null))
-          .then((json) => {
-            if (controller.signal.aborted || !json) return;
-            if (!json.ok && json.error?.code === "PROVIDER_QUOTA_EXCEEDED") {
-              previewQuotaHitRef.current = true;
-              clearLiveSnapshots();
-              return;
-            }
-            const text =
-              typeof json.data?.transcript === "string"
-                ? json.data.transcript.trim()
-                : "";
-            if (text) {
-              liveTranscriptRef.current = text;
-              setLiveFinalText(text);
-              setLiveInterimText("");
-            }
-          })
-          .catch(() => {
-            // Bỏ qua lỗi xem trước để không làm gián đoạn ghi âm chính
-          });
-      }, delay);
-      snapshotTimersRef.current.push(id);
-    }
+        .catch(() => {
+          // Bỏ qua lỗi xem trước để không làm gián đoạn ghi âm chính
+        });
+    }, delayMs);
+    snapshotTimersRef.current.push(id);
   }, [clearLiveSnapshots]);
 
   const refreshOfflineDrafts = useCallback(async () => {
@@ -383,8 +448,12 @@ export function VoiceExpenseWorkbench({
       meterCtxRef.current = null;
     }
     micLevelRef.current = 0;
+    liveMicHintRef.current = null;
+    quietSinceRef.current = null;
+    clippingSinceRef.current = null;
     setMicLevel(0);
     setWaveBars(EMPTY_WAVE);
+    setLiveMicHint(null);
   }, []);
 
   const clearTimers = useCallback(() => {
@@ -444,12 +513,52 @@ export function VoiceExpenseWorkbench({
       const tick = () => {
         analyser.getByteTimeDomainData(timeData);
         let peak = 0;
+        let clippedSamples = 0;
         for (let i = 0; i < timeData.length; i += 1) {
-          const v = Math.abs(timeData[i] - 128) / 128;
+          const sample = timeData[i];
+          const v = Math.abs(sample - 128) / 128;
           if (v > peak) peak = v;
+          if (sample === 0 || sample === 255) clippedSamples += 1;
         }
         const level = Math.min(100, Math.round(peak * 170));
         micLevelRef.current = level;
+
+        // Cảnh báo trực tiếp khi ghi âm: quá nhỏ kéo dài hoặc bị rè (clipping)
+        const now = performance.now();
+        if (recorderRef.current?.state !== "recording") {
+          quietSinceRef.current = null;
+          clippingSinceRef.current = null;
+        } else {
+          if (level < QUIET_LIVE_MIC_LEVEL) {
+            if (quietSinceRef.current === null) quietSinceRef.current = now;
+          } else {
+            quietSinceRef.current = null;
+          }
+          if (clippedSamples >= 2) {
+            if (clippingSinceRef.current === null) {
+              clippingSinceRef.current = now;
+            }
+          } else {
+            clippingSinceRef.current = null;
+          }
+
+          let nextHint: "quiet" | "loud" | null = null;
+          if (
+            clippingSinceRef.current !== null &&
+            now - clippingSinceRef.current >= LIVE_CLIP_HINT_DELAY_MS
+          ) {
+            nextHint = "loud";
+          } else if (
+            quietSinceRef.current !== null &&
+            now - quietSinceRef.current >= LIVE_MIC_HINT_DELAY_MS
+          ) {
+            nextHint = "quiet";
+          }
+          if (liveMicHintRef.current !== nextHint) {
+            liveMicHintRef.current = nextHint;
+            setLiveMicHint(nextHint);
+          }
+        }
 
         frameCount += 1;
         if (frameCount % 2 === 0) {
@@ -544,8 +653,7 @@ export function VoiceExpenseWorkbench({
     async (
       text: string,
       existingRequestId?: string,
-      keepAudioPreview = false,
-      recoveryNotice?: string
+      keepAudioPreview = false
     ) => {
       const cleanText = text.trim();
       if (cleanText.length < 2) {
@@ -555,7 +663,7 @@ export function VoiceExpenseWorkbench({
 
       setErrorMsg(null);
       setErrorCode(null);
-      setNoticeMsg(recoveryNotice ?? null);
+      setNoticeMsg(null);
       setSavedSummary(null);
       if (!keepAudioPreview) {
         revokePreviewUrl();
@@ -592,11 +700,16 @@ export function VoiceExpenseWorkbench({
         const json = await res.json().catch(() => null);
 
         if (!res.ok || !json?.ok) {
-          setErrorCode(json?.error?.code ?? "INTERNAL_ERROR");
+          const code = json?.error?.code ?? "INTERNAL_ERROR";
+          setErrorCode(code);
           setErrorMsg(
             json?.error?.message ??
               "Không thể trích xuất giao dịch từ câu chữ này."
           );
+          if (code === "PROVIDER_QUOTA_EXCEEDED") {
+            // Hết hạn mức: mở ô nhập câu chữ để người dùng thấy nơi tiếp tục nhập/sửa câu.
+            setTextFallbackOpen(true);
+          }
           setStage("idle");
           return;
         }
@@ -616,7 +729,7 @@ export function VoiceExpenseWorkbench({
   );
 
   const submitVoiceBlob = useCallback(
-    async (rawBlob: Blob, durationMs: number, liveFallbackText = "") => {
+    async (rawBlob: Blob, durationMs: number | null, liveFallbackText = "") => {
       setErrorMsg(null);
       setErrorCode(null);
       setNoticeMsg(null);
@@ -626,7 +739,7 @@ export function VoiceExpenseWorkbench({
         setErrorMsg("Bản ghi âm rỗng. Vui lòng bấm nói và ghi âm lại.");
         return;
       }
-      if (durationMs < MIN_CLIENT_DURATION_MS) {
+      if (durationMs !== null && durationMs < MIN_CLIENT_DURATION_MS) {
         setStage("idle");
         setErrorMsg(
           "Bản ghi âm quá ngắn (dưới 0,8 giây). Hãy bấm nói và đọc rõ câu trong 3–7 giây."
@@ -646,9 +759,16 @@ export function VoiceExpenseWorkbench({
       const nextUrl = URL.createObjectURL(uploadBlob);
       previewUrlRef.current = nextUrl;
       setAudioPreviewUrl(nextUrl);
-      setAudioTooQuiet(prepared.isTooQuiet);
+      setAudioQuality({
+        tooQuiet: prepared.isTooQuiet,
+        tooNoisy: prepared.isTooNoisy,
+        clipped: prepared.isClipped,
+        analysisAvailable: prepared.analysisAvailable,
+      });
       setAudioMetaLabel(
-        `Bản ghi âm, ${Math.max(1, Math.round(durationMs / 1000))} giây`
+        durationMs !== null
+          ? `Bản ghi âm, ${Math.max(1, Math.round(durationMs / 1000))} giây`
+          : "Bản ghi âm"
       );
 
       if (uploadBlob.size > MAX_CLIENT_AUDIO_BYTES) {
@@ -671,17 +791,18 @@ export function VoiceExpenseWorkbench({
         return;
       }
 
-      // Nếu thiết bị mobile bị tranh chấp micro khiến file WAV hoàn toàn im lặng nhưng có live caption
+      // Nếu thiết bị mobile bị tranh chấp micro khiến file WAV hoàn toàn im lặng nhưng có live caption:
+      // điền sẵn vào ô câu chữ để người dùng kiểm tra, KHÔNG tự động gọi LLM.
       if (
         prepared.convertedToWav &&
         prepared.peak < 0.005 &&
         liveFallbackText.trim().length >= 2
       ) {
-        await submitTextQuery(
-          liveFallbackText.trim(),
-          undefined,
-          true,
-          "Bản ghi âm bị lặng do ứng dụng khác đang dùng micro. Đã dùng chữ hiện trực tiếp để tạo bản nháp. Hãy kiểm tra kỹ trước khi xác nhận."
+        setStage("idle");
+        setTextInput(liveFallbackText.trim());
+        setTextFallbackOpen(true);
+        setNoticeMsg(
+          "Bản ghi âm bị lặng do ứng dụng khác đang dùng micro. Sổ đã điền sẵn chữ hiện trực tiếp bên dưới — hãy kiểm tra rồi bấm 'Điền vào phiếu nháp' nếu đúng."
         );
         return;
       }
@@ -692,7 +813,9 @@ export function VoiceExpenseWorkbench({
       formData.append("audio", uploadBlob, `voice.${ext}`);
       formData.append("request_id", requestId);
       formData.append("captured_at", new Date().toISOString());
-      formData.append("client_duration_ms", String(Math.round(durationMs)));
+      if (durationMs !== null) {
+        formData.append("client_duration_ms", String(Math.round(durationMs)));
+      }
       formData.append("client_mime", uploadMime);
 
       try {
@@ -707,17 +830,23 @@ export function VoiceExpenseWorkbench({
         if (!res.ok || !json?.ok) {
           const code = json?.error?.code ?? "INTERNAL_ERROR";
 
-          // Khôi phục an toàn nếu Whisper không nghe rõ nhưng phụ đề trực tiếp đã bắt được câu
+          // Whisper không nghe rõ nhưng phụ đề trực tiếp đã bắt được chữ:
+          // điền sẵn để người dùng kiểm tra, KHÔNG tự động gửi chữ có thể sai vào LLM.
           if (
             code === "STT_EMPTY_TRANSCRIPT" &&
             liveFallbackText.trim().length >= 2
           ) {
-            await submitTextQuery(
-              liveFallbackText.trim(),
-              undefined,
-              true,
-              "Chưa nhận dạng rõ âm thanh. Đã dùng chữ hiện trực tiếp để tạo bản nháp. Vui lòng kiểm tra kỹ trước khi lưu."
+            setErrorCode(code);
+            setErrorMsg(
+              json?.error?.message ??
+                "Không nhận diện được lời nói rõ ràng. Vui lòng ghi âm nơi ít ồn hoặc nhập câu chữ."
             );
+            setTextInput(liveFallbackText.trim());
+            setNoticeMsg(
+              "Chữ hiện trực tiếp ban nãy đã được điền sẵn vào ô câu chữ. Hãy kiểm tra kỹ rồi bấm 'Điền vào phiếu nháp' nếu đúng."
+            );
+            setTextFallbackOpen(true);
+            setStage("idle");
             return;
           }
 
@@ -729,7 +858,9 @@ export function VoiceExpenseWorkbench({
           if (
             code === "PROVIDER_QUOTA_EXCEEDED" ||
             code === "STT_PROVIDER_ERROR" ||
-            code === "STT_EMPTY_TRANSCRIPT"
+            code === "STT_EMPTY_TRANSCRIPT" ||
+            code === "SCHEMA_VALIDATION_FAILED" ||
+            code === "INTERNAL_ERROR"
           ) {
             setTextFallbackOpen(true);
           }
@@ -746,7 +877,7 @@ export function VoiceExpenseWorkbench({
         );
       }
     },
-    [populateDraftForm, revokePreviewUrl, submitTextQuery]
+    [populateDraftForm, revokePreviewUrl]
   );
 
   const handleStartRecording = async () => {
@@ -1172,12 +1303,25 @@ export function VoiceExpenseWorkbench({
                   </div>
 
                   <div className="flex items-center justify-between text-[11px] font-medium text-ink-soft">
-                    <span>
+                    <span
+                      aria-live="polite"
+                      className={
+                        stage === "recording" && liveMicHint === "loud"
+                          ? "font-semibold text-rose-700"
+                          : stage === "recording" && liveMicHint === "quiet"
+                            ? "font-semibold text-amber-700"
+                            : undefined
+                      }
+                    >
                       {stage === "preparing"
                         ? "Chờ micro ổn định..."
                         : stage === "finishing"
                           ? "Đang giữ đuôi âm thanh..."
-                          : "Hãy nói rõ gần micro"}
+                          : liveMicHint === "loud"
+                            ? "Âm thanh quá lớn — có thể bị rè"
+                            : liveMicHint === "quiet"
+                              ? "Chưa nghe rõ giọng — nói gần micro hơn"
+                              : "Hãy nói rõ gần micro"}
                     </span>
                     <span className="tabular-nums">{micLevel}%</span>
                   </div>
@@ -1274,6 +1418,19 @@ export function VoiceExpenseWorkbench({
           </div>
         )}
 
+      {stage === "idle" && !textFallbackOpen && (
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={() => setTextFallbackOpen(true)}
+            className="t-press inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-card px-4 py-2 text-xs font-semibold text-moss hover:bg-paper-deep"
+          >
+            <PenLine className="h-3.5 w-3.5" />
+            Nhập câu chữ thay vì ghi âm
+          </button>
+        </div>
+      )}
+
       {(stage === "idle" || stage === "saved") && textFallbackOpen && (
         <section className="paper-card space-y-3 p-5">
           <div className="flex items-start justify-between gap-2">
@@ -1322,11 +1479,8 @@ export function VoiceExpenseWorkbench({
             {audioMetaLabel && <span>{audioMetaLabel}</span>}
           </div>
           <audio controls src={audioPreviewUrl} className="w-full" />
-          {audioTooQuiet && (
-            <p className="text-xs text-amber-700">
-              Âm lượng micro hơi nhỏ. Hãy nói gần micro hơn hoặc kiểm tra lại
-              mức thu âm của thiết bị.
-            </p>
+          {audioQuality && (
+            <AudioQualityNotices quality={audioQuality} compact />
           )}
         </section>
       )}
@@ -1385,6 +1539,8 @@ export function VoiceExpenseWorkbench({
               <audio controls src={audioPreviewUrl} className="w-full" />
             </div>
           )}
+
+          {audioQuality && <AudioQualityNotices quality={audioQuality} />}
 
           <div className="space-y-1.5">
             <label
@@ -1480,12 +1636,7 @@ export function VoiceExpenseWorkbench({
                   {audioMetaLabel && <span>{audioMetaLabel}</span>}
                 </div>
                 <audio controls src={audioPreviewUrl} className="w-full" />
-                {audioTooQuiet && (
-                  <p className="text-[11px] text-amber-700">
-                    Âm lượng gốc hơi nhỏ. Lần sau hãy nói gần micro hơn để
-                    nhận dạng chính xác hơn.
-                  </p>
-                )}
+                {audioQuality && <AudioQualityNotices quality={audioQuality} />}
               </div>
             )}
           </div>
