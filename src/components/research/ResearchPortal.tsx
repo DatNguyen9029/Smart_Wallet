@@ -231,11 +231,11 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-950">
+      <div className="paper-card p-4 text-sm text-moss-deep">
         <p className="font-bold">
           Chỉ ghi âm giọng nói — không bật camera, không quay video
         </p>
-        <p className="mt-1 text-xs leading-relaxed text-teal-900">
+        <p className="mt-1 text-xs leading-relaxed text-moss-deep">
           Thời lượng dự kiến: <strong>~2 phút cho 10 câu ngắn</strong> (mỗi câu
           3–7 giây). Bạn được nghe lại từng bản ghi và ghi lại nếu ồn trước khi
           gửi.
@@ -266,12 +266,12 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
       {step === "consent" && (
         <form
           onSubmit={handleStartSession}
-          className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+          className="paper-card space-y-4 p-5"
         >
-          <h2 className="text-base font-bold text-slate-900">
+          <h2 className="font-display text-lg font-semibold text-ink">
             Thông tin &amp; Đồng thuận điện tử (A/B tách biệt)
           </h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-slate-600">
+          <ul className="list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-ink-soft">
             <li>
               <strong>Không thu thập</strong> họ tên, email, SĐT hay dữ liệu tài
               chính thật. Dùng mã <strong>giả danh hóa</strong> (không tuyên bố
@@ -293,7 +293,7 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
               Bạn có quyền rút dữ liệu bất kỳ lúc nào bằng{" "}
               <Link
                 href="/research/withdraw"
-                className="font-semibold text-teal-700 underline"
+                className="font-semibold text-moss underline"
               >
                 Mã rút lui
               </Link>{" "}
@@ -301,7 +301,7 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
             </li>
           </ul>
 
-          <div className="space-y-2.5 border-t border-slate-200 pt-3 text-sm">
+          <div className="space-y-2.5 border-t border-line pt-3 text-sm">
             <label className="flex items-start gap-2.5">
               <input
                 type="checkbox"
@@ -345,7 +345,7 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
           <div>
             <label
               htmlFor="accent-region"
-              className="mb-1 block text-xs font-semibold text-slate-700"
+              className="mb-1 block text-xs font-semibold text-ink-soft"
             >
               Vùng giọng nói tự khai (tùy chọn)
             </label>
@@ -353,7 +353,7 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
               id="accent-region"
               value={accentRegion}
               onChange={(e) => setAccentRegion(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="field-paper px-3 py-2 text-sm"
             >
               <option value="">Không khai báo</option>
               <option value="south">Miền Nam</option>
@@ -366,7 +366,7 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
           <button
             type="submit"
             disabled={!collectionEnabled}
-            className="w-full rounded-xl bg-teal-700 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-400"
+            className="w-full rounded-xl bg-moss py-2.5 text-sm font-semibold text-paper transition hover:bg-moss-deep disabled:cursor-not-allowed disabled:bg-line"
           >
             {collectionEnabled
               ? "Xác nhận & bắt đầu ghi âm 10 câu"
@@ -376,28 +376,28 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
       )}
 
       {step === "record" && prompts[currentIdx] && (
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+        <section className="paper-card space-y-4 p-6 text-center">
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs font-semibold text-teal-700">
+            <div className="flex items-center justify-between text-xs font-semibold text-moss">
               <span>
                 Câu {currentIdx + 1} / {prompts.length}
               </span>
-              <span className="text-slate-500">Mã: {participantCode}</span>
+              <span className="text-ink-soft">Mã: {participantCode}</span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-paper-deep">
               <div
-                className="h-full rounded-full bg-teal-600 transition-all"
+                className="h-full rounded-full bg-moss transition-all"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
           </div>
 
-          <p className="rounded-xl bg-slate-100 p-4 text-base font-semibold text-slate-900">
+          <p className="paper-inset rounded-2xl p-4 text-base font-semibold text-ink">
             &ldquo;{prompts[currentIdx].text}&rdquo;
           </p>
 
           {(recording || preview) && (
-            <p className="font-mono text-sm font-semibold text-slate-700">
+            <p className="font-mono text-sm font-semibold text-ink-soft">
               {currentSec.toFixed(1)}s / {maxSec}s
             </p>
           )}
@@ -413,10 +413,10 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
                   void startClipRecord();
                 }
               }}
-              className={`mx-auto flex h-24 w-24 items-center justify-center rounded-full text-sm font-bold text-white shadow-md transition ${
+              className={`mx-auto flex h-24 w-24 items-center justify-center rounded-full text-sm font-bold text-paper shadow-md transition ${
                 recording
                   ? "animate-pulse bg-red-600"
-                  : "bg-teal-700 hover:bg-teal-800"
+                  : "bg-moss hover:bg-moss-deep"
               }`}
             >
               {recording ? "Dừng" : "Ghi âm"}
@@ -438,7 +438,7 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
                     setElapsedMs(0);
                     setErrorMsg(null);
                   }}
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
+                  className="rounded-xl border border-line bg-card px-4 py-2.5 text-sm font-semibold text-ink-soft transition hover:bg-paper-deep disabled:opacity-50"
                 >
                   Ghi lại câu này
                 </button>
@@ -448,7 +448,7 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
                   onClick={() => {
                     void uploadClip(preview.blob, preview.durationMs);
                   }}
-                  className="rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:opacity-50"
+                  className="rounded-xl bg-moss px-4 py-2.5 text-sm font-semibold text-paper transition hover:bg-moss-deep disabled:opacity-50"
                 >
                   {uploading ? "Đang gửi..." : "Gửi & sang câu tiếp"}
                 </button>
@@ -459,24 +459,24 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
       )}
 
       {step === "done" && (
-        <section className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-950">
-          <h2 className="text-lg font-bold">
+        <section className="paper-card space-y-3 p-6 text-ink">
+          <h2 className="font-display text-lg font-semibold text-moss">
             Cảm ơn bạn đã hoàn thành {completedCount} câu ghi âm!
           </h2>
           <p className="text-sm">
             Hãy lưu lại hoặc chụp màn hình mã bên dưới (chỉ hiển thị một lần):
           </p>
-          <div className="rounded-xl border border-emerald-300 bg-white p-4 text-center">
-            <p className="text-xs text-slate-500">Mã người tham gia (giả danh)</p>
-            <p className="text-lg font-bold text-slate-900">{participantCode}</p>
-            <p className="mt-3 text-xs text-slate-500">Mã rút lui dữ liệu</p>
-            <p className="text-xl font-extrabold tracking-wider text-teal-800">
+          <div className="paper-inset rounded-2xl p-4 text-center">
+            <p className="text-xs text-ink-soft">Mã người tham gia (giả danh)</p>
+            <p className="font-display text-lg font-semibold text-ink">{participantCode}</p>
+            <p className="mt-3 text-xs text-ink-soft">Mã rút lui dữ liệu</p>
+            <p className="font-display text-xl font-semibold tracking-wider text-moss">
               {withdrawalCode}
             </p>
           </div>
           <Link
             href="/research/withdraw"
-            className="inline-block text-sm font-semibold text-teal-800 underline"
+            className="inline-block text-sm font-semibold text-moss underline"
           >
             Yêu cầu rút dữ liệu
           </Link>

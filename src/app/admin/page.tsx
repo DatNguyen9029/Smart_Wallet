@@ -12,16 +12,16 @@ export default async function AdminPage() {
   if (!auth.configured) {
     return (
       <main className="mx-auto max-w-2xl px-6 py-12">
-        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6">
-          <h1 className="text-xl font-bold text-amber-900">
+        <div className="paper-card p-6">
+          <h1 className="font-display text-xl font-semibold text-ink">
             Hệ thống quản trị chưa sẵn sàng
           </h1>
-          <p className="mt-2 text-sm text-amber-800">
+          <p className="mt-2 text-sm text-ink-soft">
             Vui lòng quay lại sau hoặc liên hệ người quản trị hệ thống.
           </p>
           <Link
             href="/"
-            className="mt-4 inline-block text-sm font-semibold text-teal-800 hover:underline"
+            className="mt-4 inline-block text-sm font-semibold text-moss hover:underline"
           >
             ← Quay lại trang chủ
           </Link>
@@ -37,17 +37,17 @@ export default async function AdminPage() {
   if (!auth.isAdmin) {
     return (
       <main className="mx-auto max-w-lg px-6 py-16 text-center">
-        <div className="rounded-2xl border border-red-200 bg-white p-6 shadow-sm">
-          <h1 className="text-xl font-bold text-slate-900">
+        <div className="paper-card p-6">
+          <h1 className="font-display text-xl font-semibold text-ink">
             Không có quyền truy cập trang quản trị
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-ink-soft">
             Tài khoản hiện tại không được cấp quyền quản trị. Vui lòng sử dụng
             tài khoản có quyền truy cập trang quản trị.
           </p>
           <Link
             href="/"
-            className="mt-5 inline-flex items-center justify-center rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+            className="mt-5 inline-flex items-center justify-center rounded-xl bg-moss px-4 py-2 text-sm font-semibold text-paper shadow-[2px_2px_0_rgba(29,27,24,0.14)] hover:bg-moss-deep"
           >
             Về trang chủ
           </Link>
@@ -58,31 +58,31 @@ export default async function AdminPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-6 py-8">
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-            Admin Console · PC Only
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-vermilion">
+            Quản trị · PC
           </p>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="font-display mt-1 text-3xl font-semibold tracking-tight text-ink">
             Quản trị Ví Thông Minh
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/app/voice"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            className="rounded-xl border border-line bg-card px-3 py-1.5 text-sm font-medium text-ink-soft hover:bg-paper-deep"
           >
             Ứng dụng (/app/voice)
           </Link>
           <Link
             href="/app/study"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            className="rounded-xl border border-line bg-card px-3 py-1.5 text-sm font-medium text-ink-soft hover:bg-paper-deep"
           >
             Khảo sát RQ3
           </Link>
           <Link
             href="/research"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            className="rounded-xl border border-line bg-card px-3 py-1.5 text-sm font-medium text-ink-soft hover:bg-paper-deep"
           >
             Cổng nghiên cứu
           </Link>
@@ -90,7 +90,7 @@ export default async function AdminPage() {
         </div>
       </header>
 
-      <div className="mb-5 rounded-xl border border-teal-200 bg-teal-50 p-3.5 text-sm text-teal-900">
+      <div className="paper-inset mb-5 rounded-2xl p-3.5 text-sm text-moss-deep">
         <strong>Nguyên tắc bảo vệ quyền riêng tư (INV-06, INV-07):</strong>{" "}
         Quản trị viên không mặc định xem được giao dịch cá nhân của người dùng
         cuối; bảng <code>ai_logs</code> không chứa audio, transcript hay PII.

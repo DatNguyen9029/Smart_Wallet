@@ -20,7 +20,7 @@
   --color-moss: #264e3d;
   --color-moss-deep: #17382b;
   --color-leaf: #2f7a57;
-  --color-vermilion: #c24e36;
+  --color-vermilion: #b0432c;
   --color-ochre: #c8952e;
 
   /* Đổi "white" thành mặt giấy ấm để các lớp bg-white/text-white cũ hòa hợp */
@@ -423,7 +423,7 @@ body {
 }
 
 .ink-underline {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='10' viewBox='0 0 180 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6.5C36 2.8 72 8.2 108 5.1C134 3 157 6.4 178 4.2' fill='none' stroke='%23c24e36' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='10' viewBox='0 0 180 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6.5C36 2.8 72 8.2 108 5.1C134 3 157 6.4 178 4.2' fill='none' stroke='%23b0432c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: 0 100%;
   background-size: 100% 0.42em;

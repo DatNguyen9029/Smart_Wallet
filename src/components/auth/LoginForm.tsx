@@ -158,7 +158,7 @@ export function LoginForm({ configured, nextPath = "/" }: LoginFormProps) {
           id="btn-login-submit"
           type="submit"
           disabled={!configured || isSubmitting}
-          className="t-press inline-flex w-full items-center justify-center gap-2 rounded-xl bg-moss px-4 py-2.5 text-sm font-semibold text-paper shadow-[3px_3px_0_rgba(29,27,24,0.16)] hover:bg-moss-deep disabled:cursor-not-allowed disabled:bg-slate-400 disabled:shadow-none"
+          className="t-press inline-flex w-full items-center justify-center gap-2 rounded-xl bg-moss px-4 py-2.5 text-sm font-semibold text-paper shadow-[3px_3px_0_rgba(29,27,24,0.16)] hover:bg-moss-deep disabled:cursor-not-allowed disabled:bg-line disabled:shadow-none"
         >
           {isSubmitting ? (
             <>

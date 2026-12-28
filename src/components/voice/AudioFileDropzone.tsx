@@ -154,7 +154,7 @@ export function AudioFileDropzone({
             ? "Thả file ghi âm vào đây!"
             : "Kéo thả file ghi âm hoặc bấm để chọn"}
         </p>
-        <p className="mt-0.5 text-[11px] text-slate-500">
+        <p className="mt-0.5 text-[11px] text-ink-soft">
           Hỗ trợ WAV, M4A, MP4, WebM, OGG · tối đa 2 MB
         </p>
       </div>
@@ -169,7 +169,7 @@ export function AudioFileDropzone({
             <div className="t-dropzone-row">
               <FileAudio className="h-4 w-4 shrink-0 text-teal-700" />
               <div className="t-dropzone-meta">
-                <span className="truncate text-xs font-semibold text-slate-800">
+                <span className="truncate text-xs font-semibold text-ink">
                   {selectedFileName}
                 </span>
                 <div className="t-dropzone-bar">
@@ -177,7 +177,7 @@ export function AudioFileDropzone({
                 </div>
               </div>
               <div className="t-dropzone-status">
-                <span className="t-dropzone-pct text-[10px] font-semibold tabular-nums text-slate-500">
+                <span className="t-dropzone-pct text-[10px] font-semibold tabular-nums text-ink-soft">
                   {Math.round(progress * 100)}%
                 </span>
                 <span className="t-dropzone-check text-emerald-600">

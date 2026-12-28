@@ -7,14 +7,14 @@ export default function WithdrawPage() {
       <header>
         <Link
           href="/research"
-          className="text-xs font-semibold uppercase tracking-wider text-teal-700 hover:underline"
+          className="text-[11px] font-semibold uppercase tracking-[0.18em] text-moss hover:underline"
         >
           ← Cổng nghiên cứu
         </Link>
-        <h1 className="mt-1 text-2xl font-bold text-slate-900">
+        <h1 className="font-display mt-1 text-2xl font-semibold tracking-tight text-ink">
           Rút &amp; xóa dữ liệu giọng nói
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-ink-soft">
           Không cần cung cấp họ tên hay email — chỉ cần nhập Mã rút lui được cấp
           khi gửi bài.
         </p>

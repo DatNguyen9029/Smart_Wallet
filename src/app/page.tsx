@@ -171,7 +171,7 @@ export default async function HomePage() {
                       href={item.href}
                       className="t-press group flex items-center gap-3 px-4 py-3.5 hover:bg-paper-deep/60"
                     >
-                      <span className="font-display w-6 shrink-0 text-sm font-semibold tabular-nums text-ochre">
+                      <span className="font-display w-6 shrink-0 text-sm font-semibold tabular-nums text-amber-700">
                         {item.number}
                       </span>
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-paper-deep/70 text-moss">
