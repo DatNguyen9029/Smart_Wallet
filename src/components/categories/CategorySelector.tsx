@@ -24,7 +24,7 @@ export function CategorySelector({
 }: CategorySelectorProps) {
   if (categories.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-2.5 text-xs text-slate-500">
+      <p className="rounded-xl border border-dashed border-line bg-paper-deep/40 px-3 py-2.5 text-xs text-ink-soft">
         Chưa có danh mục phù hợp.
       </p>
     );
@@ -47,8 +47,8 @@ export function CategorySelector({
             onClick={() => onChange(cat.id)}
             className={`t-press flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition ${
               selected
-                ? "border-teal-600 bg-teal-50/90 text-teal-950 ring-2 ring-teal-500/20"
-                : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                ? "border-moss bg-teal-50/90 text-ink ring-2 ring-moss/20"
+                : "border-line bg-card text-ink-soft hover:border-moss/30 hover:bg-paper-deep/60"
             }`}
           >
             <CategoryIconBadge

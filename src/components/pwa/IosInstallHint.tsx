@@ -34,11 +34,11 @@ export function IosInstallHint() {
   }
 
   return (
-    <aside className="rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-900">
+    <aside className="rounded-2xl border border-line bg-card p-4 text-sm text-ink shadow-xs">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-semibold">Cài ứng dụng lên màn hình chính</p>
-          <p className="mt-1 text-teal-800">
+          <p className="mt-1 text-ink-soft">
             Nhấn nút <strong>Chia sẻ</strong> trên Safari, sau đó chọn{" "}
             <strong>Thêm vào Màn hình chính</strong> để mở như ứng dụng độc lập.
           </p>
@@ -46,7 +46,7 @@ export function IosInstallHint() {
         <button
           type="button"
           onClick={() => setDismissed(true)}
-          className="rounded-md px-2 py-1 text-xs font-medium text-teal-700 hover:bg-teal-100"
+          className="rounded-md px-2 py-1 text-xs font-medium text-moss hover:bg-paper-deep"
           aria-label="Đóng hướng dẫn"
         >
           Đóng

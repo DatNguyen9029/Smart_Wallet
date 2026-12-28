@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Sparkles } from "lucide-react";
+import { Lightbulb } from "lucide-react";
 import {
   CATEGORY_ICON_ITEMS,
   getCategoryIconMeta,
@@ -51,7 +51,7 @@ export function CategoryIconPicker({
   return (
     <div className="space-y-3">
       {/* Preview + smart suggest */}
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3">
+      <div className="paper-inset flex items-center justify-between gap-3 rounded-2xl p-3">
         <div className="flex min-w-0 items-center gap-3">
           <CategoryIconBadge
             icon={value}
@@ -60,11 +60,11 @@ export function CategoryIconPicker({
             size="lg"
           />
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-slate-900">
+            <p className="truncate text-sm font-semibold text-ink">
               {categoryName.trim() || "Tên danh mục mới"}
             </p>
-            <p className="text-xs text-slate-500">
-              Biểu tượng: <span className="font-semibold text-teal-700">{selectedMeta.label}</span>
+            <p className="text-xs text-ink-soft">
+              Biểu tượng: <span className="font-semibold text-moss">{selectedMeta.label}</span>
             </p>
           </div>
         </div>
@@ -72,9 +72,9 @@ export function CategoryIconPicker({
           <button
             type="button"
             onClick={handleAutoSuggest}
-            className="t-press inline-flex shrink-0 items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100"
+            className="t-press inline-flex shrink-0 items-center gap-1 rounded-xl border border-moss/25 bg-card px-2.5 py-1.5 text-xs font-semibold text-moss hover:bg-paper-deep"
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            <Lightbulb className="h-3.5 w-3.5" />
             Gợi ý
           </button>
         )}
@@ -91,8 +91,8 @@ export function CategoryIconPicker({
               onClick={() => setGroup(f.value)}
               className={`t-press rounded-full px-3 py-1 text-xs font-semibold ${
                 active
-                  ? "bg-teal-700 text-white shadow-xs"
-                  : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                  ? "bg-moss text-paper shadow-xs"
+                  : "border border-line bg-card text-ink-soft hover:bg-paper-deep/60"
               }`}
             >
               {f.label}
@@ -102,7 +102,7 @@ export function CategoryIconPicker({
       </div>
 
       {/* Curated icon grid */}
-      <div className="grid max-h-56 grid-cols-6 gap-2 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2.5 sm:grid-cols-7">
+      <div className="grid max-h-56 grid-cols-6 gap-2 overflow-y-auto rounded-2xl border border-line bg-card p-2.5 sm:grid-cols-7">
         {visibleItems.map((item) => {
           const selected = item.key === value;
           return (
@@ -115,8 +115,8 @@ export function CategoryIconPicker({
               onClick={() => onChange(item.key)}
               className={`t-press flex h-11 w-full items-center justify-center rounded-xl border transition ${
                 selected
-                  ? `${item.bgClass} ${item.textClass} border-teal-600 ring-2 ring-teal-500/35`
-                  : "border-transparent bg-slate-50 text-slate-600 hover:border-slate-200 hover:bg-slate-100"
+                  ? `${item.bgClass} ${item.textClass} border-moss ring-2 ring-moss/30`
+                  : "border-transparent bg-paper-deep/50 text-ink-soft hover:border-line hover:bg-paper-deep"
               }`}
             >
               <CategoryIconGlyph iconKey={item.key} className="h-5 w-5" />

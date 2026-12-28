@@ -14,16 +14,22 @@ export interface DailySeriesItem {
   expenseVnd: number;
 }
 
+/** Bảng màu "Sổ tay sống": mực rêu, đỏ son, nghệ, lam trầm… */
 export const EVIL_CATEGORY_COLORS = [
-  "#0d9488", // teal-600
-  "#6366f1", // indigo-500
-  "#f59e0b", // amber-500
-  "#f43f5e", // rose-500
-  "#10b981", // emerald-500
-  "#8b5cf6", // violet-500
-  "#0ea5e9", // sky-500
-  "#64748b", // slate-500
+  "#264e3d", // xanh rêu
+  "#c24e36", // đỏ son
+  "#c8952e", // nghệ
+  "#3f6f82", // lam trầm
+  "#6c4c5a", // mận trầm
+  "#3d875f", // lá
+  "#b04f33", // đất nung
+  "#756a5b", // mực nhạt
 ] as const;
+
+export const INCOME_CHART_COLOR = "#2f7a57";
+export const EXPENSE_CHART_COLOR = "#c24e36";
+export const CHART_GRID_COLOR = "#e7dccb";
+export const CHART_TICK_COLOR = "#756a5b";
 
 export function getCategoryColor(index: number): string {
   return EVIL_CATEGORY_COLORS[index % EVIL_CATEGORY_COLORS.length];

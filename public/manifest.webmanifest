@@ -1,14 +1,14 @@
 {
-  "name": "Ví Thông Minh — Quản lý chi tiêu AI",
+  "name": "Ví Thông Minh — Sổ chi tiêu của bạn",
   "short_name": "Ví Thông Minh",
-  "description": "Ứng dụng quản lý chi tiêu cá nhân tích hợp AI nhận dạng giọng nói và trích xuất thông tin giao dịch tiếng Việt.",
+  "description": "Sổ chi tiêu cá nhân cho người Việt: ghi bằng giọng nói hoặc câu chữ, xem lại bản nháp và chỉ lưu khi bạn xác nhận.",
   "lang": "vi",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f8fafc",
-  "theme_color": "#0f766e",
+  "background_color": "#f7f2e8",
+  "theme_color": "#264e3d",
   "icons": [
     {
       "src": "/icons/icon-192.png",

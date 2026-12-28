@@ -166,7 +166,7 @@ export function DraggableBottomSheet({
         tabIndex={-1}
       >
         <div
-          className="t-sheet-drag-zone shrink-0 border-b border-slate-100 px-5 pt-3 pb-3.5"
+          className="t-sheet-drag-zone shrink-0 border-b border-line/80 px-5 pt-3 pb-3.5"
           onPointerDown={handleDragStart}
           onPointerMove={handleDragMove}
           onPointerUp={handleDragEnd}
@@ -175,16 +175,16 @@ export function DraggableBottomSheet({
           <div className="t-sheet-handle mb-3" />
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="text-base font-bold text-slate-900">{title}</h2>
+              <h2 className="font-display text-lg font-semibold text-ink">{title}</h2>
               {subtitle && (
-                <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>
+                <p className="mt-0.5 text-xs text-ink-soft">{subtitle}</p>
               )}
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="Đóng"
-              className="t-press flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200"
+              className="t-press flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-paper-deep text-ink-soft hover:bg-line/70"
             >
               <X className="h-4 w-4" />
             </button>
@@ -196,7 +196,7 @@ export function DraggableBottomSheet({
         </div>
 
         {footer && (
-          <div className="shrink-0 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
+          <div className="shrink-0 border-t border-line/80 bg-paper/70 px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
             {footer}
           </div>
         )}

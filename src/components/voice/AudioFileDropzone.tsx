@@ -100,7 +100,7 @@ export function AudioFileDropzone({
         className="t-dropzone px-4 py-4 text-center"
         role="button"
         tabIndex={disabled ? -1 : 0}
-        aria-label="Kéo thả hoặc chọn file ghi âm để AI phân tích"
+        aria-label="Kéo thả hoặc chọn file ghi âm để phân tích"
         data-drag-over={dragOver ? "" : undefined}
         onClick={() => {
           if (!disabled) inputRef.current?.click();
@@ -146,10 +146,10 @@ export function AudioFileDropzone({
             }
           }}
         />
-        <span className="t-dropzone-icon mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-200/80">
+        <span className="t-dropzone-icon mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-paper-deep text-moss ring-1 ring-inset ring-line">
           <Upload className="h-4.5 w-4.5" />
         </span>
-        <p className="text-xs font-semibold text-slate-800">
+        <p className="text-xs font-semibold text-ink">
           {dragOver
             ? "Thả file ghi âm vào đây!"
             : "Kéo thả file ghi âm hoặc bấm để chọn"}

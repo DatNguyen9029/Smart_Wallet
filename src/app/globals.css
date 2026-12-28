@@ -1,5 +1,231 @@
 @import "tailwindcss";
 
+/*
+ * Ví Thông Minh — "Sổ tay sống" design tokens.
+ * Bảng màu ấm kiểu giấy in + mực; các thang màu Tailwind cũ (slate/teal/...)
+ * được ánh xạ lại để mọi màn hình đồng bộ mà không phải sửa từng lớp tiện ích.
+ */
+@theme {
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-newsreader), Georgia, "Times New Roman", serif;
+
+  /* Bề mặt & mực */
+  --color-paper: #f7f2e8;
+  --color-paper-deep: #efe6d6;
+  --color-card: #fffdf8;
+  --color-line: #ded3c1;
+  --color-ink: #1d1b18;
+  --color-ink-soft: #5b554b;
+  --color-moss: #264e3d;
+  --color-moss-deep: #17382b;
+  --color-leaf: #2f7a57;
+  --color-vermilion: #c24e36;
+  --color-ochre: #c8952e;
+
+  /* Đổi "white" thành mặt giấy ấm để các lớp bg-white/text-white cũ hòa hợp */
+  --color-white: #fffdf8;
+
+  /* slate → mực ấm */
+  --color-slate-50: #faf6ee;
+  --color-slate-100: #f4eee2;
+  --color-slate-200: #e7dccb;
+  --color-slate-300: #d5c7b2;
+  --color-slate-400: #796c5b;
+  --color-slate-500: #756a5b;
+  --color-slate-600: #5a5145;
+  --color-slate-700: #403a32;
+  --color-slate-800: #2b2722;
+  --color-slate-900: #1d1b18;
+  --color-slate-950: #12110f;
+
+  /* teal → xanh rêu (primary) */
+  --color-teal-50: #eef4ef;
+  --color-teal-100: #dce9df;
+  --color-teal-200: #bbd4c2;
+  --color-teal-300: #92b7a0;
+  --color-teal-400: #66967e;
+  --color-teal-500: #427860;
+  --color-teal-600: #2f624d;
+  --color-teal-700: #264e3d;
+  --color-teal-800: #1b3a2d;
+  --color-teal-900: #142d23;
+  --color-teal-950: #0b1b14;
+
+  /* emerald → lá (thu nhập / an toàn) */
+  --color-emerald-50: #eff6f0;
+  --color-emerald-100: #deede2;
+  --color-emerald-200: #bedcc7;
+  --color-emerald-300: #93c3a3;
+  --color-emerald-400: #64a47c;
+  --color-emerald-500: #3d875f;
+  --color-emerald-600: #2f7a57;
+  --color-emerald-700: #256247;
+  --color-emerald-800: #1f4f3b;
+  --color-emerald-900: #1a4132;
+  --color-emerald-950: #0c231a;
+
+  /* rose → đỏ son (chi tiêu / lỗi) */
+  --color-rose-50: #fbefea;
+  --color-rose-100: #f7ddd4;
+  --color-rose-200: #efbcaa;
+  --color-rose-300: #e3977e;
+  --color-rose-400: #d5715a;
+  --color-rose-500: #c95840;
+  --color-rose-600: #b64934;
+  --color-rose-700: #973b2c;
+  --color-rose-800: #7a3227;
+  --color-rose-900: #642b23;
+  --color-rose-950: #37140f;
+
+  /* amber → nghệ (cảnh báo / điểm nhấn) */
+  --color-amber-50: #fbf4e4;
+  --color-amber-100: #f6e7c6;
+  --color-amber-200: #ecd29a;
+  --color-amber-300: #e0b968;
+  --color-amber-400: #d4a342;
+  --color-amber-500: #c8952e;
+  --color-amber-600: #ab7a22;
+  --color-amber-700: #8a601d;
+  --color-amber-800: #6d4b1b;
+  --color-amber-900: #593e19;
+  --color-amber-950: #2f1f0b;
+
+  /* orange → đất nung (xung đột mapping) */
+  --color-orange-50: #fcf1e9;
+  --color-orange-100: #f8e1d2;
+  --color-orange-200: #f0c3a6;
+  --color-orange-300: #e5a17d;
+  --color-orange-400: #d9805b;
+  --color-orange-500: #c96542;
+  --color-orange-600: #b04f33;
+  --color-orange-700: #8f3f2b;
+  --color-orange-800: #733527;
+  --color-orange-900: #5e2d22;
+  --color-orange-950: #32150e;
+
+  /* sky → xanh mực */
+  --color-sky-50: #eef4f6;
+  --color-sky-100: #d9e7eb;
+  --color-sky-200: #b7d0d9;
+  --color-sky-300: #8bb0be;
+  --color-sky-400: #5d8c9e;
+  --color-sky-500: #3f6f82;
+  --color-sky-600: #315a6c;
+  --color-sky-700: #2a4a59;
+  --color-sky-800: #253f4b;
+  --color-sky-900: #213640;
+  --color-sky-950: #12212a;
+
+  /* indigo → lam trầm */
+  --color-indigo-50: #eff0f5;
+  --color-indigo-100: #dee1ec;
+  --color-indigo-200: #c3c8da;
+  --color-indigo-300: #a1a9c2;
+  --color-indigo-400: #7f89a8;
+  --color-indigo-500: #626d8e;
+  --color-indigo-600: #4d5775;
+  --color-indigo-700: #3f4861;
+  --color-indigo-800: #363e52;
+  --color-indigo-900: #2f3547;
+  --color-indigo-950: #1e222e;
+
+  /* violet → mận trầm */
+  --color-violet-50: #f5f0f2;
+  --color-violet-100: #eae1e5;
+  --color-violet-200: #d6c4cc;
+  --color-violet-300: #bc9fab;
+  --color-violet-400: #9f7b89;
+  --color-violet-500: #84606e;
+  --color-violet-600: #6c4c5a;
+  --color-violet-700: #583f4a;
+  --color-violet-800: #49363f;
+  --color-violet-900: #3e2f36;
+  --color-violet-950: #24191e;
+
+  /* cyan → xanh ngọc trầm */
+  --color-cyan-50: #eef4f4;
+  --color-cyan-100: #d9e8e8;
+  --color-cyan-200: #b7d3d2;
+  --color-cyan-300: #8bb5b4;
+  --color-cyan-400: #5d9391;
+  --color-cyan-500: #3f7573;
+  --color-cyan-600: #315e5c;
+  --color-cyan-700: #2a4c4b;
+  --color-cyan-800: #253f3e;
+  --color-cyan-900: #213635;
+  --color-cyan-950: #122120;
+
+  /* gray/red dùng ở vài chỗ admin */
+  --color-red-50: #fbefea;
+  --color-red-100: #f7ddd4;
+  --color-red-200: #efbcaa;
+  --color-red-300: #e3977e;
+  --color-red-400: #d5715a;
+  --color-red-500: #c95840;
+  --color-red-600: #b64934;
+  --color-red-700: #973b2c;
+  --color-red-800: #7a3227;
+  --color-red-900: #642b23;
+  --color-gray-50: #faf6ee;
+  --color-gray-100: #f4eee2;
+  --color-gray-200: #e7dccb;
+  --color-gray-300: #d5c7b2;
+  --color-gray-400: #aa9d8b;
+  --color-gray-500: #756a5b;
+  --color-gray-600: #5a5145;
+  --color-gray-700: #403a32;
+  --color-gray-800: #2b2722;
+  --color-gray-900: #1d1b18;
+
+  /* Bảng màu phụ cho biểu tượng danh mục (icon-catalog): hạ bão hòa cho hợp giấy */
+  --color-blue-50: #edf2f6;
+  --color-blue-200: #bfd0dd;
+  --color-blue-300: #9bb3c4;
+  --color-blue-600: #3f6480;
+  --color-blue-700: #345369;
+
+  --color-pink-50: #f9eeef;
+  --color-pink-200: #ecc6cb;
+  --color-pink-300: #dfa8b0;
+  --color-pink-600: #a84e60;
+  --color-pink-700: #8b3f4f;
+
+  --color-fuchsia-50: #f7eef4;
+  --color-fuchsia-200: #e3c2d7;
+  --color-fuchsia-300: #d2a4c1;
+  --color-fuchsia-600: #98507b;
+  --color-fuchsia-700: #7d4064;
+
+  --color-yellow-50: #faf3dd;
+  --color-yellow-200: #ead7a2;
+  --color-yellow-300: #dfc27d;
+  --color-yellow-700: #7d611d;
+
+  --color-purple-50: #f3eef6;
+  --color-purple-200: #d6c5e0;
+  --color-purple-300: #bfa6ce;
+  --color-purple-600: #76508f;
+
+  --color-green-50: #eef4ec;
+  --color-green-200: #c4d9bc;
+  --color-green-300: #a6c49c;
+  --color-green-700: #3d6b3a;
+
+  --color-lime-50: #f2f4e8;
+  --color-lime-200: #d6dcb4;
+  --color-lime-300: #c0c995;
+  --color-lime-700: #5c6b28;
+
+  --color-stone-100: #f0ece4;
+  --color-stone-300: #cfc6b8;
+  --color-stone-700: #4f483f;
+
+  --color-zinc-100: #f0ede8;
+  --color-zinc-300: #cdc7bd;
+  --color-zinc-700: #4c4841;
+}
+
 :root {
   color-scheme: light;
 
@@ -30,10 +256,10 @@
   /* Tabs sliding (16-tabs-sliding) */
   --tabs-dur: 250ms;
   --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --tabs-text-muted: rgba(71, 85, 105, 0.92);
-  --tabs-text-active: #0f766e;
-  --tabs-bar-bg: rgba(226, 232, 240, 0.72);
-  --tabs-pill-bg: #ffffff;
+  --tabs-text-muted: rgba(91, 85, 75, 0.95);
+  --tabs-text-active: #264e3d;
+  --tabs-bar-bg: rgba(231, 220, 203, 0.72);
+  --tabs-pill-bg: #fffdf8;
 
   /* Drawer / sheet (44-drawer-sheet) */
   --sheet-open-dur: 400ms;
@@ -100,8 +326,8 @@
   --think-distance: 8px;
   --think-blur: 2px;
   --think-shimmer: 2000ms;
-  --think-base: #0f766e;
-  --think-highlight: #042f2e;
+  --think-base: #264e3d;
+  --think-highlight: #0b1b14;
   --think-ease: ease-in-out;
 
   /* Error state shake (12-error-state-shake) */
@@ -119,27 +345,183 @@
   --rows-collapse: 200ms;
   --rows-distance: 4px;
   --rows-flash-dur: 1200ms;
-  --rows-flash: rgba(13, 148, 136, 0.1);
+  --rows-flash: rgba(38, 78, 61, 0.1);
   --rows-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body {
-  background-color: #f8fafc;
+  background-color: #f6f0e4;
   background-image:
-    radial-gradient(ellipse 90% 420px at 50% -120px, rgba(20, 184, 166, 0.08), transparent 72%),
-    radial-gradient(ellipse 60% 280px at 90% 0%, rgba(14, 165, 233, 0.05), transparent 68%);
-  background-repeat: no-repeat;
-  color: #0f172a;
-  font-family:
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    "Helvetica Neue",
-    Arial,
-    sans-serif;
+    radial-gradient(ellipse 95% 440px at 50% -140px, rgba(38, 78, 61, 0.1), transparent 72%),
+    radial-gradient(ellipse 65% 300px at 92% 0%, rgba(200, 149, 46, 0.08), transparent 68%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-attachment: fixed;
+  color: #1d1b18;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(38, 78, 61, 0.2);
+  color: #1d1b18;
+}
+
+/* ------------------------------------------------------------------ */
+/* "Sổ tay sống" — chất liệu dùng chung                                 */
+/* ------------------------------------------------------------------ */
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.paper-card {
+  background-color: #fffdf8;
+  border: 1px solid #ded3c1;
+  border-radius: 1.35rem;
+  box-shadow:
+    0 1px 0 rgba(29, 27, 24, 0.04),
+    0 22px 44px -36px rgba(29, 27, 24, 0.5);
+}
+
+.paper-card-lift {
+  box-shadow:
+    3px 4px 0 rgba(38, 78, 61, 0.13),
+    0 22px 44px -36px rgba(29, 27, 24, 0.45);
+}
+
+.paper-inset {
+  background-color: rgba(239, 230, 214, 0.5);
+  border: 1px solid #ded3c1;
+}
+
+.paper-dashboard {
+  background-color: #264e3d;
+  background-image:
+    radial-gradient(ellipse 80% 120% at 85% 0%, rgba(200, 149, 46, 0.24), transparent 62%),
+    radial-gradient(ellipse 70% 90% at 0% 100%, rgba(23, 56, 43, 0.8), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.12'/%3E%3C/svg%3E");
+  border: 1px solid rgba(23, 56, 43, 0.9);
+  box-shadow:
+    0 1px 0 rgba(255, 253, 248, 0.12) inset,
+    5px 5px 0 rgba(38, 78, 61, 0.16),
+    0 24px 44px -32px rgba(23, 56, 43, 0.6);
+}
+
+.ledger-lines {
+  background-color: #fffdf8;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(2.1rem - 1px),
+    rgba(38, 78, 61, 0.12) calc(2.1rem - 1px),
+    rgba(38, 78, 61, 0.12) 2.1rem
+  );
+  background-position: 0 0.35rem;
+  line-height: 2.1rem;
+}
+
+.ink-underline {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='10' viewBox='0 0 180 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6.5C36 2.8 72 8.2 108 5.1C134 3 157 6.4 178 4.2' fill='none' stroke='%23c24e36' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 0.42em;
+  padding-bottom: 0.22em;
+}
+
+.paper-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1.5px solid currentColor;
+  border-radius: 0.55rem;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+  opacity: 0.92;
+}
+
+.paper-stamp-round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  border: 2px solid currentColor;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 3px #fffdf8, inset 0 0 0 4px currentColor;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+}
+
+.t-stamp-in {
+  animation: t-stamp-in-kf 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes t-stamp-in-kf {
+  0% {
+    opacity: 0;
+    transform: scale(1.45) rotate(-14deg);
+  }
+  100% {
+    opacity: 0.92;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+
+/* Nền giấy cho các khối hero tối */
+.paper-panel-dark {
+  background-color: #264e3d;
+  background-image:
+    radial-gradient(ellipse 85% 120% at 100% 0%, rgba(200, 149, 46, 0.22), transparent 58%),
+    linear-gradient(135deg, #17382b 0%, #264e3d 58%, #1f4333 100%);
+  color: #fffdf8;
+}
+
+.paper-panel-dark .text-teal-100,
+.paper-panel-dark .text-teal-200 {
+  color: #e7efe8;
+}
+
+.field-paper {
+  width: 100%;
+  border-radius: 0.85rem;
+  border: 1px solid #d5c7b2;
+  background-color: #fffdf8;
+  color: #1d1b18;
+  outline: none;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+.field-paper::placeholder {
+  color: #776a5a;
+}
+.field-paper:focus {
+  border-color: #264e3d;
+  box-shadow: 0 0 0 3px rgba(38, 78, 61, 0.16);
+}
+.field-paper:disabled {
+  background-color: #f4eee2;
+  color: #756a5b;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-stamp-in {
+    animation: none !important;
+  }
 }
 
 /* transitions.dev reusable motion primitives */
@@ -208,8 +590,8 @@ body {
 @media (hover: hover) {
   .t-card-hover:hover {
     transform: translateY(-1px);
-    box-shadow: 0 8px 24px -10px rgb(15 23 42 / 0.12);
-    border-color: rgb(94 234 212 / 0.9);
+    box-shadow: 0 10px 24px -16px rgb(29 27 24 / 0.35);
+    border-color: rgb(38 78 61 / 0.38);
   }
 }
 
@@ -233,7 +615,7 @@ body {
 }
 
 .t-skeleton {
-  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background: linear-gradient(90deg, #f1e8d9 25%, #e5d9c5 50%, #f1e8d9 75%);
   background-size: 200% 100%;
   animation: t-skeleton-shimmer 1.4s ease-in-out infinite;
 }
@@ -274,7 +656,7 @@ body {
   width: 0;
   background: var(--tabs-pill-bg);
   border-radius: 10px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 3px rgba(29, 27, 24, 0.1), 0 0 0 1px rgba(29, 27, 24, 0.05);
   transform: translateX(0);
   transition:
     transform var(--tabs-dur) var(--tabs-ease),
@@ -298,8 +680,8 @@ body {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(15, 23, 42, 0.36);
-  backdrop-filter: blur(2px);
+  background: rgba(29, 27, 24, 0.42);
+  backdrop-filter: blur(3px);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--sheet-close-dur) var(--sheet-close-ease);
@@ -312,9 +694,10 @@ body {
 .t-sheet-panel {
   position: fixed;
   z-index: 51;
-  background: #ffffff;
+  background: #fffdf8;
+  border: 1px solid rgba(222, 211, 193, 0.95);
   border-radius: 24px 24px 16px 16px;
-  box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 24px 48px -16px rgba(29, 27, 24, 0.38);
   outline: none;
   visibility: hidden;
   max-height: 90dvh;
@@ -357,7 +740,7 @@ body {
   height: 4px;
   margin: 0 auto;
   border-radius: 9999px;
-  background: rgba(100, 116, 139, 0.35);
+  background: rgba(91, 85, 75, 0.35);
 }
 
 /* 37-to-do-reorder */
@@ -388,10 +771,10 @@ body {
 }
 .t-reorder-item.is-dragging {
   z-index: 20;
-  border-color: rgb(20 184 166 / 0.85) !important;
+  border-color: rgb(38 78 61 / 0.85) !important;
   box-shadow:
-    0 12px 28px -8px rgba(15, 23, 42, 0.2),
-    0 0 0 2px rgba(20, 184, 166, 0.22);
+    0 12px 28px -8px rgba(29, 27, 24, 0.28),
+    0 0 0 2px rgba(38, 78, 61, 0.2);
   transform:
     translateY(var(--dy, 0px))
     scale(var(--reorder-lift))
@@ -427,8 +810,8 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 1.5px dashed rgba(100, 116, 139, 0.35);
-  background: rgba(248, 250, 252, 0.7);
+  border: 1.5px dashed rgba(91, 85, 75, 0.38);
+  background: rgba(247, 242, 232, 0.7);
   cursor: pointer;
   transition:
     border-color var(--dropzone-dur) ease,
@@ -437,9 +820,9 @@ body {
     box-shadow var(--dropzone-dur) var(--dropzone-ease);
 }
 .t-dropzone[data-drag-over] {
-  border-color: #0f766e;
-  background: rgba(204, 251, 241, 0.45);
-  box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.14);
+  border-color: #264e3d;
+  background: rgba(220, 233, 223, 0.6);
+  box-shadow: 0 0 0 4px rgba(38, 78, 61, 0.14);
   scale: var(--dropzone-scale);
 }
 .t-dropzone-icon {
@@ -464,8 +847,9 @@ body {
   min-height: 46px;
   padding: 6px 12px;
   border-radius: 14px;
-  background: #ffffff;
-  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.05);
+  background: #fffdf8;
+  border: 1px solid #ded3c1;
+  box-shadow: 0 2px 6px rgba(29, 27, 24, 0.06);
   transition:
     opacity var(--dropzone-row-in) var(--dropzone-ease),
     translate var(--dropzone-row-in) var(--dropzone-ease);
@@ -487,7 +871,7 @@ body {
 .t-dropzone-bar {
   height: 3px;
   border-radius: 3px;
-  background: #e2e8f0;
+  background: #e7dccb;
   overflow: hidden;
   transition:
     opacity var(--dropzone-swap) ease,
@@ -497,7 +881,7 @@ body {
 .t-dropzone-bar i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #0d9488, #10b981);
+  background: linear-gradient(90deg, #264e3d, #2f7a57);
   transform-origin: left;
   scale: 0 1;
   transition: scale 180ms var(--dropzone-ease);
@@ -588,7 +972,7 @@ body {
   width: 2px;
   height: 1em;
   vertical-align: -0.15em;
-  background-color: #0d9488;
+  background-color: #c24e36;
   border-radius: 1px;
   animation: live-caret-blink 0.9s steps(1) infinite;
 }
@@ -714,7 +1098,7 @@ body {
 
 /* EvilCharts subtle dot-grid backdrop */
 .evil-dot-grid {
-  background-image: radial-gradient(rgb(148 163 184 / 0.25) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(91 85 75 / 0.24) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 

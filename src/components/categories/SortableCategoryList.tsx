@@ -194,8 +194,8 @@ export function SortableCategoryList({
         return (
           <li
             key={cat.id}
-            className={`t-reorder-item flex items-center justify-between gap-2 rounded-2xl border bg-white px-3 py-2.5 shadow-xs ${
-              isDragging ? "border-teal-400" : "border-slate-200/90"
+            className={`t-reorder-item flex items-center justify-between gap-2 rounded-2xl border bg-card px-3 py-2.5 shadow-xs ${
+              isDragging ? "border-moss/60" : "border-line"
             }`}
           >
             <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -207,7 +207,7 @@ export function SortableCategoryList({
                 onPointerMove={handlePointerMove}
                 onPointerUp={finishDrag}
                 onPointerCancel={finishDrag}
-                className="t-reorder-handle flex h-9 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-teal-700"
+                className="t-reorder-handle flex h-9 w-7 shrink-0 items-center justify-center rounded-lg text-ink-soft hover:bg-paper-deep hover:text-moss"
               >
                 <GripVertical className="h-4.5 w-4.5" />
               </button>
@@ -220,7 +220,7 @@ export function SortableCategoryList({
               />
 
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-slate-900">
+                <p className="truncate text-sm font-semibold text-ink">
                   {cat.name}
                 </p>
                 <div className="mt-0.5 flex items-center gap-1.5">
@@ -234,12 +234,12 @@ export function SortableCategoryList({
                     {cat.type === "income" ? "Thu" : "Chi"}
                   </span>
                   {cat.is_default ? (
-                    <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-slate-400">
+                    <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-ink-soft">
                       <Lock className="h-2.5 w-2.5" />
                       Mặc định
                     </span>
                   ) : (
-                    <span className="text-[10px] font-medium text-teal-700">
+                    <span className="text-[10px] font-medium text-moss">
                       Cá nhân
                     </span>
                   )}
@@ -254,7 +254,7 @@ export function SortableCategoryList({
                   disabled={idx === 0}
                   onClick={() => moveByKeyboard(idx, -1)}
                   aria-label={`Đưa ${cat.name} lên`}
-                  className="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30"
+                  className="rounded p-0.5 text-ink-soft hover:bg-paper-deep hover:text-ink-soft disabled:opacity-30"
                 >
                   <ArrowUp className="h-3 w-3" />
                 </button>
@@ -263,7 +263,7 @@ export function SortableCategoryList({
                   disabled={idx === items.length - 1}
                   onClick={() => moveByKeyboard(idx, 1)}
                   aria-label={`Đưa ${cat.name} xuống`}
-                  className="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30"
+                  className="rounded p-0.5 text-ink-soft hover:bg-paper-deep hover:text-ink-soft disabled:opacity-30"
                 >
                   <ArrowDown className="h-3 w-3" />
                 </button>
@@ -275,7 +275,7 @@ export function SortableCategoryList({
                     type="button"
                     onClick={() => onEdit(cat)}
                     aria-label={`Sửa danh mục ${cat.name}`}
-                    className="t-press flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-teal-700"
+                    className="t-press flex h-8 w-8 items-center justify-center rounded-lg border border-line text-ink-soft hover:bg-paper-deep hover:text-moss"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
@@ -286,7 +286,7 @@ export function SortableCategoryList({
                         setConfirmDeleteId(null);
                         onDelete(cat.id);
                       }}
-                      className="t-press rounded-lg bg-rose-600 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-rose-700"
+                      className="t-press rounded-lg bg-rose-600 px-2.5 py-1.5 text-[11px] font-semibold text-paper hover:bg-rose-700"
                     >
                       Xóa?
                     </button>
