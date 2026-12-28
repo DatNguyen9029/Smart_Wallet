@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  LOUDNESS_FRAME_MS,
+  NOISY_MIN_NOISE_FLOOR_RMS,
   PAD_SILENCE_SECONDS,
   TARGET_SAMPLE_RATE,
   analyzePcmLoudness,
@@ -30,6 +32,8 @@ describe("audio-processor (16kHz PCM WAV & peak normalization)", () => {
       ok: true,
       mimeType: "audio/wav",
       sizeBytes: wav.byteLength,
+      durationMs: 1000,
+      durationSource: "server_wav",
     });
   });
 
@@ -68,5 +72,46 @@ describe("audio-processor (16kHz PCM WAV & peak normalization)", () => {
     expect(analyzePcmLoudness(new Float32Array(100).fill(0.25)).isTooQuiet).toBe(
       false
     );
+  });
+
+  it("không đánh dấu ồn với bản ghi sạch (giọng lớn, nền nhỏ) và đánh dấu ồn khi nền cao sát giọng", () => {
+    const frameLength = Math.round(
+      (TARGET_SAMPLE_RATE * LOUDNESS_FRAME_MS) / 1000
+    );
+    const build = (noiseFrames: number, noiseRms: number, speechRms: number) => {
+      const totalFrames = 20;
+      const samples = new Float32Array(totalFrames * frameLength);
+      for (let frame = 0; frame < totalFrames; frame += 1) {
+        const amp = frame < noiseFrames ? noiseRms : speechRms;
+        samples.fill(amp, frame * frameLength, (frame + 1) * frameLength);
+      }
+      return samples;
+    };
+
+    const clean = analyzePcmLoudness(build(6, 0.01, 0.2));
+    expect(clean.isTooNoisy).toBe(false);
+    expect(clean.speechToNoiseRatio).toBeGreaterThan(3);
+
+    const noisy = analyzePcmLoudness(build(6, 0.09, 0.18));
+    expect(noisy.isTooNoisy).toBe(true);
+    expect(noisy.noiseFloorRms).toBeGreaterThanOrEqual(NOISY_MIN_NOISE_FLOOR_RMS);
+  });
+
+  it("phát hiện clipping (rè) khi tỉ lệ mẫu bão hòa đủ lớn", () => {
+    const speaker = new Float32Array(1000).fill(0.3);
+    expect(analyzePcmLoudness(speaker).isClipped).toBe(false);
+
+    const clipped = new Float32Array(1000).fill(0.3);
+    for (let i = 0; i < 10; i += 1) clipped[i] = 1;
+    expect(analyzePcmLoudness(clipped).isClipped).toBe(true);
+  });
+
+  it("bỏ qua khuếch đại khi bản ghi quá ồn (skipGain)", () => {
+    const input = new Float32Array(500).fill(0.05);
+    const pad = Math.round(TARGET_SAMPLE_RATE * PAD_SILENCE_SECONDS);
+    const out = normalizeAndPadPcm(input, TARGET_SAMPLE_RATE, {
+      skipGain: true,
+    });
+    expect(out[pad]).toBeCloseTo(0.05, 5);
   });
 });

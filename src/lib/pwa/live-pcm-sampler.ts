@@ -106,7 +106,9 @@ export function createLivePcmSampler(
         return null;
       }
 
-      const processed = normalizeAndPadPcm(downsampled, TARGET_SAMPLE_RATE);
+      const processed = normalizeAndPadPcm(downsampled, TARGET_SAMPLE_RATE, {
+        skipGain: loudness.isTooNoisy,
+      });
       const wavBytes = encodeMonoPcm16Wav(processed, TARGET_SAMPLE_RATE);
       const copy = new Uint8Array(wavBytes.byteLength);
       copy.set(wavBytes);
