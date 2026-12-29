@@ -1,25 +1,26 @@
 ﻿BÁO CÁO GIAO DỊCH VÍ THÔNG MINH (SMART WALLET)
 Kỳ báo cáo,Tháng 12/2026
 Bộ lọc áp dụng,Cả thu & chi
-Thời điểm xuất,23:13 27/12/2026 (GMT+7)
+Thời điểm xuất,16:28 28/12/2026 (GMT+7)
 Đơn vị tiền tệ,đ
 
 TỔNG HỢP NHANH (CHỈ TÍNH GIAO DỊCH CÓ NGÀY CHÍNH XÁC)
 Chỉ tiêu,Giá trị
-Số giao dịch hợp lệ trong kỳ,5
+Số giao dịch hợp lệ trong kỳ,6
 Tổng thu (đ),60000
-Tổng chi (đ),35000
-Chênh lệch ròng (đ),25000
+Tổng chi (đ),85000
+Chênh lệch ròng (đ),-25000
 
 PHÂN BỔ CHI TIÊU THEO DANH MỤC (NGÀY CHÍNH XÁC)
 Danh mục,Số giao dịch,Tổng chi (đ),Tỷ trọng (%)
-Ăn uống,3,35000,100
+Ăn uống,4,85000,100
 
 CHI TIẾT GIAO DỊCH
 STT,Ngày,Thứ,Trạng thái ngày,Loại,Danh mục,Thu (đ),Chi (đ),Số tiền (đ),Nguồn nhập,Nguồn phân loại,Ghi chú
-1,26/12/2026,Thứ 7,Chính xác,Thu,Lương & Trợ cấp,10000,,10000,Giọng nói AI,Gợi ý AI,Nhận tiền từ mẹ
-2,26/12/2026,Thứ 7,Chính xác,Chi,Ăn uống,,10000,10000,Giọng nói AI,Quy tắc từ khóa,Uống cà phê
-3,26/12/2026,Thứ 7,Chính xác,Chi,Ăn uống,,10000,10000,Giọng nói AI,Quy tắc từ khóa,Ăn phở
-4,25/12/2026,Thứ 6,Chính xác,Chi,Ăn uống,,15000,15000,Giọng nói AI,Quy tắc từ khóa,Uống cà phê
-5,17/12/2026,Thứ 5,Chính xác,Thu,Lương & Trợ cấp,50000,,50000,Giọng nói AI,Gợi ý AI,Nhận tiền từ mẹ
-,,,Chính xác,,TỔNG CỘNG (Ngày chính xác),60000,35000,25000,,,5 giao dịch có ngày chính xác
+1,27/12/2026,Chủ nhật,Chính xác,Chi,Ăn uống,,50000,50000,Câu chữ AI,Quy tắc từ khóa,Ăn phở
+2,26/12/2026,Thứ 7,Chính xác,Thu,Lương & Trợ cấp,10000,,10000,Giọng nói AI,Gợi ý AI,Nhận tiền từ mẹ
+3,26/12/2026,Thứ 7,Chính xác,Chi,Ăn uống,,10000,10000,Giọng nói AI,Quy tắc từ khóa,Uống cà phê
+4,26/12/2026,Thứ 7,Chính xác,Chi,Ăn uống,,10000,10000,Giọng nói AI,Quy tắc từ khóa,Ăn phở
+5,25/12/2026,Thứ 6,Chính xác,Chi,Ăn uống,,15000,15000,Giọng nói AI,Quy tắc từ khóa,Uống cà phê
+6,17/12/2026,Thứ 5,Chính xác,Thu,Lương & Trợ cấp,50000,,50000,Giọng nói AI,Gợi ý AI,Nhận tiền từ mẹ
+,,,Chính xác,,TỔNG CỘNG (Ngày chính xác),60000,85000,-25000,,,6 giao dịch có ngày chính xác
