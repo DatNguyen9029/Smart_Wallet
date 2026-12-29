@@ -5,12 +5,13 @@
  * - KHÔNG tự động gửi lại request khi mạng trở lại.
  */
 
-const CACHE_NAME = "smart-wallet-shell-v2";
+const CACHE_NAME = "smart-wallet-shell-v3";
 const STATIC_SHELL_PATHS = [
   "/offline",
   "/manifest.webmanifest",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
+  "/icons/icon-maskable-512.png",
 ];
 
 const FORBIDDEN_PATH_PREFIXES = [

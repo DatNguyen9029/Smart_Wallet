@@ -9,6 +9,7 @@ export const STATIC_SHELL_PATHS = [
   "/manifest.webmanifest",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
+  "/icons/icon-maskable-512.png",
 ] as const;
 
 const FORBIDDEN_PATH_PREFIXES = [

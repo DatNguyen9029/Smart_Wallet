@@ -54,6 +54,7 @@ describe("PWA Service Worker cache policy (INV-08)", () => {
       `${ORIGIN}/manifest.webmanifest`,
       `${ORIGIN}/icons/icon-192.png`,
       `${ORIGIN}/icons/icon-512.png`,
+      `${ORIGIN}/icons/icon-maskable-512.png`,
       `${ORIGIN}/_next/static/chunks/app-123.js`,
       `${ORIGIN}/icons/apple-touch-icon.png`,
     ];

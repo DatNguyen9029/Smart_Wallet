@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 interface BrandMarkProps {
   href?: string;
@@ -11,20 +12,22 @@ export function BrandMark({
   className = "",
   size = "md",
 }: BrandMarkProps) {
-  const markSize = size === "sm" ? "h-8 w-8 text-base" : "h-9 w-9 text-lg";
   const titleSize = size === "sm" ? "text-base" : "text-lg";
+  const imageHeightClass = size === "sm" ? "h-8" : "h-9";
 
   return (
     <Link
       href={href}
       className={`t-press inline-flex items-center gap-2.5 rounded-lg ${className}`}
     >
-      <span
-        aria-hidden="true"
-        className={`font-display flex shrink-0 items-center justify-center rounded-[0.55rem] border border-moss-deep/40 bg-moss font-semibold leading-none text-paper shadow-[2px_2px_0_rgba(29,27,24,0.14)] ${markSize}`}
-      >
-        V
-      </span>
+      <Image
+        src="/icons/Logo_khong_nen.png"
+        alt=""
+        width={512}
+        height={423}
+        unoptimized
+        className={`shrink-0 ${imageHeightClass} w-auto`}
+      />
       <span
         className={`font-display font-semibold leading-tight text-ink ${titleSize}`}
       >
