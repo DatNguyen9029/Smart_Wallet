@@ -25,7 +25,16 @@ export const dynamic = "force-dynamic";
 const uuidSchema = z.string().uuid();
 
 export async function POST(request: Request) {
-  const auth = await getServerAuthContext();
+  // Song song hóa kiểm tra JWT user (bỏ RPC is_admin), đọc multipart FormData và khởi tạo Supabase client
+  const [auth, formDataOutcome, supabase] = await Promise.all([
+    getServerAuthContext({ skipAdminCheck: true }),
+    request
+      .formData()
+      .then((fd) => ({ ok: true as const, formData: fd }))
+      .catch(() => ({ ok: false as const, formData: null })),
+    createServerSupabaseClient(),
+  ]);
+
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -41,16 +50,14 @@ export async function POST(request: Request) {
     });
   }
 
-  let formData: FormData;
-  try {
-    formData = await request.formData();
-  } catch {
+  if (!formDataOutcome.ok || !formDataOutcome.formData) {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
       message: "Dữ liệu gửi lên không hợp lệ. Vui lòng thử lại.",
       retryable: false,
     });
   }
+  const formData = formDataOutcome.formData;
 
   const rawRequestId = formData.get("request_id");
   const requestIdParsed = uuidSchema.safeParse(
@@ -111,7 +118,6 @@ export async function POST(request: Request) {
       ? new Date(rawCapturedAt).toISOString()
       : new Date().toISOString();
 
-  const supabase = await createServerSupabaseClient();
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",

@@ -375,4 +375,70 @@ describe("Cloudflare AI providers & orchestrator (retry + quota 429/3036)", () =
     });
     expect(JSON.stringify(insertedLogs[0])).not.toContain("bí mật");
   });
+
+  it("runVoicePipeline giữ nguyên raw transcript cho WER/CER (INV-10), trả kèm suggestedTranscript/rawAlternative và không rò rỉ vào ai_logs (INV-07)", async () => {
+    vi.stubEnv("CLOUDFLARE_ACCOUNT_ID", "test-cf-account");
+    vi.stubEnv("CLOUDFLARE_API_TOKEN", "test-cf-token");
+
+    const rawNoisy = "Qua ăn cơm sượng hệt hai mưới nghìn";
+    const restoredClean = "Qua ăn cơm sườn hết hai mươi nghìn";
+
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          success: true,
+          result: { text: rawNoisy },
+        })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          success: true,
+          result: {
+            response: {
+              outcome: "extract",
+              reason_code: "OK",
+              transaction_type: "expense",
+              amount_raw: "hai mươi nghìn",
+              amount_vnd: 20000,
+              date_expression: "qua",
+              category_name: "Ăn uống",
+              merchant: null,
+              keyword: "cơm sườn",
+              note: "Ăn cơm sườn",
+              clarification_question: null,
+              suggested_transcript: restoredClean,
+            },
+          },
+        })
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { supabase, insertedLogs } = createMockSupabase();
+    const res = await runVoicePipeline({
+      supabase,
+      userId: "u-1",
+      requestId: "550e8400-e29b-41d4-a716-446655440099",
+      capturedAt: "2026-12-27T05:00:00.000Z",
+      audioBytes: new Uint8Array([0x52, 0x49, 0x46, 0x46, 1, 2, 3, 4]),
+      mimeType: "audio/wav",
+    });
+
+    expect(res.transcript).toBe(rawNoisy);
+    expect(res.suggestedTranscript).toBe(restoredClean);
+    expect(res.rawAlternative).not.toBeNull();
+    expect(res.draft.amountVnd).toBe(20000);
+    expect(res.draft.transactionDate).toBe("2026-12-26");
+
+    const llmCallBody = JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body)) as {
+      max_tokens?: number;
+      messages: Array<{ role: string }>;
+    };
+    expect(llmCallBody.max_tokens).toBe(256);
+
+    expect(insertedLogs).toHaveLength(1);
+    const logDump = JSON.stringify(insertedLogs[0]);
+    expect(logDump).not.toContain("cơm sượng");
+    expect(logDump).not.toContain("cơm sườn");
+  });
 });

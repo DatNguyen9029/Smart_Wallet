@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
  * - TUYỆT ĐỐI KHÔNG console.log audio hay transcript (INV-07).
  */
 export async function POST(request: Request) {
-  const auth = await getServerAuthContext();
+  const auth = await getServerAuthContext({ skipAdminCheck: true });
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",

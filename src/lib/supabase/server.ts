@@ -10,6 +10,15 @@ export interface ServerAuthContext {
   isAdmin: boolean;
 }
 
+export interface GetServerAuthOptions {
+  /**
+   * Đặt `true` trên các endpoint chỉ dành cho user thường (vd `/api/ai/parse-voice`, `/api/ai/parse-text`)
+   * để bỏ qua truy vấn RPC `is_admin()` không cần thiết, tiết kiệm 1 vòng mạng DB (~100-200ms).
+   * Mọi endpoint `/admin` và `/api/admin/*` BẮT BUỘC giữ mặc định `false` (INV-06).
+   */
+  skipAdminCheck?: boolean;
+}
+
 /**
  * Tạo Supabase client cho Server Components và Route Handlers (Next.js 16 async cookies).
  * Trả về null nếu chưa cấu hình .env.local.
@@ -33,7 +42,7 @@ export async function createServerSupabaseClient() {
             cookieStore.set(name, value, options);
           });
         } catch {
-          // Server Components không ghi trực tiếp cookie; việc refresh phiên được xử lý ở src/proxy.ts.
+          // Server Components không ghi trực tiếp cookie; Route Handlers và proxy.ts ghi bình thường.
         }
       },
     },
@@ -44,7 +53,9 @@ export async function createServerSupabaseClient() {
  * Xác thực danh tính và quyền admin phía server (INV-05, INV-06).
  * Không tin user_metadata hoặc dữ liệu client gửi.
  */
-export async function getServerAuthContext(): Promise<ServerAuthContext> {
+export async function getServerAuthContext(
+  options?: GetServerAuthOptions
+): Promise<ServerAuthContext> {
   const supabase = await createServerSupabaseClient();
 
   if (!supabase) {
@@ -81,6 +92,16 @@ export async function getServerAuthContext(): Promise<ServerAuthContext> {
     }
     userId = userData.user.id;
     email = userData.user.email ?? null;
+  }
+
+  if (options?.skipAdminCheck) {
+    return {
+      configured: true,
+      authenticated: true,
+      userId,
+      email,
+      isAdmin: false,
+    };
   }
 
   // Kiểm tra vai trò admin qua hàm DB SECURITY DEFINER is_admin() (INV-06)

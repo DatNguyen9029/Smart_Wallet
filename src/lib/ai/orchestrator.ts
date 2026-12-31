@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { after } from "next/server";
 import { getCloudflareEnv } from "@/lib/env";
 import type {
   CategoryMappingRule,
@@ -11,6 +12,7 @@ import {
   type DraftPipelineStatus,
   type ExtractionOutcome,
   type ExtractionReasonCode,
+  type RawTranscriptDraftAlternative,
   type TransactionDraft,
 } from "@/lib/rules/pipeline-rules";
 import { CloudflareExtractionProvider } from "./cloudflare-extraction";
@@ -30,6 +32,8 @@ export interface ParsePipelineResponse {
   outcome: ExtractionOutcome;
   reasonCode: ExtractionReasonCode;
   transcript: string;
+  suggestedTranscript: string | null;
+  rawAlternative: RawTranscriptDraftAlternative | null;
   draft: TransactionDraft;
   warnings: string[];
   mappingConflict: boolean;
@@ -62,7 +66,12 @@ interface LogEntryInput {
   outcome: ExtractionOutcome | null;
   reasonCode: string | null;
   errorCode: string | null;
-  evalGroup: "a_correct" | "b_safe_clarify_reject" | "c_wrong_extract" | "d_tech_error" | null;
+  evalGroup:
+    | "a_correct"
+    | "b_safe_clarify_reject"
+    | "c_wrong_extract"
+    | "d_tech_error"
+    | null;
   mappingConflict: boolean;
   categorySource: string | null;
   sttLatencyMs: number | null;
@@ -73,7 +82,7 @@ interface LogEntryInput {
 
 /**
  * Ghi nhật ký metadata vào `public.ai_logs` (INV-07).
- * TUYỆT ĐỐI KHÔNG truyền audio, transcript, email, PII, token hoặc signed URL.
+ * TUYỆT ĐỐI KHÔNG truyền audio, transcript, suggested_transcript, email, PII, token hoặc signed URL.
  */
 async function writeCleanAiLog(entry: LogEntryInput): Promise<void> {
   await entry.supabase.from("ai_logs").insert({
@@ -100,6 +109,20 @@ async function writeCleanAiLog(entry: LogEntryInput): Promise<void> {
     total_latency_ms: entry.totalLatencyMs,
     usage_meta: entry.usageMeta,
   });
+}
+
+/**
+ * Đẩy việc ghi `ai_logs` ra sau khi trả HTTP response qua `after()` của Next.js
+ * để không cộng thêm ~100-180ms độ trễ DB vào thời gian chờ của người dùng,
+ * đồng thời tự fallback sang `await` đồng bộ khi chạy ngoài request scope (Vitest).
+ */
+async function dispatchCleanAiLog(entry: LogEntryInput): Promise<void> {
+  const logTask = writeCleanAiLog(entry).catch(() => {});
+  try {
+    after(() => logTask);
+  } catch {
+    await logTask;
+  }
 }
 
 async function loadUserCatalog(supabase: SupabaseClient): Promise<{
@@ -202,7 +225,7 @@ async function runExtractionStage(params: {
           ? error.code
           : "INTERNAL_ERROR";
 
-    await writeCleanAiLog({
+    await dispatchCleanAiLog({
       supabase: params.supabase,
       userId: params.userId,
       requestId: params.requestId,
@@ -227,7 +250,7 @@ async function runExtractionStage(params: {
           ? { retry_count: error.retryCount }
           : {}),
       },
-    }).catch(() => {});
+    });
 
     throw error;
   }
@@ -242,7 +265,7 @@ async function runExtractionStage(params: {
 
   const totalLatencyMs = Date.now() - params.totalStart;
 
-  await writeCleanAiLog({
+  await dispatchCleanAiLog({
     supabase: params.supabase,
     userId: params.userId,
     requestId: params.requestId,
@@ -266,7 +289,7 @@ async function runExtractionStage(params: {
       retry_count: extraction.retryCount,
       tokens: extraction.usageTokens ?? null,
     },
-  }).catch(() => {});
+  });
 
   return {
     requestId: params.requestId,
@@ -275,6 +298,8 @@ async function runExtractionStage(params: {
     outcome: evaluation.outcome,
     reasonCode: evaluation.reasonCode,
     transcript: params.transcript,
+    suggestedTranscript: evaluation.suggestedTranscript,
+    rawAlternative: evaluation.rawAlternative,
     draft: evaluation.draft,
     warnings: evaluation.warnings,
     mappingConflict: evaluation.mappingConflict,
@@ -334,7 +359,7 @@ export async function runVoicePipeline(params: {
           ? error.code
           : "STT_PROVIDER_ERROR";
 
-    await writeCleanAiLog({
+    await dispatchCleanAiLog({
       supabase: params.supabase,
       userId: params.userId,
       requestId: params.requestId,
@@ -354,13 +379,13 @@ export async function runVoicePipeline(params: {
       llmLatencyMs: null,
       totalLatencyMs: Date.now() - totalStart,
       usageMeta: audioMeta,
-    }).catch(() => {});
+    });
 
     throw error;
   }
 
   if (!sttResult.transcript) {
-    await writeCleanAiLog({
+    await dispatchCleanAiLog({
       supabase: params.supabase,
       userId: params.userId,
       requestId: params.requestId,
@@ -380,7 +405,7 @@ export async function runVoicePipeline(params: {
       llmLatencyMs: null,
       totalLatencyMs: Date.now() - totalStart,
       usageMeta: audioMeta,
-    }).catch(() => {});
+    });
 
     throw new EmptyTranscriptError();
   }

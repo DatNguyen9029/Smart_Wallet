@@ -16,7 +16,7 @@ const STT_TIMEOUT_MS = 18_000;
  * giúp nhận dạng chính xác từ vựng chi tiêu, khẩu ngữ ("quất", "cành", "xị") và số tiền tiếng Việt.
  */
 export const VIETNAMESE_FINANCE_STT_PROMPT =
-  "Sáng nay ăn phở bốn lăm ngàn, uống ly cà phê mười ngàn, quất ly trà sữa Highlands ba lăm cành. Hôm qua đổ xăng năm mươi ngàn, gửi xe năm ngàn, đi Grab, mua đồ Shopee. Hôm kia đóng tiền điện, tiền nước, tiền trọ ba củ rưỡi. Tuần rồi nhận lương, hai xị, bốn lít, một triệu rưỡi.";
+  "Sáng nay ăn phở bò bốn lăm ngàn, qua ăn cơm sườn hết hai mươi nghìn, bữa ni ăn bún bò, mì quảng, hủ tiếu ba chục bạc. Hôm qua đổ xăng Petrolimex năm mươi ngàn, gửi xe năm ca, đi Grab, mua đồ Shopee. Hôm tê đóng tiền điện, tiền nước, tiền trọ ba củ rưỡi. Tuần rồi nhận lương, hai xị, bốn lít, sáu lăm cành, một triệu rưỡi.";
 
 export interface CloudflareSTTConfig {
   accountId: string;
