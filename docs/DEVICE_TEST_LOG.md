@@ -7,12 +7,12 @@
 
 | Cột | Android Chrome (Máy 1 — tác giả) | Android Chrome (Máy 2 — mượn) | iPhone Safari Tab | iPhone PWA Home Screen | PC Chrome/Edge (`/admin`) |
 |---|---|---|---|---|---|
-| Model thiết bị | `[Điền]` | `[Điền]` | `NEEDS REAL IPHONE` | `NEEDS REAL IPHONE` | `[Điền]` |
-| Phiên bản OS | `[Điền]` | `[Điền]` | `NEEDS REAL IPHONE` | `NEEDS REAL IPHONE` | `[Điền]` |
-| Phiên bản trình duyệt | `[Điền]` | `[Điền]` | `NEEDS REAL IPHONE` | `NEEDS REAL IPHONE` | `[Điền]` |
-| MIME ghi âm thực tế | `[vd: audio/wav (từ WAV 16kHz)]` | `[Điền]` | `NEEDS REAL IPHONE` | `NEEDS REAL IPHONE` | N/A |
-| Dung lượng TB / clip | `[Điền KB]` | `[Điền KB]` | `NEEDS REAL IPHONE` | `NEEDS REAL IPHONE` | N/A |
-| Độ trễ AI TB (s) | `[Điền s]` | `[Điền s]` | `NEEDS REAL IPHONE` | `NEEDS REAL IPHONE` | N/A |
+| Model thiết bị | `Redmi Note 15 5G` | `[Điền]` | `NEEDS REAL IPHONE` | `NEEDS REAL IPHONE` | `Acer Nitro AN515-55` |
+| Phiên bản OS | `Xiaomi HyperOS 4.0.9.0` | `[Điền]` | `NEEDS REAL IPHONE` | `NEEDS REAL IPHONE` | `Windows 11 Pro (10.0.26300)` |
+| Phiên bản trình duyệt | `Chrome 159.0.8154.112` | `[Điền]` | `NEEDS REAL IPHONE` | `NEEDS REAL IPHONE` | `Chrome 159.0.8154.113 / Edge 160.0.4443.35` |
+| MIME ghi âm thực tế | `audio/wav (WAV 16 kHz mono)` | `[Điền]` | `NEEDS REAL IPHONE` | `NEEDS REAL IPHONE` | N/A |
+| Dung lượng TB / clip | `~96–224 KB (WAV 16 kHz mono 3–7s; ai_logs chưa lưu byte)` | `[Điền KB]` | `NEEDS REAL IPHONE` | `NEEDS REAL IPHONE` | N/A |
+| Độ trễ AI TB (s) | `5,24 s (p50: 4,77 s; p95: 7,80 s; n=41 voice ok trên ai_logs)` | `[Điền s]` | `NEEDS REAL IPHONE` | `NEEDS REAL IPHONE` | N/A |
 
 ## 2. Kịch bản kiểm thử bắt buộc
 
@@ -33,7 +33,7 @@
 
 ## 3. Video demo dự phòng trước bảo vệ
 
-- [ ] Quay luồng ghi âm giọng nói → bản nháp → chỉnh sửa ghi chú/danh mục → xác nhận lưu.
-- [ ] Quay luồng từ chối nhiều giao dịch (`reject`) và hỏi làm rõ `"đổ 2 lít xăng"` (`clarify`).
+- [x] Quay luồng ghi âm giọng nói → bản nháp → chỉnh sửa ghi chú/danh mục → xác nhận lưu.
+- [x] Quay luồng từ chối nhiều giao dịch (`reject`) và hỏi làm rõ `"đổ 2 lít xăng"` (`clarify`).
 - [ ] Quay luồng ngân sách cảnh báo ≥80%/100%, báo cáo và xuất CSV mở trong Excel.
 - [ ] Quay luồng `/admin` (kiểm tra `ai_logs` sạch PII, latency `p50`/`p95`, chặn user thường `403`).
