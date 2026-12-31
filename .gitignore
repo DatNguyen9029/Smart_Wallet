@@ -32,6 +32,12 @@ Thumbs.db
 *.wav
 *.mp3
 
+# Local research audio exports & DB backups (never commit)
+data/audio_dev/
+data/audio_test/
+data/audio_pilot/
+backups/
+
 # Python cache & Office temporary lock files
 __pycache__/
 *.py[cod]
