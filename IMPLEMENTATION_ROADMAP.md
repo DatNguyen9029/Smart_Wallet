@@ -3,7 +3,7 @@
 > **Tên đề tài:** Xây dựng ứng dụng PWA quản lý chi tiêu cá nhân tích hợp AI nhận dạng giọng nói và trích xuất thông tin giao dịch tiếng Việt  
 > **Học phần:** Luận văn tốt nghiệp (khung tối đa 12 tuần — mục tiêu hoàn thành sớm)  
 > **Triết lý triển khai:** Phát hiện rủi ro AI & Audio ngay từ Tuần 1 → Xây xong Pipeline AI hoàn chỉnh ngay Tuần 3–4 → Giữ các chức năng quản lý thu chi gọn nhẹ, đủ dùng → Khóa phạm vi sớm (Tuần 6–7) để dành quỹ thời gian lớn cho kiểm thử thực tế, thu thập/đánh giá 100 clip và viết báo cáo thuyết phục.  
-> **Cập nhật tiến độ lần cuối:** 27/12/2026 (nhánh `feat/ui-ux-csv-icons-realtime-voice`, 23/23 test files — 88/88 unit tests PASS, `TEST_PLAN.md §2` đạt 21/21, bản dựng Next.js 16.5.3 biên dịch 38 route ứng dụng).
+> **Cập nhật tiến độ lần cuối:** 31/12/2026 (`main` sau PR #15–#18, 26/26 test files — 112/112 unit tests PASS, `TEST_PLAN.md §2` đạt 27/27, đã dọn `public/icons/Logo.png` thừa).
 
 ---
 
@@ -33,16 +33,16 @@ gantt
 
 *(Lưu ý: Mốc ngày trên biểu đồ mang tính minh họa trục 12 tuần; thời điểm bắt đầu thực tế bám theo lịch giao đề tài của Trường CNTT&TT, ĐH Cần Thơ.)*
 
-## 1.1. Tóm tắt tiến độ hiện tại theo Phase & Cổng kiểm soát (26/12/2026)
+## 1.1. Tóm tắt tiến độ hiện tại theo Phase & Cổng kiểm soát (31/12/2026)
 
 | Phase / Cổng | Trạng thái | Bằng chứng chính / Hạng mục còn lại |
 |---|---|---|
-| **Phase 0A (Tuần 1)** | `HOÀN THÀNH` | Đã pilot Cloudflare (`P-01`/`P-02`), khóa dependency (`D-06`), triển khai Vercel Hobby (`sin1`, opt-out AI) + Supabase Free `ap-southeast-1`, chốt `S-01..S-04` (còn chụp bổ sung ảnh gói Cloudflare Free). |
+| **Phase 0A (Tuần 1)** | `HOÀN THÀNH` | Đã pilot Cloudflare (`P-01`/`P-02`), khóa dependency (`D-06`), triển khai Vercel Hobby (`sin1`, opt-out AI) + Supabase Free `ap-southeast-1`, chốt `S-01..S-04`, đã lưu minh chứng `docs/Ảnh minh chứng/Clouflare_worker_ai_free.jpg`. |
 | **Phase 0B / `Gate 1` (Tuần 2)** | `ĐẠT (G1)` | Khóa `P-01`/`P-02`, migrations `0001..0004`, Auth/RLS (`verify:security` 19/19), PWA shell, `/research` dựng xong và khóa an toàn (`RESEARCH_COLLECTION_ENABLED=false`). |
 | **Phase 1A (Tuần 3)** | `HOÀN THÀNH MỘT PHẦN` | Toàn bộ pipeline AI, rule engine, confirm idempotent, IndexedDB offline & live voice preview đã xong; **chưa thu ≥ 30 clip âm thanh thật**. |
 | **Phase 1B / `Gate 2` (Tuần 4)** | `CHƯA VƯỢT` | `/app/transactions`, `/app/categories` (34 icon & kéo thả), ablation văn bản `Dev-50` (`B0–B3`) và bản nháp báo cáo đã xong; **chưa thu & gán nhãn ≥ 50 clip âm thanh thật tập dev**. |
-| **Phase 2 / `Gate 3` (Tuần 5)** | `CHƯA VƯỢT` | Đủ 4 nhóm chức năng + `/admin` + nâng cấp UI/CSV/Icon/Live Voice; đã có ngân hàng câu văn bản (`50 dev / 50 test / 50 edge / 20 OOS`), **chưa thu 100 clip thật & gán nhãn vàng**. |
-| **Phase 3 / `Gate 4` (Tuần 6–7)** | `CHƯA VƯỢT` | `INV-11` PASS (`23/23` files, `88/88` tests — `21/21` `TEST_PLAN.md §2`, `build` 38 route ứng dụng); người dùng xác nhận đã chạy migration `0005` + `verify:security` / `verify:e2e` (27/12/2026); chờ deploy nhánh mới, hoàn tất `DEVICE_TEST_LOG.md` (Android + iPhone `D-03`), `pg_dump`, quay 4 video demo & đóng băng. |
+| **Phase 2 / `Gate 3` (Tuần 5)** | `CHƯA VƯỢT` | Đủ 4 nhóm chức năng + `/admin`; `main` đã tích hợp PR #15–#18 (Sổ tay sống UI, kiểm tra chất lượng PCM/thời lượng WebM, logo & bộ icon PWA mới); đã có ngân hàng câu văn bản (`50 dev / 50 test / 50 edge / 20 OOS`), **chưa thu 100 clip thật & gán nhãn vàng**. |
+| **Phase 3 / `Gate 4` (Tuần 6–7)** | `CHƯA VƯỢT` | `INV-11` PASS trên `main` (`26/26` files, `112/112` tests — `27/27` `TEST_PLAN.md §2`); người dùng xác nhận đã chạy migration `0005` + `verify:security` / `verify:e2e` (27/12/2026); còn lại: deploy Production bản mới + chạy lại `verify:security`/`verify:e2e`, hoàn tất `DEVICE_TEST_LOG.md` (Android + PC Admin; iPhone `NEEDS REAL IPHONE VERIFICATION`), `pg_dump`, quay 4 video demo & đóng băng. |
 | **Phase 4 / `Gate 5` (Tuần 8–9)** | `CHƯA THỰC HIỆN` | Script đánh giá (`eval:ai`, `eval:stt`, `eval:study`) & `/app/study` đã sẵn sàng (khóa `--confirm-gate5-freeze`); chờ vượt Gate 4, dữ liệu 100 clip & khảo sát AB/BA. |
 | **Phase 5A (Tuần 10–11)** | `ĐANG HOÀN THIỆN BẢN NHÁP` | Đã có bản nháp Chương 1–6, Phụ lục, 52 TLTK, 19 sơ đồ và `BAO_CAO_LUAN_VAN_VI_THONG_MINH_DRAFT.docx`; còn ô `[DATA: ...]` chờ Gate 4/5 & RQ3 và cần đồng bộ phần nâng cấp UI/CSV/Icon/Live Voice. |
 | **Phase 5B (Tuần 12)** | `CHƯA THỰC HIỆN` | Đã có đề cương 18 slide & 12 câu hỏi phản biện; chưa dựng file slide `.pptx` cuối, video demo và diễn tập bảo vệ. |
@@ -53,7 +53,7 @@ gantt
 
 ### Tuần 1 — Phase 0A: Pilot Kỹ thuật, Xác minh Hạ tầng & Chuẩn bị Consent
 **Mục tiêu:** Loại bỏ rủi ro kỹ thuật lớn nhất trước khi xây ứng dụng thật.
-- [x] **Xác minh tài khoản & điều khoản thực tế (0 VNĐ):** *(Đã xác minh Cloudflare Free, Vercel Hobby `https://smart-wallet-td.vercel.app` vùng `sin1` kèm tắt AI Training opt-out & chụp minh chứng, Supabase Free `ap-southeast-1`; còn thiếu ảnh chụp màn hình trang gói Cloudflare Free cho phụ lục.)*
+- [x] **Xác minh tài khoản & điều khoản thực tế (0 VNĐ):** *(Đã xác minh Cloudflare Free kèm minh chứng `docs/Ảnh minh chứng/Clouflare_worker_ai_free.jpg`, Vercel Hobby `https://smart-wallet-td.vercel.app` vùng `sin1` kèm tắt AI Training opt-out & chụp minh chứng, Supabase Free `ap-southeast-1`.)*
   - Tạo/kiểm tra tài khoản Cloudflare Workers AI Free (10.000 Neurons/ngày, không gắn thẻ/billing).
   - Kiểm tra tài khoản Vercel Hobby (chọn vùng `sin1` nếu hỗ trợ, kiểm tra & tắt Model Training opt-out + chụp ảnh lưu bằng chứng).
   - Tạo Supabase Free project tại vùng **`ap-southeast-1` (Singapore)** ngay từ đầu.
@@ -74,7 +74,7 @@ gantt
 - [x] **PWA Shell:** Web App Manifest, bộ icon, Service Worker viết tay (`public/sw.js`), `/offline`, hướng dẫn Add to Home Screen iOS; Android Máy 1 đã xác nhận cài PWA *(iPhone vẫn `NEEDS REAL IPHONE VERIFICATION`)*.
 - [x] **Trang thu âm nghiên cứu (`/research`):** Đã dựng xong `/research`, `/research/withdraw` & API kèm đồng thuận A/B và 10×10 batch (PR #9–#10); đang chủ động khóa `RESEARCH_COLLECTION_ENABLED=false` cho tới khi mở thu thập chính thức.
 - **Tiêu chí vượt `Gate 1`:** Model ID Cloudflare 0 VNĐ đã khóa; xử lý `503 PROVIDER_QUOTA_EXCEEDED` hoạt động; Auth + RLS + PWA shell chạy trên Android thật; điều khoản & consent đã xác nhận.
-- **Trạng thái Gate 1 (26/12/2026):** **ĐẠT (PASSED)** — đã khóa model 0 VNĐ, xử lý quota 503, Auth/RLS/PWA và chốt `S-01..S-04`; chỉ còn bổ sung ảnh chụp trang gói Cloudflare Free.
+- **Trạng thái Gate 1 (31/12/2026):** **ĐẠT (PASSED)** — đã khóa model 0 VNĐ, xử lý quota 503, Auth/RLS/PWA, chốt `S-01..S-04` và lưu minh chứng `docs/Ảnh minh chứng/Clouflare_worker_ai_free.jpg`.
 
 ---
 
@@ -112,12 +112,12 @@ gantt
 
 ### Tuần 6–7 — Phase 3: Kiểm thử Toàn diện, Thiết bị Thật & **Gate 4 (Đóng băng Sớm)**
 **Mục tiêu:** Đảm bảo chất lượng kỹ thuật, bảo mật và đóng băng hoàn toàn tính năng để dồn sức cho đánh giá số liệu.
-- [x] **Kiểm thử tự động (Unit & Integration):** `INV-11` PASS trên nhánh hiện tại (`lint`, `typecheck`, `test` 23/23 files / 88/88 tests — `21/21` `TEST_PLAN.md §2`, `build` 38 route ứng dụng); người dùng xác nhận đã chạy lại `verify:e2e` sau migration `0005` ngày 27/12/2026.
+- [x] **Kiểm thử tự động (Unit & Integration):** `INV-11` PASS trên `main` sau PR #15–#18 (`lint`, `typecheck`, `test` 26/26 files / 112/112 tests — `27/27` `TEST_PLAN.md §2`, `build`); người dùng xác nhận đã chạy lại `verify:e2e` sau migration `0005` ngày 27/12/2026.
 - [x] **Kiểm thử bảo mật & RLS:** `verify:security` (`19/19` PASS) và quét `.next/static` (`0` secret) đã pass trên `main` + Production; người dùng xác nhận đã chạy lại `verify:security` sau migration `0005` ngày 27/12/2026.
-- [ ] **Kiểm thử thiết bị thật:** *Đang thực hiện* — Android Máy 1 mới xác nhận cài PWA & ghi âm cơ bản; chưa điền đủ `docs/DEVICE_TEST_LOG.md`, chưa test Android Máy 2, chưa test các tính năng mới trên nhánh hiện tại, và iPhone thật vẫn `NEEDS REAL IPHONE VERIFICATION` (`D-03`).
-- [ ] **Deploy HTTPS ổn định & Video demo dự phòng:** *Hoàn thành một phần* — đã deploy Production `https://smart-wallet-td.vercel.app` từ `main`; chưa merge/deploy nhánh `feat/ui-ux-csv-icons-realtime-voice`, chưa kiểm tra bản `pg_dump` backup chính thức, chưa quay 4 video demo dự phòng.
+- [ ] **Kiểm thử thiết bị thật:** *Đang thực hiện* — Android Máy 1 mới xác nhận cài PWA & ghi âm cơ bản; chưa điền đủ `docs/DEVICE_TEST_LOG.md`, chưa test Android Máy 2 và chưa test các cải tiến mới sau PR #15–#18 (giao diện Sổ tay sống, cảnh báo PCM ồn/clipping, thời lượng WebM, logo & icon PWA mới). Chưa mượn được iPhone thật: giữ `NEEDS REAL IPHONE VERIFICATION` (`D-03`, `S-05`) và chốt Gate 4 trên Android + PC Admin.
+- [ ] **Deploy HTTPS ổn định & Video demo dự phòng:** *Hoàn thành một phần* — đã deploy Production `https://smart-wallet-td.vercel.app` từ `main`; cần deploy bản mới nhất sau khi dọn repo, chạy lại `verify:security`/`verify:e2e`, kiểm tra bản `pg_dump` backup chính thức và quay 4 video demo dự phòng.
 - **Tiêu chí vượt `Gate 4`:** **Đóng băng phạm vi tính năng** (từ sau Gate 4 chỉ sửa bug); biên bản test chức năng/bảo mật/thiết bị đầy đủ; deploy ổn định; đã có video demo dự phòng.
-- **Trạng thái Gate 4 (27/12/2026):** **CHƯA VƯỢT** — chờ deploy nhánh mới, hoàn tất biên bản thiết bị thật (Android + iPhone), `pg_dump`, quay video demo dự phòng và đóng băng tính năng.
+- **Trạng thái Gate 4 (31/12/2026):** **CHƯA VƯỢT** — chờ deploy bản dọn Gate 4 + kiểm chứng Production, hoàn tất biên bản thiết bị thật (Android + PC Admin; iPhone `NEEDS REAL IPHONE VERIFICATION`), `pg_dump`, quay 4 video demo dự phòng và đóng băng tính năng.
 
 ---
 
