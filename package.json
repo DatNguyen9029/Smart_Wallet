@@ -16,6 +16,7 @@
     "pilot:cf": "node scripts/pilot-cloudflare.mjs",
     "verify:security": "node scripts/verify-rls-and-security.mjs",
     "verify:e2e": "node scripts/verify-api-e2e.mjs",
+    "export:research": "node scripts/export-research-clips.mjs",
     "eval:ai": "node scripts/eval-extraction.mjs",
     "eval:stt": "node scripts/eval-stt-audio.mjs",
     "eval:study": "node scripts/aggregate-user-study.mjs"
