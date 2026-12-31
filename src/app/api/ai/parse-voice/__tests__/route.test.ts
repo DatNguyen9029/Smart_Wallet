@@ -173,3 +173,115 @@ describe("POST /api/ai/parse-voice với WebM thiếu Duration", () => {
     expect(JSON.stringify(body)).not.toContain("ProviderQuotaError");
   });
 });
+
+describe("runVoicePipeline telemetry sạch PII (INV-07)", () => {
+  it("ghi audio_mime và audio_bytes vào usage_meta, tải catalog song song STT và không ghi transcript/audio", async () => {
+    const prevAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
+    const prevToken = process.env.CLOUDFLARE_API_TOKEN;
+    process.env.CLOUDFLARE_ACCOUNT_ID = "cf-test-account";
+    process.env.CLOUDFLARE_API_TOKEN = "cf-test-token";
+
+    const insertedLogs: Record<string, unknown>[] = [];
+    const tableCalls: string[] = [];
+    const supabaseStub = {
+      from(table: string) {
+        tableCalls.push(table);
+        if (table === "categories") {
+          return {
+            select: async () => ({
+              data: [{ id: "cat-1", name: "Ăn uống", type: "expense" }],
+              error: null,
+            }),
+          };
+        }
+        if (table === "category_mappings") {
+          return {
+            select: async () => ({
+              data: [],
+              error: null,
+            }),
+          };
+        }
+        if (table === "ai_logs") {
+          return {
+            insert: async (row: Record<string, unknown>) => {
+              insertedLogs.push(row);
+              return { error: null };
+            },
+          };
+        }
+        throw new Error(`Unexpected table ${table}`);
+      },
+    };
+
+    const transcriptText = "Sáng nay ăn phở bốn lăm ngàn";
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+      const target = String(url);
+      if (target.includes("whisper")) {
+        return new Response(
+          JSON.stringify({ success: true, result: { text: transcriptText } }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          success: true,
+          result: {
+            response: {
+              outcome: "extract",
+              reason_code: "OK",
+              transaction_type: "expense",
+              amount_raw: "bốn lăm ngàn",
+              amount_vnd: 45000,
+              date_expression: "sáng nay",
+              category_name: "Ăn uống",
+              merchant: null,
+              keyword: "phở",
+              note: "Ăn phở",
+              clarification_question: null,
+            },
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    });
+
+    try {
+      const realOrchestrator = await vi.importActual<
+        typeof import("@/lib/ai/orchestrator")
+      >("@/lib/ai/orchestrator");
+
+      const sampleAudio = new Uint8Array([0x52, 0x49, 0x46, 0x46, 1, 2, 3, 4]);
+      const result = await realOrchestrator.runVoicePipeline({
+        supabase: supabaseStub as never,
+        userId: USER_ID,
+        requestId: REQUEST_ID,
+        capturedAt: CAPTURED_AT,
+        audioBytes: sampleAudio,
+        mimeType: "audio/wav",
+      });
+
+      expect(result.status).toBe("ready_for_review");
+      expect(tableCalls).toContain("categories");
+      expect(tableCalls).toContain("category_mappings");
+      expect(insertedLogs).toHaveLength(1);
+      const logRow = insertedLogs[0];
+      expect(logRow.usage_meta).toEqual({
+        audio_mime: "audio/wav",
+        audio_bytes: sampleAudio.byteLength,
+        retry_count: 0,
+        tokens: null,
+      });
+      const serializedLog = JSON.stringify(logRow);
+      expect(serializedLog).not.toContain(transcriptText);
+      expect(serializedLog).not.toContain("RIFF");
+      expect(serializedLog).not.toContain("signed_url");
+    } finally {
+      fetchSpy.mockRestore();
+      if (prevAccount === undefined) delete process.env.CLOUDFLARE_ACCOUNT_ID;
+      else process.env.CLOUDFLARE_ACCOUNT_ID = prevAccount;
+      if (prevToken === undefined) delete process.env.CLOUDFLARE_API_TOKEN;
+      else process.env.CLOUDFLARE_API_TOKEN = prevToken;
+    }
+  });
+});

@@ -130,8 +130,14 @@ export function applyDeterministicRules(
   const { raw, transcript, capturedAt, allowedCategories, mappings } = input;
   const warnings: string[] = [];
 
-  // 1. Trường hợp bị từ chối ngoài phạm vi (nhiều giao dịch / không phải giao dịch)
-  if (raw.outcome === "reject") {
+  // 1. Trường hợp bị từ chối ngoài phạm vi (nhiều giao dịch / không phải giao dịch).
+  // Nếu LLM tự mâu thuẫn (outcome=reject nhưng reason_code thuộc nhóm cần hỏi làm rõ)
+  // thì để rơi xuống nhánh clarify xác định phía dưới thay vì chặn cụt.
+  const isClarifyReasonOnReject =
+    raw.reason_code === "MISSING_AMOUNT" ||
+    raw.reason_code === "MISSING_TYPE" ||
+    raw.reason_code === "AMBIGUOUS_SLANG";
+  if (raw.outcome === "reject" && !isClarifyReasonOnReject) {
     return {
       pipelineStatus: "rejected",
       outcome: "reject",
