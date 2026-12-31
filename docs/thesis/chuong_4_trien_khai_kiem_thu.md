@@ -9,12 +9,13 @@ Mã nguồn ứng dụng Ví Thông Minh được khởi tạo và khóa chặt 
 | Khung ứng dụng PWA | `next`, `react`, `react-dom` | `16.5.3`, `19.3.1`, `19.3.1` | App Router, Route Handlers, SSR [25] |
 | Ngôn ngữ và kiểu dữ liệu | `typescript`, `zod` | `6.0.3`, `4.6.7` | Kiểm tra kiểu tĩnh (dưới `6.1.0`) và xác thực lược đồ JSON phía máy chủ |
 | Giao diện đáp ứng | `tailwindcss`, `@tailwindcss/postcss` | `4.3.5`, `4.3.5` | Thiết kế ưu tiên di động (mobile-first) |
+| Trực quan hóa & biểu tượng | `recharts`, `lucide-react` | `3.11.3`, `1.96.0` | Biểu đồ báo cáo và bộ biểu tượng danh mục nhất quán |
 | Xác thực và dữ liệu | `@supabase/supabase-js`, `@supabase/ssr` | `2.121.0`, `0.12.7` | Cookie SSR (`getClaims()`), PostgreSQL + RLS và Storage riêng tư [10], [22], [26] |
 | Kiểm thử và quy chuẩn | `vitest`, `eslint`, `eslint-config-next` | `5.1.2`, `9.39.5`, `16.5.3` | Kiểm thử đơn vị và kiểm tra quy chuẩn mã nguồn |
 
-Thư mục mã nguồn được tổ chức theo mô-đun rõ trách nhiệm: `src/app/` chứa các trang giao diện và Route Handlers; `src/components/` chứa giao diện tương tác theo từng chức năng; `src/lib/ai/` cài đặt adapter `CloudflareSTTProvider`, `CloudflareExtractionProvider`, prompt và điều phối; `src/lib/rules/` là nguồn chân lý duy nhất cho chuẩn hóa tiền, ngày/thứ trong tuần, ánh xạ danh mục, chuẩn hóa ghi chú, ngân sách, báo cáo và xuất CSV; `src/lib/format/currency.ts` xử lý định dạng `VND`; `src/lib/pwa/` xử lý ghi âm, chuyển đổi WAV `16 kHz` và bản nháp IndexedDB; `supabase/migrations/` quản lý bốn tệp migration SQL (`0001` đến `0004`); `scripts/` chứa các kịch bản pilot, kiểm thử bảo mật, tích hợp E2E và đánh giá AI tách tầng.
+Thư mục mã nguồn được tổ chức theo mô-đun rõ trách nhiệm: `src/app/` chứa các trang giao diện và Route Handlers; `src/components/` chứa giao diện tương tác theo từng chức năng; `src/lib/ai/` cài đặt adapter `CloudflareSTTProvider`, `CloudflareExtractionProvider`, prompt và điều phối; `src/lib/rules/` là nguồn chân lý duy nhất cho chuẩn hóa tiền, ngày/thứ trong tuần, ánh xạ danh mục, chuẩn hóa ghi chú, ngân sách, báo cáo và xuất CSV; `src/lib/format/currency.ts` xử lý định dạng `VND`; `src/lib/pwa/` xử lý ghi âm, chuyển đổi WAV `16 kHz` và bản nháp IndexedDB; `supabase/migrations/` quản lý năm tệp migration SQL (`0001` đến `0005`); `scripts/` chứa các kịch bản pilot, kiểm thử bảo mật, tích hợp E2E và đánh giá AI tách tầng.
 
-Qua thử nghiệm sơ bộ trực tiếp trên tài khoản Cloudflare Workers AI Free ngày 26/12/2026 [27], [30], nhóm đã chốt hai mô hình chính thức:
+Qua thử nghiệm sơ bộ trực tiếp trên tài khoản Cloudflare Workers AI Free ngày 26/12/2026 [27], [30] (đã lưu minh chứng tại `docs/Ảnh minh chứng/Clouflare_worker_ai_free.jpg`), nhóm đã chốt hai mô hình chính thức:
 
 1. **Tầng STT (`P-01`):** `@cf/openai/whisper-large-v3-turbo` xử lý tệp ghi âm tiếng Việt thực tế `test1.m4a` (`64.981` byte) trả HTTP `200` trong `1.929 ms` với bản gỡ băng chính xác nguyên văn `"Sáng nay ăn bún hết 45.000."` [47]. Mô hình `@cf/openai/whisper` bản gốc từ chối đầu vào base64 JSON nên bị loại [46].
 2. **Tầng LLM (`P-02`):** `@cf/meta/llama-3.3-70b-instruct-fp8-fast` kèm `json_schema` `v1.0`, nhiệt độ `0` và few-shot đạt `6/6` hợp lệ lược đồ, `6/6` khớp `outcome` và `6/6` khớp số tiền trên 6 câu thử nghiệm chưa có trong few-shot (độ trễ từ `2,1` đến `4,2` giây) [29]. Mô hình `@cf/meta/llama-3.1-8b-instruct` chỉ khớp `1/6` ở chế độ zero-shot nên bị loại.
@@ -41,6 +42,7 @@ flowchart LR
 2. **Chuẩn hóa động từ khẩu ngữ trong ghi chú (`note-normalizer.ts`):** Nhằm giúp ghi chú gọn gàng, lịch sự khi đưa vào báo cáo tài chính mà không mất nghĩa gốc, mô-đun này chuyển các động từ khẩu ngữ đầu cụm (ví dụ `"Đá phở"` thành `"Ăn phở"`, `"Quất ly cafe"` thành `"Uống cà phê"`, `"Chén cơm tấm"` thành `"Ăn cơm tấm"`), đồng thời giữ danh sách bảo vệ để không làm biến dạng các cụm tiếng Việt chuẩn như `"Uống trà đá"` hay `"Đá banh với bạn"`.
 3. **Chuẩn hóa thứ trong tuần tiếng Việt (`date-normalizer.ts` và `pipeline-rules.ts`):** Khi kiểm thử trên thiết bị Android thật với câu `"Hôm thứ năm này tôi ăn phở hết 50 ngàn"`, mô hình nhận dạng và trích xuất đúng tiền, loại, danh mục và ghi chú, nhưng ngày giao dịch rơi vào trạng thái chưa xác định. Nhóm đã bổ sung bộ giải thứ trong tuần (`thứ hai/2/t2` đến `chủ nhật/cn`) đặt trước nhánh `VAGUE_PAST_PATTERNS`, xử lý đầy đủ `tuần trước`, `tuần rồi`, `tuần này`, `này` và `vừa rồi` theo múi giờ `Asia/Ho_Chi_Minh`, đồng thời vẫn chặn các thứ chưa tới ở tương lai (`FUTURE_DATE_BLOCKED`). Ngoài ra, vì LLM không biết ngày hiện tại nên có thể gắn cờ `AMBIGUOUS_DATE`; trong `applyDeterministicRules`, nếu server đã giải được ngày chính xác (`dateStatus = "exact"`) và có đủ số tiền cùng loại giao dịch, hệ thống tự nâng kết quả về `extract` (`ready_for_review`).
 4. **Định dạng số tiền dấu chấm phân cách phần ngàn và nhãn `VND` (`src/lib/format/currency.ts`):** Để tránh sự khác biệt dấu `,` hoặc `.` giữa các thiết bị có ngôn ngữ hệ điều hành khác nhau, mô-đun dùng chung bốn hàm thuần TypeScript (`formatVndNumber`, `formatVndInput`, `formatVnd`, `parseVndInput`). Toàn bộ ô nhập số tiền trên năm thành phần giao diện (`VoiceExpenseWorkbench`, `TransactionsManager`, `BudgetsManager`, `ReportsDashboard`, `UserStudyWorkbench`) được nâng cấp sang `type="text" inputMode="numeric"` tự động chèn dấu chấm phần ngàn (ví dụ `50.000 VND`, `500.000 VND`) trong khi vẫn chuyển đổi về số nguyên dương an toàn trước khi gửi API.
+5. **Kiểm soát chất lượng âm thanh, thời lượng container và dự phòng nhập chữ (PR #17):** Ở phía client, `audio-processor.ts` phân tích độ lớn theo khung (nền ồn, biên độ giọng, SNR, clipping), tự động bỏ qua bước khuếch đại khi môi trường quá ồn và hiển thị cảnh báo trực tiếp khi micro quá nhỏ hoặc rè tiếng; phần xem trước Whisper được giới hạn tối đa một snapshot mỗi lượt ghi nhằm tiết kiệm hạn mức miễn phí, đồng thời tự mở ô nhập câu chữ dự phòng khi gặp lỗi pipeline hoặc `503 PROVIDER_QUOTA_EXCEEDED`. Ở phía máy chủ, `audio-duration.ts` đọc trực tiếp thời lượng thật từ container WAV, MP4, OGG và WebM (tự quét `Cluster/Block` khi WebM của `MediaRecorder` thiếu `Info/Duration`), ưu tiên giá trị máy chủ thay vì tin `client_duration_ms` (`INV-09`).
 
 ## 4.3. Hiện thực PWA ngoại tuyến, chức năng đủ dùng và cổng nghiên cứu
 
@@ -51,7 +53,7 @@ Bốn nhóm chức năng đủ dùng cùng phân hệ quản trị và nghiên c
 | STT | Nội dung ảnh minh chứng | Thiết bị / Nguồn | Trạng thái |
 |---|---|---|---|
 | 1 | Trang tắt AI Training opt-out trên Vercel Hobby (`S-04`) | Vercel Dashboard | Đã có (`docs/Ảnh minh chứng/Tắt data_preference trên vercel.jpg`) |
-| 2 | Trang gói Cloudflare Workers AI Free (không thẻ, `10.000 Neurons/ngày`) | Cloudflare Dashboard | `[DATA: CHỤP BỔ SUNG]` |
+| 2 | Trang gói Cloudflare Workers AI Free (không thẻ, `10.000 Neurons/ngày`) | Cloudflare Dashboard | Đã có (`docs/Ảnh minh chứng/Clouflare_worker_ai_free.jpg`) |
 | 3 | Giao diện `/app/voice` ghi âm WAV `16 kHz`, thanh âm lượng và bản nháp `50.000 VND` | Android Chrome thật | `[DATA: CHỤP BỔ SUNG]` |
 | 4 | Giao diện từ chối nhiều giao dịch (`reject`) và hỏi làm rõ `"đổ 2 lít xăng"` (`clarify`) | Android Chrome thật | `[DATA: CHỤP BỔ SUNG]` |
 | 5 | Giao diện `/app/transactions`, `/app/budgets` (80%/100%), `/app/reports` | Android Chrome thật | `[DATA: CHỤP BỔ SUNG]` |
@@ -61,14 +63,14 @@ Bốn nhóm chức năng đủ dùng cùng phân hệ quản trị và nghiên c
 
 Quá trình kiểm thử tuân thủ chặt cổng xác minh bắt buộc (`INV-11`) qua bốn tầng độc lập minh họa ở Hình 4.3: kiểm thử đơn vị và biên dịch tĩnh, kiểm thử bảo mật và RLS trực tiếp trên Supabase thật, kiểm thử tích hợp HTTP API cục bộ lẫn trên Production `sin1`, và kiểm thử thiết bị thật.
 
-Trước hết, Bảng 4.3 tổng hợp kết quả kiểm tra quy chuẩn mã nguồn, kiểu tĩnh, kiểm thử đơn vị (Vitest) và đóng gói production sau các cải tiến ngày 26/12/2026.
+Trước hết, Bảng 4.3 tổng hợp kết quả kiểm tra quy chuẩn mã nguồn, kiểu tĩnh, kiểm thử đơn vị (Vitest) và đóng gói production đến ngày 31/12/2026 (sau PR #15 đến #21).
 
 | Tầng kiểm thử tự động | Lệnh thực thi | Kết quả xác minh thực tế |
 |---|---|---|
 | Quy chuẩn mã nguồn | `npm run lint` | Exit `0`, `0` lỗi (`4` cảnh báo đến từ công cụ ngoài phạm vi `.github/modernize/`) |
 | Kiểm tra kiểu tĩnh TypeScript | `npm run typecheck` | Exit `0`, `0` lỗi (`next typegen && tsc --noEmit`) |
-| Kiểm thử đơn vị (Unit test) | `npm run test` (Vitest `5.1.2`) | Exit `0`, **19/19 tệp, 61/61 ca kiểm thử PASS** (bao gồm `money-normalizer`, `date-normalizer` thứ trong tuần, `pipeline-rules` nâng `AMBIGUOUS_DATE`, `note-normalizer`, `category-mapper`, `currency.test.ts`, `csv-exporter`, `budget-calculator`, `audio-validator`, `offline-drafts`) |
-| Đóng gói production | `npm run build` | Exit `0`, biên dịch sạch `36` route (Next.js `16.5.3` Turbopack) |
+| Kiểm thử đơn vị (Unit test) | `npm run test` (Vitest `5.1.2`) | Exit `0`, **26/26 tệp, 112/112 ca kiểm thử PASS** (bao gồm `audio-duration`, tích hợp Route Handler `parse-voice`, `cloudflare-providers`, `live-speech-preview`, `icon-catalog`, `money-normalizer`, `date-normalizer`, `pipeline-rules`, `note-normalizer`, `category-mapper`, `currency`, `csv-exporter`, `budget-calculator`, `audio-validator`, `offline-drafts`) |
+| Đóng gói production | `npm run build` | Exit `0`, biên dịch sạch `38` route (Next.js `16.5.3` Turbopack) |
 
 Tiếp theo, Bảng 4.4 tóm tắt kết quả kiểm thử bảo mật và quyền riêng tư đối chiếu theo bảy mã kiểm tra `SEC-01` đến `SEC-07`. Toàn bộ kiểm tra thực thi trên hai tài khoản người dùng thường và một tài khoản quản trị tạm (đã dọn sạch sau khi chạy) thông qua `npm run verify:security` và rà soát bundle tĩnh sau build.
 
@@ -98,9 +100,9 @@ Bên cạnh môi trường cục bộ (`npm run verify:e2e`: `16/16` PASS), hệ
 
 | Hạng mục kiểm thử thiết bị thật | Android Chrome (Máy 1, tác giả) | Android Chrome (Máy 2, mượn) | iPhone Safari Tab | iPhone PWA Home Screen | PC Admin |
 |---|---|---|---|---|---|
-| Cài đặt lối tắt PWA / mở standalone | Đã xác nhận cài đặt thành công | `[DATA: GATE 4]` | `NEEDS REAL IPHONE VERIFICATION` | `NEEDS REAL IPHONE VERIFICATION` | N/A |
-| Cấp quyền micro và ghi âm câu tiếng Việt thật | Đã xác nhận cấp quyền và ghi âm chuẩn (phát hiện lỗi thứ trong tuần, đã sửa ở `d0c1a8f`) | `[DATA: GATE 4]` | `NEEDS REAL IPHONE VERIFICATION` | `NEEDS REAL IPHONE VERIFICATION` | N/A |
-| Từ chối quyền, khóa màn hình, mất mạng IndexedDB | `[DATA: GATE 4]` | N/A | `NEEDS REAL IPHONE VERIFICATION` | `NEEDS REAL IPHONE VERIFICATION` | N/A |
-| Quản trị `ai_logs` và chặn user thường `403` | N/A | N/A | N/A | N/A | `403` đã xác minh E2E; giao diện `[DATA: GATE 4]` |
+| Cài đặt lối tắt PWA / mở standalone | PASS (`Redmi Note 15 5G`, `Xiaomi HyperOS 4.0.9.0`, `Chrome 159.0.8154.112`, gồm bộ icon PWA mới) | `[DATA: GATE 4]` | `NEEDS REAL IPHONE VERIFICATION` | `NEEDS REAL IPHONE VERIFICATION` | N/A |
+| Cấp quyền micro và ghi âm câu tiếng Việt thật | PASS (`audio/wav` 16 kHz mono; `ai_logs` `n = 41` voice hợp lệ, TB `5,24 s`, `p50 = 4,77 s`, `p95 = 7,80 s`) | `[DATA: GATE 4]` | `NEEDS REAL IPHONE VERIFICATION` | `NEEDS REAL IPHONE VERIFICATION` | N/A |
+| Từ chối quyền, khóa màn hình, mất mạng IndexedDB, CSV | PASS (kiểm thử trực tiếp trên `Redmi Note 15 5G` ngày 31/12/2026) | N/A | `NEEDS REAL IPHONE VERIFICATION` | `NEEDS REAL IPHONE VERIFICATION` | N/A |
+| Quản trị `ai_logs` và chặn user thường `403` | N/A | N/A | N/A | N/A | PASS (`Acer Nitro AN515-55`, `Windows 11 Pro`; CRUD, mapping, `ai_logs` sạch PII; `403` E2E `16/16`) |
 
-Như vậy, toàn bộ tầng kiểm thử tự động, bảo mật dữ liệu và tích hợp trên môi trường Production đã vượt qua 100% các tiêu chí bắt buộc; các kịch bản vòng đời micro nâng cao trên Android và kiểm thử mượn iPhone thật sẽ được bổ sung đầy đủ trước khi đóng băng Gate 4.
+Như vậy, toàn bộ tầng kiểm thử tự động, bảo mật dữ liệu, tích hợp Production và kiểm thử thiết bị thật trên Android Máy 1 cùng PC Admin đã vượt qua các tiêu chí bắt buộc (`31/12/2026`). Trạng thái máy Android thứ hai dự kiến mượn và kiểm thử iPhone thật (`D-03`) vẫn được giữ minh bạch ở trạng thái chờ xác minh thực tế.
