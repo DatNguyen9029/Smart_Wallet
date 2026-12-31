@@ -168,8 +168,17 @@ async function runExtractionStage(params: {
   cfAccountId: string;
   cfApiToken: string;
   cfLlmModel: string | null;
+  audioMeta?: { audio_mime: string; audio_bytes: number } | null;
+  preloadedCatalogPromise?: Promise<{
+    categories: WhitelistCategory[];
+    mappings: CategoryMappingRule[];
+  } | null>;
 }): Promise<ParsePipelineResponse> {
-  const { categories, mappings } = await loadUserCatalog(params.supabase);
+  const preloaded = params.preloadedCatalogPromise
+    ? await params.preloadedCatalogPromise
+    : null;
+  const { categories, mappings } =
+    preloaded ?? (await loadUserCatalog(params.supabase));
   const extractor = new CloudflareExtractionProvider({
     accountId: params.cfAccountId,
     apiToken: params.cfApiToken,
@@ -212,10 +221,12 @@ async function runExtractionStage(params: {
       sttLatencyMs: params.sttLatencyMs,
       llmLatencyMs: null,
       totalLatencyMs: Date.now() - params.totalStart,
-      usageMeta:
-        error instanceof SchemaValidationError
+      usageMeta: {
+        ...(params.audioMeta ?? {}),
+        ...(error instanceof SchemaValidationError
           ? { retry_count: error.retryCount }
-          : null,
+          : {}),
+      },
     }).catch(() => {});
 
     throw error;
@@ -251,6 +262,7 @@ async function runExtractionStage(params: {
     llmLatencyMs: extraction.latencyMs,
     totalLatencyMs,
     usageMeta: {
+      ...(params.audioMeta ?? {}),
       retry_count: extraction.retryCount,
       tokens: extraction.usageTokens ?? null,
     },
@@ -293,6 +305,13 @@ export async function runVoicePipeline(params: {
   }
 
   const totalStart = Date.now();
+  const audioMeta = {
+    audio_mime: params.mimeType,
+    audio_bytes: params.audioBytes.byteLength,
+  };
+  // Tải danh mục + mapping song song với STT để giảm độ trễ nối tiếp;
+  // gắn .catch(() => null) để lỗi STT không tạo unhandled rejection.
+  const catalogPromise = loadUserCatalog(params.supabase).catch(() => null);
   const stt = new CloudflareSTTProvider({
     accountId: cfEnv.accountId,
     apiToken: cfEnv.apiToken,
@@ -334,7 +353,7 @@ export async function runVoicePipeline(params: {
       sttLatencyMs: Date.now() - totalStart,
       llmLatencyMs: null,
       totalLatencyMs: Date.now() - totalStart,
-      usageMeta: null,
+      usageMeta: audioMeta,
     }).catch(() => {});
 
     throw error;
@@ -360,7 +379,7 @@ export async function runVoicePipeline(params: {
       sttLatencyMs: sttResult.latencyMs,
       llmLatencyMs: null,
       totalLatencyMs: Date.now() - totalStart,
-      usageMeta: null,
+      usageMeta: audioMeta,
     }).catch(() => {});
 
     throw new EmptyTranscriptError();
@@ -380,6 +399,8 @@ export async function runVoicePipeline(params: {
     cfAccountId: cfEnv.accountId,
     cfApiToken: cfEnv.apiToken,
     cfLlmModel: cfEnv.llmModel,
+    audioMeta,
+    preloadedCatalogPromise: catalogPromise,
   });
 }
 

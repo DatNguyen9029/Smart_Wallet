@@ -319,4 +319,53 @@ describe("pipeline-rules (Zod + B3 deterministic engine)", () => {
       "Số tiền của giao dịch này là bao nhiêu (đ)?"
     );
   });
+
+  it("chuyển reject tự mâu thuẫn với MISSING_AMOUNT/MISSING_TYPE/AMBIGUOUS_SLANG về clarify thay vì chặn cụt", () => {
+    const missingAmount = applyDeterministicRules({
+      raw: {
+        outcome: "reject",
+        reason_code: "MISSING_AMOUNT",
+        transaction_type: "expense",
+        amount_raw: null,
+        amount_vnd: null,
+        date_expression: "sáng nay",
+        category_name: "Ăn uống",
+        merchant: null,
+        keyword: "bún bò",
+        note: "Ăn bún bò",
+        clarification_question: null,
+      },
+      transcript: "Sáng nay tôi ghé quán quen ăn bún bò",
+      capturedAt: "2026-12-26T05:00:00.000Z",
+      allowedCategories: CATS,
+      mappings: MAPS,
+    });
+
+    expect(missingAmount.pipelineStatus).toBe("needs_clarification");
+    expect(missingAmount.outcome).toBe("clarify");
+    expect(missingAmount.reasonCode).toBe("MISSING_AMOUNT");
+
+    const stillRejected = applyDeterministicRules({
+      raw: {
+        outcome: "reject",
+        reason_code: "NOT_A_TRANSACTION",
+        transaction_type: null,
+        amount_raw: null,
+        amount_vnd: null,
+        date_expression: null,
+        category_name: null,
+        merchant: null,
+        keyword: null,
+        note: null,
+        clarification_question: null,
+      },
+      transcript: "Hôm nay trời đẹp quá",
+      capturedAt: "2026-12-26T05:00:00.000Z",
+      allowedCategories: CATS,
+      mappings: MAPS,
+    });
+    expect(stillRejected.pipelineStatus).toBe("rejected");
+    expect(stillRejected.outcome).toBe("reject");
+    expect(stillRejected.reasonCode).toBe("NOT_A_TRANSACTION");
+  });
 });

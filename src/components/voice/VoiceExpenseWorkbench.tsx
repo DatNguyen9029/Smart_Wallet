@@ -26,6 +26,7 @@ import {
   parseVndInput,
 } from "@/lib/format/currency";
 import { formatVnDateWithWeekday } from "@/lib/format/date";
+import { getTodayVnDate, isFutureVnDate } from "@/lib/rules/date-normalizer";
 import { prepareAudioForStt } from "@/lib/pwa/audio-processor";
 import {
   MAX_CLIENT_AUDIO_BYTES,
@@ -238,6 +239,7 @@ export function VoiceExpenseWorkbench({
   const [audioQuality, setAudioQuality] = useState<AudioQualityFlags | null>(
     null
   );
+  const [canRetryAudio, setCanRetryAudio] = useState(false);
   const [liveMicHint, setLiveMicHint] = useState<"quiet" | "loud" | null>(null);
 
   // Dữ liệu bản nháp hiện tại để người dùng kiểm tra & chỉnh sửa (INV-01)
@@ -258,6 +260,13 @@ export function VoiceExpenseWorkbench({
   } | null>(null);
 
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const isStartingRef = useRef<boolean>(false);
+  const parseAbortRef = useRef<AbortController | null>(null);
+  const lastAudioRef = useRef<{
+    blob: Blob;
+    durationMs: number | null;
+    liveFallbackText: string;
+  } | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const recordStartRef = useRef<number>(0);
@@ -287,6 +296,8 @@ export function VoiceExpenseWorkbench({
       URL.revokeObjectURL(previewUrlRef.current);
       previewUrlRef.current = null;
     }
+    lastAudioRef.current = null;
+    setCanRetryAudio(false);
     setAudioPreviewUrl(null);
     setAudioMetaLabel(null);
     setAudioQuality(null);
@@ -483,9 +494,25 @@ export function VoiceExpenseWorkbench({
       stopMediaStream(streamRef.current);
       streamRef.current = null;
       recorderRef.current = null;
+      isStartingRef.current = false;
     },
     [clearTimers, stopLiveHelpers, stopMeter]
   );
+
+  const handleCancelProcessing = useCallback(() => {
+    if (parseAbortRef.current) {
+      parseAbortRef.current.abort();
+      parseAbortRef.current = null;
+    }
+    setStage("idle");
+    if (lastAudioRef.current) {
+      setNoticeMsg(
+        "Đã hủy chờ xử lý. Bạn có thể bấm 'Thử gửi lại bản ghi này' hoặc nhập câu chữ."
+      );
+    } else {
+      setNoticeMsg("Đã hủy chờ xử lý.");
+    }
+  }, []);
 
   const startMeter = useCallback((stream: MediaStream) => {
     const AudioCtx =
@@ -609,13 +636,32 @@ export function VoiceExpenseWorkbench({
     document.addEventListener("visibilitychange", handleVisibilityChange);
     return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+      if (parseAbortRef.current) {
+        parseAbortRef.current.abort();
+        parseAbortRef.current = null;
+      }
       cleanupRecording(true);
       if (previewUrlRef.current) {
         URL.revokeObjectURL(previewUrlRef.current);
         previewUrlRef.current = null;
       }
+      lastAudioRef.current = null;
     };
   }, [cleanupRecording]);
+
+  // Tự focus ô số tiền khi bản nháp cần làm rõ và chưa có số tiền
+  useEffect(() => {
+    if (
+      stage === "review" &&
+      currentResult?.status === "needs_clarification" &&
+      editAmount.trim() === ""
+    ) {
+      const id = window.setTimeout(() => {
+        document.getElementById("draft-amount")?.focus();
+      }, 60);
+      return () => window.clearTimeout(id);
+    }
+  }, [stage, currentResult?.status, editAmount]);
 
   const populateDraftForm = useCallback(
     (payload: DraftPayload) => {
@@ -685,6 +731,10 @@ export function VoiceExpenseWorkbench({
         return;
       }
 
+      parseAbortRef.current?.abort();
+      const controller = new AbortController();
+      parseAbortRef.current = controller;
+
       setThinkingIdx(2);
       setStage("processing");
       try {
@@ -696,8 +746,10 @@ export function VoiceExpenseWorkbench({
             request_id: requestId,
             captured_at: new Date().toISOString(),
           }),
+          signal: controller.signal,
         });
         const json = await res.json().catch(() => null);
+        if (controller.signal.aborted) return;
 
         if (!res.ok || !json?.ok) {
           const code = json?.error?.code ?? "INTERNAL_ERROR";
@@ -720,9 +772,16 @@ export function VoiceExpenseWorkbench({
         }
         setTextInput("");
         populateDraftForm(json.data as DraftPayload);
-      } catch {
+      } catch (err) {
+        if (controller.signal.aborted || (err instanceof Error && err.name === "AbortError")) {
+          return;
+        }
         setStage("idle");
         setErrorMsg("Mất kết nối khi gọi AI. Vui lòng thử lại sau.");
+      } finally {
+        if (parseAbortRef.current === controller) {
+          parseAbortRef.current = null;
+        }
       }
     },
     [populateDraftForm, refreshOfflineDrafts, revokePreviewUrl]
@@ -756,6 +815,8 @@ export function VoiceExpenseWorkbench({
 
       // Lưu URL xem lại tạm trong RAM (sẽ revoke khi ghi mới/hủy/đóng trang)
       revokePreviewUrl();
+      lastAudioRef.current = { blob: rawBlob, durationMs, liveFallbackText };
+      setCanRetryAudio(true);
       const nextUrl = URL.createObjectURL(uploadBlob);
       previewUrlRef.current = nextUrl;
       setAudioPreviewUrl(nextUrl);
@@ -818,14 +879,21 @@ export function VoiceExpenseWorkbench({
       }
       formData.append("client_mime", uploadMime);
 
+      parseAbortRef.current?.abort();
+      const controller = new AbortController();
+      parseAbortRef.current = controller;
+
       try {
         setThinkingIdx(1);
         const res = await fetch("/api/ai/parse-voice", {
           method: "POST",
           body: formData,
+          signal: controller.signal,
         });
+        if (controller.signal.aborted) return;
         setStage("processing");
         const json = await res.json().catch(() => null);
+        if (controller.signal.aborted) return;
 
         if (!res.ok || !json?.ok) {
           const code = json?.error?.code ?? "INTERNAL_ERROR";
@@ -869,18 +937,29 @@ export function VoiceExpenseWorkbench({
         }
 
         populateDraftForm(json.data as DraftPayload);
-      } catch {
+      } catch (err) {
+        if (controller.signal.aborted || (err instanceof Error && err.name === "AbortError")) {
+          return;
+        }
         setStage("idle");
         setTextFallbackOpen(true);
         setErrorMsg(
           "Mất kết nối mạng khi gửi bản ghi âm. Bạn có thể thử lại hoặc nhập câu chữ dự phòng."
         );
+      } finally {
+        if (parseAbortRef.current === controller) {
+          parseAbortRef.current = null;
+        }
       }
     },
     [populateDraftForm, revokePreviewUrl]
   );
 
   const handleStartRecording = async () => {
+    if (isStartingRef.current || recorderRef.current?.state === "recording") {
+      return;
+    }
+    isStartingRef.current = true;
     setErrorMsg(null);
     setErrorCode(null);
     setNoticeMsg(null);
@@ -890,6 +969,7 @@ export function VoiceExpenseWorkbench({
     setTextFallbackOpen(false);
 
     if (!isRecordingSupported()) {
+      isStartingRef.current = false;
       setTextFallbackOpen(true);
       setErrorMsg(
         "Trình duyệt này chưa hỗ trợ ghi âm. Vui lòng dùng ô nhập câu chữ dự phòng."
@@ -937,6 +1017,16 @@ export function VoiceExpenseWorkbench({
           if (event.data && event.data.size > 0) {
             chunksRef.current.push(event.data);
           }
+        };
+
+        recorder.onerror = () => {
+          cancelledRef.current = true;
+          cleanupRecording(true);
+          setStage("idle");
+          setTextFallbackOpen(true);
+          setErrorMsg(
+            "Bộ ghi âm gặp sự cố bất thường. Vui lòng thử ghi âm lại hoặc nhập câu chữ dự phòng."
+          );
         };
 
         recorder.onstop = () => {
@@ -997,6 +1087,8 @@ export function VoiceExpenseWorkbench({
       cleanupRecording(true);
       setTextFallbackOpen(true);
       setErrorMsg(mapMicErrorToVietnamese(error));
+    } finally {
+      isStartingRef.current = false;
     }
   };
 
@@ -1046,6 +1138,12 @@ export function VoiceExpenseWorkbench({
     if (editDateStatus === "exact" && !editDate) {
       setErrorMsg(
         "Vui lòng chọn ngày giao dịch hoặc bật tùy chọn 'Chưa xác định ngày'."
+      );
+      return;
+    }
+    if (editDateStatus === "exact" && isFutureVnDate(editDate)) {
+      setErrorMsg(
+        "Không thể lưu ngày trong tương lai. Vui lòng chọn hôm nay hoặc ngày trước đó."
       );
       return;
     }
@@ -1482,6 +1580,25 @@ export function VoiceExpenseWorkbench({
           {audioQuality && (
             <AudioQualityNotices quality={audioQuality} compact />
           )}
+          {canRetryAudio && (
+            <button
+              type="button"
+              onClick={() => {
+                const last = lastAudioRef.current;
+                if (last) {
+                  void submitVoiceBlob(
+                    last.blob,
+                    last.durationMs,
+                    last.liveFallbackText
+                  );
+                }
+              }}
+              className="t-press inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-moss/40 bg-card py-2 text-xs font-semibold text-moss hover:bg-teal-50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Thử gửi lại bản ghi này
+            </button>
+          )}
         </section>
       )}
 
@@ -1514,6 +1631,13 @@ export function VoiceExpenseWorkbench({
             <p className="mt-1.5 text-xs text-teal-800/80">
               Chưa có giao dịch nào được lưu tự động.
             </p>
+            <button
+              type="button"
+              onClick={handleCancelProcessing}
+              className="mt-4 text-xs font-semibold text-ink-soft underline hover:text-ink"
+            >
+              Hủy chờ
+            </button>
           </section>
         </div>
       )}
@@ -1555,6 +1679,12 @@ export function VoiceExpenseWorkbench({
                 type="text"
                 value={editableTranscript}
                 onChange={(e) => setEditableTranscript(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    void submitTextQuery(editableTranscript, undefined, true);
+                  }
+                }}
                 className="w-full rounded-lg border border-amber-300 bg-card px-3 py-1.5 text-sm text-ink outline-none focus:border-moss"
               />
               <button
@@ -1609,6 +1739,12 @@ export function VoiceExpenseWorkbench({
                   aria-label="Sửa câu nhận dạng"
                   value={editableTranscript}
                   onChange={(e) => setEditableTranscript(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      void submitTextQuery(editableTranscript, undefined, true);
+                    }
+                  }}
                   className="w-full rounded-lg border border-line bg-paper px-2.5 py-1.5 text-sm text-ink outline-none focus:border-moss focus:bg-card"
                 />
                 <button
@@ -1772,7 +1908,11 @@ export function VoiceExpenseWorkbench({
                     onChange={(e) => {
                       const unknown = e.target.checked;
                       setEditDateStatus(unknown ? "unknown" : "exact");
-                      if (unknown) setEditDate("");
+                      if (unknown) {
+                        setEditDate("");
+                      } else if (!editDate) {
+                        setEditDate(getTodayVnDate(new Date().toISOString()));
+                      }
                     }}
                   />
                   Chưa xác định ngày
@@ -1783,6 +1923,7 @@ export function VoiceExpenseWorkbench({
                   <input
                     id="draft-date"
                     type="date"
+                    max={getTodayVnDate(new Date().toISOString())}
                     value={editDate}
                     onChange={(e) => setEditDate(e.target.value)}
                     className="field-paper px-3.5 py-2 text-sm"
@@ -1840,6 +1981,14 @@ export function VoiceExpenseWorkbench({
               {stage === "confirming" ? "Đang ghi..." : "Ghi vào sổ"}
             </button>
           </div>
+          {currentResult.meta && (
+            <p className="text-center text-[10.5px] tabular-nums text-ink-soft">
+              {currentResult.meta.sttLatencyMs !== null
+                ? `STT ${(currentResult.meta.sttLatencyMs / 1000).toFixed(1).replace(".", ",")}s · `
+                : ""}
+              AI {(currentResult.meta.llmLatencyMs / 1000).toFixed(1).replace(".", ",")}s
+            </p>
+          )}
         </section>
       )}
 
