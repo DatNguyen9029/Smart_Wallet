@@ -1,21 +1,23 @@
 import { z } from "zod";
 import {
+  matchVietnameseWordBoundary,
   resolveCategory,
   type CategoryMappingRule,
   type CategorySource,
   type ConflictCandidate,
   type WhitelistCategory,
-} from "./category-mapper";
+} from "./category-mapper.ts";
 import {
   getTodayVnDate,
   normalizeVietnameseDate,
-} from "./date-normalizer";
+} from "./date-normalizer.ts";
 import {
   detectAmbiguousMoneyInTranscript,
   getAmountWarnings,
   normalizeVietnameseMoney,
-} from "./money-normalizer";
-import { normalizeTransactionNote } from "./note-normalizer";
+} from "./money-normalizer.ts";
+import { normalizeTransactionNote } from "./note-normalizer.ts";
+import { resolvePhoneticSuggestion } from "./phonetic-restorer.ts";
 
 export const EXTRACTION_REASON_CODES = [
   "OK",
@@ -37,6 +39,8 @@ export type DraftPipelineStatus =
 
 /**
  * Lược đồ Zod đồng bộ 1-1 với prompts/extraction_v1.md (SCHEMA_VERSION = v1.0).
+ * `suggested_transcript` là optional trong Zod để tương thích ngược 100% với các fixture test 11 trường,
+ * trong khi JSON Schema gửi lên Cloudflare LLM luôn yêu cầu trả về đầy đủ (string | null).
  */
 export const rawLLMExtractionSchema = z
   .object({
@@ -51,6 +55,7 @@ export const rawLLMExtractionSchema = z
     keyword: z.string().nullable(),
     note: z.string().nullable(),
     clarification_question: z.string().nullable(),
+    suggested_transcript: z.string().nullable().optional(),
   })
   .strict();
 
@@ -67,6 +72,17 @@ export interface TransactionDraft {
   note: string;
 }
 
+export interface RawTranscriptDraftAlternative {
+  pipelineStatus: DraftPipelineStatus;
+  outcome: ExtractionOutcome;
+  reasonCode: ExtractionReasonCode;
+  draft: TransactionDraft;
+  warnings: string[];
+  mappingConflict: boolean;
+  conflictCandidates: ConflictCandidate[];
+  clarificationQuestion: string | null;
+}
+
 export interface DeterministicEvaluation {
   pipelineStatus: DraftPipelineStatus;
   outcome: ExtractionOutcome;
@@ -76,6 +92,8 @@ export interface DeterministicEvaluation {
   mappingConflict: boolean;
   conflictCandidates: ConflictCandidate[];
   clarificationQuestion: string | null;
+  suggestedTranscript: string | null;
+  rawAlternative: RawTranscriptDraftAlternative | null;
 }
 
 export interface ApplyRulesInput {
@@ -102,14 +120,21 @@ function buildEmptyDraft(note = ""): TransactionDraft {
 const PAST_OVERRIDE_PATTERNS = [
   "tháng trước",
   "tháng rồi",
+  "tháng qua",
   "tuần trước",
   "tuần rồi",
+  "tuần qua",
   "hôm qua",
+  "bữa qua",
   "hôm kia",
+  "hôm tê",
+  "bữa tê",
   "năm ngoái",
   "năm trước",
   "hôm bữa",
   "bữa trước",
+  "bữa hổm",
+  "hổm rày",
 ] as const;
 
 function isImmediatePastLeadIn(transcript: string): boolean {
@@ -118,11 +143,328 @@ function isImmediatePastLeadIn(transcript: string): boolean {
   return !PAST_OVERRIDE_PATTERNS.some((p) => clean.includes(p));
 }
 
+const LEADING_QUA_YESTERDAY_REGEX =
+  /^qua(?=\s+(?:tôi|mình|em|anh|vừa|mới|đi|ghé|ăn|uống|mua|đổ|bơm|châm|đóng|trả|gửi|gởi|gọi|đặt|nhận|lãnh|sửa|thay|khám|nạp|hớt|cắt)(?![\p{L}\p{N}]))/iu;
+
+const IMPLICIT_DATE_PHRASES = [
+  "ngày mai",
+  "ngày kia",
+  "ngày mốt",
+  "bữa mốt",
+  "tuần sau",
+  "tuần tới",
+  "tháng sau",
+  "tháng tới",
+  "tuần rồi",
+  "tuần trước",
+  "tháng trước",
+  "tháng rồi",
+  "năm ngoái",
+  "đầu tháng",
+  "giữa tháng",
+  "cuối tháng",
+  "hôm bữa",
+  "bữa trước",
+  "bữa hổm",
+  "hôm hổm",
+  "hổm rày",
+  "mấy hôm trước",
+  "hôm kia",
+  "hôm tê",
+  "bữa tê",
+  "hôm qua",
+  "bữa qua",
+  "hồi qua",
+  "hồi hôm",
+  "tối qua",
+  "sáng qua",
+  "trưa qua",
+  "chiều qua",
+  "đêm qua",
+  "hồi tối",
+  "hôm nay",
+  "bữa nay",
+  "bữa ni",
+  "hôm ni",
+  "sáng nay",
+  "trưa nay",
+  "chiều nay",
+  "tối nay",
+  "sáng ni",
+  "trưa ni",
+  "chiều ni",
+  "tối ni",
+  "hồi sáng",
+  "hồi trưa",
+  "hồi chiều",
+  "hồi nãy",
+] as const;
+
+function inferImplicitDateExpression(transcript: string): string | null {
+  const clean = transcript.trim().replace(/\s+/g, " ");
+  if (!clean) return null;
+  if (LEADING_QUA_YESTERDAY_REGEX.test(clean)) {
+    return "qua";
+  }
+  for (const phrase of IMPLICIT_DATE_PHRASES) {
+    if (matchVietnameseWordBoundary(clean, phrase)) {
+      return phrase;
+    }
+  }
+  return null;
+}
+
+/**
+ * Nhận diện câu lệnh điều khiển ứng dụng, câu hỏi truy vấn báo cáo, lời chào/thử micro hoặc dự định chưa phát sinh
+ * để bảo toàn tuyệt đối tập OOS-013..020 (ví dụ OOS-019 "Xóa giúp tôi giao dịch ăn phở hồi sáng đi").
+ */
+export function isNonTransactionMetaOrCommand(transcript: string): boolean {
+  const clean = transcript.toLowerCase().replace(/\s+/g, " ").trim();
+  if (!clean) return true;
+  if (clean.endsWith("?")) return true;
+
+  // Câu lệnh điều khiển hệ thống / CRUD / xuất báo cáo
+  if (
+    /^(?:xóa|xoá|hủy|huỷ|sửa|chỉnh sửa|cập nhật|mở|đóng|xem|hiển thị|xuất|tải|tìm|lọc|thống kê)(?![\p{L}\p{N}])/iu.test(
+      clean
+    )
+  ) {
+    return true;
+  }
+  if (
+    /(?<![\p{L}\p{N}])(?:xóa giúp|xoá giúp|mở giúp|xem báo cáo|xuất file|file csv|giao dịch giúp|lịch sử giao dịch|số dư)(?![\p{L}\p{N}])/iu.test(
+      clean
+    )
+  ) {
+    return true;
+  }
+
+  // Câu hỏi truy vấn tổng chi tiêu
+  if (
+    /(?<![\p{L}\p{N}])(?:bao nhiêu|mấy lần|tiêu hết bao nhiêu|chi hết bao nhiêu|còn lại bao nhiêu)(?![\p{L}\p{N}])/iu.test(
+      clean
+    )
+  ) {
+    return true;
+  }
+
+  // Chào hỏi, thử micro, trò chuyện thời tiết
+  if (
+    /(?<![\p{L}\p{N}])(?:xin chào|chào bạn|chào ứng dụng|alo|a lô|thử micro|thử mic|test mic|nghe rõ không|thời tiết)(?![\p{L}\p{N}])/iu.test(
+      clean
+    )
+  ) {
+    return true;
+  }
+
+  // Kế hoạch / dự định chưa xảy ra
+  if (
+    /(?<![\p{L}\p{N}])(?:định đi|dự định|tính đi|sắp đi|ước gì)(?![\p{L}\p{N}])/iu.test(
+      clean
+    )
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+function looksLikeMultipleTransactions(transcript: string): boolean {
+  return /(?:\s+rồi\s+(?:trưa|chiều|tối|đi|mua|ăn|uống|đóng)|\s+và\s+(?:mua|đặt|đóng|nhận|ăn|uống)\s+|\s+kèm\s+mua\s+|\s+xong\s+đi\s+|,\s*(?:trưa|chiều|tối|gửi xe|ăn\s|uống\s|mua\s))/iu.test(
+    transcript
+  );
+}
+
+const EXPENSE_ACTION_LEAD_REGEX =
+  /(?<![\p{L}\p{N}])(?:ăn|uống|mua|đổ|bơm|châm|đóng tiền|trả tiền|nạp tiền|nạp thẻ|gửi xe|gởi xe|thay nhớt|sửa xe|cắt tóc|hớt tóc|thuê phòng|thuê trọ)(?![\p{L}\p{N}])/iu;
+
+const INCOME_ACTION_LEAD_REGEX =
+  /(?<![\p{L}\p{N}])(?:nhận lương|lãnh lương|được thưởng|nhận thưởng|hoàn tiền|trả nợ cho tôi|bán lại)(?![\p{L}\p{N}])/iu;
+
+function inferRescueTransactionType(
+  transcript: string,
+  allowedCategories: WhitelistCategory[],
+  mappings: CategoryMappingRule[]
+): "expense" | "income" | null {
+  if (
+    isNonTransactionMetaOrCommand(transcript) ||
+    looksLikeMultipleTransactions(transcript)
+  ) {
+    return null;
+  }
+
+  const catMap = new Map(allowedCategories.map((c) => [c.id, c]));
+  let matchedExpense = false;
+  let matchedIncome = false;
+
+  for (const rule of mappings) {
+    const cat = catMap.get(rule.categoryId);
+    if (!cat) continue;
+    if (matchVietnameseWordBoundary(transcript, rule.pattern)) {
+      if (cat.type === "income") matchedIncome = true;
+      else matchedExpense = true;
+    }
+  }
+
+  if (INCOME_ACTION_LEAD_REGEX.test(transcript)) {
+    return "income";
+  }
+  if (matchedExpense || EXPENSE_ACTION_LEAD_REGEX.test(transcript)) {
+    return "expense";
+  }
+  if (matchedIncome) {
+    return "income";
+  }
+  return null;
+}
+
+const LEADING_TIME_PREFIX_REGEX =
+  /^(?:hôm nay|bữa nay|bữa ni|hôm ni|sáng nay|trưa nay|chiều nay|tối nay|sáng ni|trưa ni|chiều ni|tối ni|hôm qua|bữa qua|sáng qua|trưa qua|chiều qua|tối qua|qua|hồi sáng|hồi trưa|hồi chiều|hồi tối|hồi nãy|vừa mới|mới|vừa)\s+(?:tôi\s+|mình\s+|em\s+)?/iu;
+
+function buildFallbackNoteFromTranscript(transcript: string): string {
+  const cleaned = transcript
+    .trim()
+    .replace(/[.,;:!?]+$/g, "")
+    .replace(/\s+/g, " ");
+  if (!cleaned || cleaned.length > 90) return "";
+  const stripped = cleaned.replace(LEADING_TIME_PREFIX_REGEX, "").trim();
+  const base = stripped || cleaned;
+  return normalizeTransactionNote(base);
+}
+
+/**
+ * Dựng nhanh bản nháp đối chứng trên câu transcript thô nguyên bản (< 0.5ms, 0 LLM call)
+ * để thanh "Ý bạn là: ..." trên UI có thể chuyển qua lại 0ms giữa bản đã khôi phục và bản gốc.
+ */
+function buildRawTranscriptAlternative(params: {
+  rawTranscript: string;
+  rawExtraction: RawLLMExtraction;
+  capturedAt: string;
+  allowedCategories: WhitelistCategory[];
+  mappings: CategoryMappingRule[];
+}): RawTranscriptDraftAlternative {
+  const {
+    rawTranscript,
+    rawExtraction,
+    capturedAt,
+    allowedCategories,
+    mappings,
+  } = params;
+
+  const warnings: string[] = [];
+  const ambig = detectAmbiguousMoneyInTranscript(rawTranscript);
+  // Chỉ giữ số tiền nếu cụm amount_raw thực sự xuất hiện nguyên văn trong rawTranscript
+  const rawContainsAmountPhrase =
+    Boolean(rawExtraction.amount_raw?.trim()) &&
+    rawTranscript
+      .toLowerCase()
+      .includes(rawExtraction.amount_raw!.trim().toLowerCase());
+  const moneyRes = rawContainsAmountPhrase
+    ? normalizeVietnameseMoney(rawExtraction.amount_raw, rawTranscript)
+    : { status: "empty" as const };
+
+  let amountVnd: number | null = null;
+  let forcedReason: ExtractionReasonCode | null = null;
+  let forcedQuestion: string | null = null;
+
+  if (ambig && ambig.status === "clarify") {
+    forcedReason = ambig.reasonCode;
+    forcedQuestion = ambig.message;
+  } else if (moneyRes.status === "clarify") {
+    forcedReason = moneyRes.reasonCode;
+    forcedQuestion = moneyRes.message;
+  } else if (moneyRes.status === "ok") {
+    amountVnd = moneyRes.amountVnd;
+    warnings.push(...moneyRes.warnings);
+  }
+
+  const implicitDate = inferImplicitDateExpression(rawTranscript);
+  const dateResult = normalizeVietnameseDate(implicitDate, capturedAt);
+  let transactionDate: string | null = null;
+  let dateStatus: "exact" | "unknown" = "exact";
+
+  if (dateResult.status === "future_blocked") {
+    warnings.push("FUTURE_DATE_BLOCKED");
+    if (!forcedReason) {
+      forcedReason = "AMBIGUOUS_DATE";
+      forcedQuestion = dateResult.message;
+    }
+    dateStatus = "unknown";
+  } else {
+    transactionDate = dateResult.transactionDate;
+    dateStatus = dateResult.dateStatus;
+    warnings.push(...dateResult.warnings);
+    if (dateStatus === "unknown" && isImmediatePastLeadIn(rawTranscript)) {
+      transactionDate = getTodayVnDate(capturedAt);
+      dateStatus = "exact";
+      const idx = warnings.indexOf("DATE_UNKNOWN");
+      if (idx !== -1) warnings.splice(idx, 1);
+    }
+  }
+
+  const txType =
+    rawExtraction.transaction_type ??
+    inferRescueTransactionType(rawTranscript, allowedCategories, mappings) ??
+    "expense";
+
+  const rawNote = buildFallbackNoteFromTranscript(rawTranscript);
+  const resolved = resolveCategory({
+    transcript: rawTranscript,
+    merchant: null,
+    keyword: null,
+    note: rawNote,
+    llmCategoryName: null,
+    transactionType: txType,
+    allowedCategories,
+    mappings,
+  });
+
+  if (resolved.mappingConflict) {
+    warnings.push("MAPPING_CONFLICT");
+  }
+
+  let outcome: ExtractionOutcome = "extract";
+  let reasonCode: ExtractionReasonCode = "OK";
+  let clarificationQuestion: string | null = null;
+
+  if (forcedReason) {
+    outcome = "clarify";
+    reasonCode = forcedReason;
+    clarificationQuestion = forcedQuestion;
+  } else if (amountVnd === null) {
+    outcome = "clarify";
+    reasonCode = "MISSING_AMOUNT";
+    clarificationQuestion = "Số tiền của giao dịch này là bao nhiêu (đ)?";
+  }
+
+  return {
+    pipelineStatus:
+      outcome === "clarify" ? "needs_clarification" : "ready_for_review",
+    outcome,
+    reasonCode,
+    draft: {
+      transactionType: txType,
+      amountVnd,
+      categoryId: resolved.categoryId,
+      categoryName: resolved.categoryName,
+      categorySource: resolved.categorySource,
+      transactionDate,
+      dateStatus,
+      note: rawNote,
+    },
+    warnings: Array.from(new Set(warnings)),
+    mappingConflict: resolved.mappingConflict,
+    conflictCandidates: resolved.conflictCandidates,
+    clarificationQuestion,
+  };
+}
+
 /**
  * Áp dụng toàn bộ quy tắc nghiệp vụ xác định sau khi Zod xác thực JSON của LLM (B3 pipeline).
  * - Không bao giờ tự đoán số tiền khi mơ hồ hoặc từ lóng trùng đơn vị vật lý.
  * - Chuẩn hóa ngày theo giờ Việt Nam (`Asia/Ho_Chi_Minh`) và chặn ngày tương lai.
- * - Áp dụng mapping `merchant > keyword` và gắn cờ xung đột.
+ * - Áp dụng mapping `merchant > keyword`, phát hiện xung đột liên tầng và gắn cờ xung đột.
+ * - Khôi phục âm vị/thanh điệu có kiểm chứng ("Ý bạn là: ...") kèm bản đối chứng `rawAlternative` 0ms.
  */
 export function applyDeterministicRules(
   input: ApplyRulesInput
@@ -130,14 +472,45 @@ export function applyDeterministicRules(
   const { raw, transcript, capturedAt, allowedCategories, mappings } = input;
   const warnings: string[] = [];
 
+  const suggestedTranscript = resolvePhoneticSuggestion(
+    transcript,
+    raw.suggested_transcript
+  );
+  const effectiveTranscript = suggestedTranscript ?? transcript;
+
+  const rawAlternative = suggestedTranscript
+    ? buildRawTranscriptAlternative({
+        rawTranscript: transcript,
+        rawExtraction: raw,
+        capturedAt,
+        allowedCategories,
+        mappings,
+      })
+    : null;
+
   // 1. Trường hợp bị từ chối ngoài phạm vi (nhiều giao dịch / không phải giao dịch).
   // Nếu LLM tự mâu thuẫn (outcome=reject nhưng reason_code thuộc nhóm cần hỏi làm rõ)
-  // thì để rơi xuống nhánh clarify xác định phía dưới thay vì chặn cụt.
+  // HOẶC câu ngắn thiếu tiền nhưng có tín hiệu giao dịch đơn rõ ràng ("Đổ xăng", "Ăn phở", DEV-045)
+  // và KHÔNG phải câu lệnh hệ thống / câu hỏi / dự định (bảo toàn 20/20 OOS) -> chuyển sang nhánh clarify.
   const isClarifyReasonOnReject =
     raw.reason_code === "MISSING_AMOUNT" ||
     raw.reason_code === "MISSING_TYPE" ||
     raw.reason_code === "AMBIGUOUS_SLANG";
-  if (raw.outcome === "reject" && !isClarifyReasonOnReject) {
+
+  const rescuedTxType =
+    raw.outcome === "reject" && raw.reason_code !== "MULTIPLE_TRANSACTIONS"
+      ? inferRescueTransactionType(
+          effectiveTranscript,
+          allowedCategories,
+          mappings
+        )
+      : null;
+
+  if (
+    raw.outcome === "reject" &&
+    !isClarifyReasonOnReject &&
+    rescuedTxType === null
+  ) {
     return {
       pipelineStatus: "rejected",
       outcome: "reject",
@@ -148,15 +521,20 @@ export function applyDeterministicRules(
       mappingConflict: false,
       conflictCandidates: [],
       clarificationQuestion: null,
+      suggestedTranscript,
+      rawAlternative,
     };
   }
 
   // 2. Chuẩn hóa số tiền xác định (kiểm tra trước để bắt trường hợp LLM lỡ đoán "2 lít xăng" = 200k)
-  const moneyFromRaw = normalizeVietnameseMoney(raw.amount_raw, transcript);
+  const moneyFromRaw = normalizeVietnameseMoney(
+    raw.amount_raw,
+    effectiveTranscript
+  );
   const transcriptAmbiguity =
     moneyFromRaw.status === "clarify"
       ? moneyFromRaw
-      : detectAmbiguousMoneyInTranscript(transcript);
+      : detectAmbiguousMoneyInTranscript(effectiveTranscript);
 
   let amountVnd: number | null = null;
   let forcedReason: ExtractionReasonCode | null = null;
@@ -168,13 +546,21 @@ export function applyDeterministicRules(
   } else if (moneyFromRaw.status === "ok") {
     amountVnd = moneyFromRaw.amountVnd;
     warnings.push(...moneyFromRaw.warnings);
-  } else if (raw.amount_vnd !== null && Number.isInteger(raw.amount_vnd) && raw.amount_vnd > 0) {
+  } else if (
+    raw.amount_vnd !== null &&
+    Number.isInteger(raw.amount_vnd) &&
+    raw.amount_vnd > 0
+  ) {
     amountVnd = raw.amount_vnd;
     warnings.push(...getAmountWarnings(raw.amount_vnd));
   }
 
   // 3. Chuẩn hóa thời gian xác định phía server (INV-03)
-  const dateResult = normalizeVietnameseDate(raw.date_expression, capturedAt);
+  const effectiveDateExpr =
+    raw.date_expression && raw.date_expression.trim()
+      ? raw.date_expression
+      : inferImplicitDateExpression(effectiveTranscript);
+  const dateResult = normalizeVietnameseDate(effectiveDateExpr, capturedAt);
   let transactionDate: string | null = null;
   let dateStatus: "exact" | "unknown" = "exact";
 
@@ -190,7 +576,10 @@ export function applyDeterministicRules(
     transactionDate = dateResult.transactionDate;
     dateStatus = dateResult.dateStatus;
     warnings.push(...dateResult.warnings);
-    if (dateStatus === "unknown" && isImmediatePastLeadIn(transcript)) {
+    if (
+      dateStatus === "unknown" &&
+      isImmediatePastLeadIn(effectiveTranscript)
+    ) {
       transactionDate = getTodayVnDate(capturedAt);
       dateStatus = "exact";
       const idx = warnings.indexOf("DATE_UNKNOWN");
@@ -198,8 +587,12 @@ export function applyDeterministicRules(
     }
   }
 
-  // 4. Phân loại danh mục & kiểm tra xung đột mapping (D-10)
-  const txType = raw.transaction_type;
+  // 4. Chuẩn hóa ghi chú trước rồi phân loại danh mục & kiểm tra xung đột mapping (D-10)
+  const txType = raw.transaction_type ?? rescuedTxType;
+  const primaryNote = normalizeTransactionNote(raw.note ?? "");
+  const safeNote =
+    primaryNote || buildFallbackNoteFromTranscript(effectiveTranscript);
+
   let categoryId: string | null = null;
   let categoryName: string | null = null;
   let categorySource: CategorySource | null = null;
@@ -208,9 +601,10 @@ export function applyDeterministicRules(
 
   if (txType) {
     const resolved = resolveCategory({
-      transcript,
+      transcript: effectiveTranscript,
       merchant: raw.merchant,
       keyword: raw.keyword,
+      note: safeNote,
       llmCategoryName: raw.category_name,
       transactionType: txType,
       allowedCategories,
@@ -226,14 +620,13 @@ export function applyDeterministicRules(
     }
   }
 
-  const safeNote = normalizeTransactionNote(raw.note ?? "");
-
   // 5. Quyết định trạng thái cuối cùng (ready_for_review vs needs_clarification)
   const missingType = txType === null;
   const missingAmount = amountVnd === null;
 
   let finalReason: ExtractionReasonCode = raw.reason_code;
-  let finalOutcome: ExtractionOutcome = raw.outcome;
+  let finalOutcome: ExtractionOutcome =
+    raw.outcome === "reject" ? "clarify" : raw.outcome;
   let clarificationQuestion: string | null = raw.clarification_question;
 
   if (forcedReason) {
@@ -276,9 +669,8 @@ export function applyDeterministicRules(
     finalOutcome = "extract";
     finalReason = "OK";
     clarificationQuestion = null;
-  } else if (raw.outcome === "clarify") {
-    finalOutcome = "clarify";
-    if (finalReason === "OK") {
+  } else if (finalOutcome === "clarify") {
+    if (finalReason === "OK" || finalReason === "NOT_A_TRANSACTION") {
       finalReason = "UNINTELLIGIBLE";
     }
     clarificationQuestion =
@@ -311,5 +703,7 @@ export function applyDeterministicRules(
     mappingConflict,
     conflictCandidates,
     clarificationQuestion,
+    suggestedTranscript,
+    rawAlternative,
   };
 }

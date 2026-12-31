@@ -147,4 +147,67 @@ describe("date-normalizer (INV-03, Asia/Ho_Chi_Minh)", () => {
       });
     }
   });
+
+  it("hỗ trợ đầy đủ phương ngữ thời gian Bắc - Trung - Nam ('bữa ni', 'hôm tê', 'bữa qua', 'qua', 'hồi tối', 'bữa hổm', 'ngày mốt')", () => {
+    // 2026-12-26T03:00:00Z == 10:00 sáng giờ VN
+    const morningVn = "2026-12-26T03:00:00.000Z";
+    // 2026-12-26T14:00:00Z == 21:00 tối giờ VN
+    const nightVn = "2026-12-26T14:00:00.000Z";
+
+    for (const expr of ["bữa ni", "hôm ni", "sáng ni", "bữa nay"]) {
+      expect(normalizeVietnameseDate(expr, morningVn), `expr="${expr}"`).toEqual({
+        status: "ok",
+        transactionDate: "2026-12-26",
+        dateStatus: "exact",
+        warnings: [],
+      });
+    }
+
+    for (const expr of ["bữa qua", "hồi qua", "hồi hôm", "qua"]) {
+      expect(normalizeVietnameseDate(expr, morningVn), `expr="${expr}"`).toEqual({
+        status: "ok",
+        transactionDate: "2026-12-25",
+        dateStatus: "exact",
+        warnings: [],
+      });
+    }
+
+    for (const expr of ["hôm tê", "bữa tê"]) {
+      expect(normalizeVietnameseDate(expr, morningVn), `expr="${expr}"`).toEqual({
+        status: "ok",
+        transactionDate: "2026-12-24",
+        dateStatus: "exact",
+        warnings: [],
+      });
+    }
+
+    // "hồi tối" nói lúc 10h sáng -> tối hôm qua (T-1); nói lúc 21h tối -> tối hôm nay (T)
+    expect(normalizeVietnameseDate("hồi tối", morningVn)).toEqual({
+      status: "ok",
+      transactionDate: "2026-12-25",
+      dateStatus: "exact",
+      warnings: [],
+    });
+    expect(normalizeVietnameseDate("hồi tối", nightVn)).toEqual({
+      status: "ok",
+      transactionDate: "2026-12-26",
+      dateStatus: "exact",
+      warnings: [],
+    });
+
+    for (const expr of ["bữa hổm", "hổm rày"]) {
+      expect(normalizeVietnameseDate(expr, morningVn), `expr="${expr}"`).toEqual({
+        status: "ok",
+        transactionDate: null,
+        dateStatus: "unknown",
+        warnings: ["DATE_UNKNOWN"],
+      });
+    }
+
+    for (const expr of ["ngày mốt", "bữa mốt"]) {
+      expect(normalizeVietnameseDate(expr, morningVn).status, `expr="${expr}"`).toBe(
+        "future_blocked"
+      );
+    }
+  });
 });

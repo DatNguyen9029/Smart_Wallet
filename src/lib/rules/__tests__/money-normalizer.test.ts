@@ -98,4 +98,52 @@ describe("money-normalizer (INV-02, LEXICON_VERSION v1.0)", () => {
       expect(high.warnings).toContain(AMOUNT_RANGE_WARNING);
     }
   });
+
+  it("hỗ trợ phương ngữ Bắc - Trung - Nam ('ca', 'bạc', 'chục', 'chục rưỡi', 'hăm') và biến thể phát âm L2", () => {
+    const regionalCases: Array<[string, string, number]> = [
+      ["45 ca", "Đi làm về uống trà sữa 45 ca", 45000],
+      ["năm mươi ca", "Đổ xăng năm mươi ca", 50000],
+      ["năm chục bạc", "Hớt tóc hết năm chục bạc", 50000],
+      ["hai trăm bạc", "Mua áo hết hai trăm bạc", 200000],
+      ["50 ngàn bạc", "Ăn bún bò 50 ngàn bạc", 50000],
+      ["chục ngàn", "Gởi xe chục ngàn", 10000],
+      ["chục rưỡi", "Mua xôi sáng chục rưỡi", 15000],
+      ["hai chục rưỡi", "Ăn bánh mì hai chục rưỡi", 25000],
+      ["bốn chục", "Ăn phở hết bốn chục", 40000],
+      ["hăm lăm ngàn", "Uống bạc xỉu hăm lăm ngàn", 25000],
+      ["hăm mốt ngàn", "Mua rau hăm mốt ngàn", 21000],
+      ["hai mưới nghìn", "Qua ăn cơm sườn hết hai mưới nghìn", 20000],
+      ["hai chăm nghìn", "Mua thuốc hai chăm nghìn", 200000],
+      ["ba chiệu rưởi", "Đóng tiền trọ ba chiệu rưởi", 3500000],
+    ];
+
+    for (const [amountRaw, transcript, expected] of regionalCases) {
+      const res = normalizeVietnameseMoney(amountRaw, transcript);
+      expect(res.status, `amountRaw="${amountRaw}"`).toBe("ok");
+      if (res.status === "ok") {
+        expect(res.amountVnd, `amountRaw="${amountRaw}"`).toBe(expected);
+      }
+    }
+  });
+
+  it("giữ chặt tính mơ hồ cho 'cỡ/tầm/khoảng' (INV-02), 'một chục trứng' và '2 ca nước'", () => {
+    for (const [raw, text] of [
+      ["tầm 50k", "Đổ xăng tầm 50k"],
+      ["khoảng hai trăm ngàn", "Mua giày khoảng hai trăm ngàn"],
+      ["cỡ 3 xị", "Đi nhậu cỡ 3 xị"],
+      ["2 ca", "Mua 2 ca nước mía mang về"],
+    ] as const) {
+      const res = normalizeVietnameseMoney(raw, text);
+      expect(res.status, `text="${text}"`).toBe("clarify");
+      if (res.status === "clarify") {
+        expect(res.reasonCode).toBe("AMBIGUOUS_SLANG");
+      }
+    }
+
+    const eggs = normalizeVietnameseMoney("một chục", "Mua một chục trứng gà ngoài chợ");
+    expect(eggs.status).toBe("clarify");
+    if (eggs.status === "clarify") {
+      expect(eggs.reasonCode).toBe("MISSING_AMOUNT");
+    }
+  });
 });
