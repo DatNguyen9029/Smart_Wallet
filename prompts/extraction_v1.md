@@ -1,4 +1,4 @@
-# Prompt Trích Xuất Giao Dịch Tiếng Việt (`PROMPT_VERSION = v1.0`, `SCHEMA_VERSION = v1.0`)
+# Prompt Trích Xuất Giao Dịch Tiếng Việt (`PROMPT_VERSION = v1.1`, `SCHEMA_VERSION = v1.1`)
 
 > **Mục đích:** Định nghĩa thống nhất System Prompt, User Prompt, JSON Schema đầu ra, Prompt thử lại khi lỗi lược đồ (tối đa 1 lần) và các biến thể Ablation (`B1`, `B2`, `B3`) cho tầng `ExtractionProvider` trên **Cloudflare Workers AI Free** (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`).  
 > **Nguyên tắc bất biến:** LLM **không** tự quy đổi ngày tương đối thành ngày dương lịch tuyệt đối (`INV-03`); mọi đầu ra JSON bắt buộc qua kiểm tra `Zod` và tầng quy tắc xác định ở server (`SPEC.md` mục 4.4); gợi ý khôi phục âm vị `suggested_transcript` chỉ kích hoạt trên lỗi âm vị/thanh điệu STT vô nghĩa (bảo toàn phương ngữ Bắc - Trung - Nam hợp lệ và chặn tuyệt đối ảo giác bịa số tiền `INV-02`).
@@ -33,9 +33,9 @@ Câu transcript tiếng Việt cần trích xuất:
 
 ---
 
-## 3. JSON Schema (`SCHEMA_VERSION = v1.0`, 12 trường bắt buộc)
+## 3. JSON Schema (`SCHEMA_VERSION = v1.1`, 12 trường bắt buộc)
 
-Dùng truyền vào `response_format` (`json_schema`, `max_tokens = 256`, `temperature = 0`) và đồng bộ 1-1 với bộ kiểm tra `Zod` ở backend (`suggested_transcript` là optional trong Zod để tương thích ngược với các fixture 11 trường):
+Dùng truyền vào `response_format` (`json_schema`, `max_tokens = 220`, `temperature = 0`) và đồng bộ 1-1 với bộ kiểm tra `Zod` ở backend (`suggested_transcript` là optional trong Zod để tương thích ngược với các fixture 11 trường):
 
 ```json
 {
@@ -142,7 +142,7 @@ Hãy sửa và trả về DUY NHẤT một đối tượng JSON hợp lệ đáp
 
 ## 6. Quy định các biến thể cho Thí nghiệm Ablation (Gate 5)
 
-Để đảm bảo so sánh công bằng trên cùng model Cloudflare và cùng tham số (`temperature = 0`, `max_tokens = 256`), thí nghiệm ablation dùng 4 cấu hình cố định:
+Để đảm bảo so sánh công bằng trên cùng model Cloudflare và cùng tham số (`temperature = 0`, `max_tokens = 220`), thí nghiệm ablation dùng 4 cấu hình cố định:
 
 - **`B0` (Rule/Regex thuần, không LLM):** Chỉ dùng bộ biểu thức chính quy và từ khóa cứng trên transcript.
 - **`B1` (LLM văn bản tự do):** Gọi cùng LLM với prompt ngắn gọn yêu cầu trích xuất JSON giao dịch không kèm `response_format` JSON Schema, không Zod, không quy tắc chuẩn hóa, không mapping.

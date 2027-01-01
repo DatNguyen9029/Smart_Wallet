@@ -1,7 +1,7 @@
 # TEST_PLAN.md — Kế hoạch Kiểm thử Hệ thống & Giao thức Đánh giá AI
 
 > **Tên đề tài:** Xây dựng ứng dụng PWA quản lý chi tiêu cá nhân tích hợp AI nhận dạng giọng nói và trích xuất thông tin giao dịch tiếng Việt  
-> **Đồng bộ với:** `AGENTS.md`, `DECISION_REGISTER.md`, `SPEC.md`, `IMPLEMENTATION_ROADMAP.md` (Cập nhật tiến độ: **01/01/2027** — `INV-11` PASS: 27/27 test files, 130/130 unit tests, 27/27 `§2`, 0 lỗi `lint`/`typecheck`/`build`)  
+> **Đồng bộ với:** `AGENTS.md`, `DECISION_REGISTER.md`, `SPEC.md`, `IMPLEMENTATION_ROADMAP.md` (Cập nhật tiến độ: **01/01/2027** — `INV-11` PASS: 27/27 test files, 131/131 unit tests, 27/27 `§2`, 0 lỗi `lint`/`typecheck`/`build`)  
 > **Nguyên tắc:** Không báo cáo *Pass* khi chưa chạy thực tế; không loại mẫu lỗi kỹ thuật khỏi bảng kết quả chính; mọi hạn chế phần cứng (đặc biệt thiết bị iPhone thật) phải ghi nhận trung thực.
 
 ---
@@ -62,7 +62,7 @@ Trước khi kết luận xong bất kỳ task hoặc phase mã nguồn nào, l�
 - [x] Phân tích chất lượng bản ghi phía client: phát hiện quá nhỏ, nền ồn cao so với giọng (`isTooNoisy`), bão hòa biên độ (`isClipped`); bỏ khuếch đại khi quá ồn; không kết luận khi không giải mã được audio. *(PASS — `audio-processor.test.ts`. Chưa kiểm thử trên thiết bị thật trong môi trường ồn.)*
 - [x] Đọc thời lượng thật phía server từ container MP4 (`mvhd`/`mehd`), OGG (granule Opus/Vorbis), WebM (`Info/Duration`; nếu thiếu thì quét `Cluster/Timecode/SimpleBlock` + `BlockGroup/BlockDuration` để ước lượng theo block cuối, chịu được Segment/Cluster kích thước vô hạn); ưu tiên thời lượng server thay vì `client_duration_ms`, chỉ fallback client khi không đọc được metadata/block. *(PASS — `audio-duration.test.ts`; `src/app/api/ai/parse-voice/__tests__/route.test.ts` kiểm tích hợp Route Handler: WebM thiếu `Duration` ước lượng 80 ms khai 3000 ms bị từ chối `400 AUDIO_DURATION_INVALID` và không gọi AI; WebM ước lượng 3,5 s khai 500 ms được chấp nhận, chuyển `audio/webm` vào pipeline.)*
 
-*(Bộ test hiện hành cập nhật 01/01/2027: **27/27** ca `§2` PASS; gồm `phonetic-restorer.test.ts` (5 tests cho `"Ý bạn là: ..."`, bảo toàn phương ngữ Bắc - Trung - Nam & Hallucination Guard `INV-02`), `cloudflare-providers.test.ts` (7 tests), `pipeline-rules.test.ts` (11 tests), `category-mapper.test.ts` (7 tests cho xăng dầu/`xăng đan` & xung đột liên tầng), `money-normalizer.test.ts` (7 tests), `date-normalizer.test.ts` (7 tests), `audio-processor.test.ts` (9 tests cho khử DC & cắt im lặng `[850ms, 9950ms]`), `live-speech-preview.test.ts` (5 tests tắt SpeechRecognition trên mobile), `audio-duration.test.ts` (9 tests), `src/app/api/ai/parse-voice/__tests__/route.test.ts` (4 tests); tổng cộng `npm run test` đạt `27/27` test files, `130/130` tests PASS.)*
+*(Bộ test hiện hành cập nhật 01/01/2027: **27/27** ca `§2` PASS; gồm `phonetic-restorer.test.ts` (5 tests cho `"Ý bạn là: ..."`, bảo toàn phương ngữ Bắc - Trung - Nam & Hallucination Guard `INV-02`), `cloudflare-providers.test.ts` (7 tests), `pipeline-rules.test.ts` (11 tests), `category-mapper.test.ts` (7 tests cho xăng dầu/`xăng đan` & xung đột liên tầng), `money-normalizer.test.ts` (7 tests), `date-normalizer.test.ts` (7 tests), `audio-processor.test.ts` (10 tests cho khử DC, khuếch đại có trần `isTooNoisy && peak < 0.25` & cắt im lặng `[850ms, 9950ms]`), `live-speech-preview.test.ts` (5 tests tắt SpeechRecognition trên mobile), `audio-duration.test.ts` (9 tests), `src/app/api/ai/parse-voice/__tests__/route.test.ts` (4 tests); tổng cộng `npm run test` đạt `27/27` test files, `131/131` tests PASS.)*
 
 ---
 

@@ -861,7 +861,7 @@ def build_deck():
         caption="Hình 4.3: Quy trình kiểm thử 4 tầng (tham chiếu Hình 4.2 hạ tầng 0 VNĐ)",
     )
     metrics = [
-        ("130 / 130", "Unit & Integration Tests\n(27 files, Vitest PASS, 0 lỗi lint/TS/build)", PRIMARY),
+        ("131 / 131", "Unit & Integration Tests\n(27 files, Vitest PASS, 0 lỗi lint/TS/build)", PRIMARY),
         ("19 / 19", "Bảo mật RLS & Storage\n(SEC-01..SEC-07, 0 secret ở .next/static)", PRIMARY_LIGHT),
         ("16 / 16", "Kiểm thử API E2E\n(401, 403, idempotency 201/200, CSV BOM)", PRIMARY),
         ("< 3,5 s p95", "Độ trễ LLM B3 sau tối ưu\n(Dev p50 2,63 s / p95 3,44 s; OOS p95 2,87 s)", ACCENT),
@@ -1041,7 +1041,7 @@ def build_deck():
             [
                 "Hoàn thiện PWA Ví Thông Minh live (https://smart-wallet-td.vercel.app), ngân sách 0 VNĐ/tháng không thẻ.",
                 "Pipeline AI 2 tầng < 5s, 250 mapping mặc định, phương ngữ 3 miền & khôi phục âm vị “Ý bạn là: ...” 0ms.",
-                "Vượt 130/130 unit test (27 files), 19/19 RLS, 16/16 E2E; Android #1 & PC Admin PASS.",
+                "Vượt 131/131 unit test (27 files), 19/19 RLS, 16/16 E2E; Android #1 & PC Admin PASS.",
                 "Sơ bộ B3: Dev-50 đạt 50/50 (44a + 6b, p95 3,44 s), Edge-50 đạt 49/50 (98%), OOS-20 đạt 20/20.",
             ],
         ),
