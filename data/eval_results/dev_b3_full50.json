@@ -5,26 +5,26 @@
     "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
     "reference_captured_at": "2026-12-26T05:00:00.000Z",
     "seed_categories_count": 12,
-    "seed_mappings_count": 114,
+    "seed_mappings_count": 250,
     "n": 50,
-    "a_correct": 41,
-    "a_correct_without_date": 42,
-    "b_safe_clarify_reject": 5,
-    "c_wrong_extract": 4,
+    "a_correct": 44,
+    "a_correct_without_date": 44,
+    "b_safe_clarify_reject": 6,
+    "c_wrong_extract": 0,
     "d_tech_error": 0,
     "amount_exact_match": "44/44",
-    "date_exact_match": "43/44",
-    "category_exact_match": "43/44",
+    "date_exact_match": "44/44",
+    "category_exact_match": "44/44",
     "type_macro_f1": 1,
-    "category_macro_f1": 0.9825,
+    "category_macro_f1": 1,
     "clarify_truth_count": 6,
-    "safe_clarification_count": 5,
-    "safe_clarification_rate": 0.8333,
+    "safe_clarification_count": 6,
+    "safe_clarification_rate": 1,
     "false_extraction_count": 0,
-    "false_clarification_count": 1,
-    "latency_p50_ms": 2719,
-    "latency_p95_ms": 7270,
-    "timestamp": "2026-12-26T06:09:02.509Z"
+    "false_clarification_count": 0,
+    "latency_p50_ms": 2625,
+    "latency_p95_ms": 3442,
+    "timestamp": "2027-01-01T01:41:19.466Z"
   },
   "details": [
     {
@@ -43,7 +43,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2820
+      "latencyMs": 2490
     },
     {
       "id": "DEV-002",
@@ -61,7 +61,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2508
+      "latencyMs": 2375
     },
     {
       "id": "DEV-003",
@@ -79,7 +79,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 9690
+      "latencyMs": 3440
     },
     {
       "id": "DEV-004",
@@ -97,7 +97,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 7515
+      "latencyMs": 2938
     },
     {
       "id": "DEV-005",
@@ -115,7 +115,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 3961
+      "latencyMs": 2638
     },
     {
       "id": "DEV-006",
@@ -133,7 +133,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2728
+      "latencyMs": 2617
     },
     {
       "id": "DEV-007",
@@ -151,7 +151,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 3151
+      "latencyMs": 2606
     },
     {
       "id": "DEV-008",
@@ -169,7 +169,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2379
+      "latencyMs": 2819
     },
     {
       "id": "DEV-009",
@@ -187,7 +187,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2700
+      "latencyMs": 3311
     },
     {
       "id": "DEV-010",
@@ -205,7 +205,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 5503
+      "latencyMs": 2395
     },
     {
       "id": "DEV-011",
@@ -223,7 +223,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2262
+      "latencyMs": 2288
     },
     {
       "id": "DEV-012",
@@ -241,7 +241,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2454
+      "latencyMs": 2521
     },
     {
       "id": "DEV-013",
@@ -259,7 +259,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2454
+      "latencyMs": 2929
     },
     {
       "id": "DEV-014",
@@ -277,7 +277,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 7270
+      "latencyMs": 3216
     },
     {
       "id": "DEV-015",
@@ -295,7 +295,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2939
+      "latencyMs": 2330
     },
     {
       "id": "DEV-016",
@@ -313,7 +313,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 5800
+      "latencyMs": 2700
     },
     {
       "id": "DEV-017",
@@ -331,7 +331,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2696
+      "latencyMs": 2793
     },
     {
       "id": "DEV-018",
@@ -349,7 +349,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2679
+      "latencyMs": 2509
     },
     {
       "id": "DEV-019",
@@ -367,7 +367,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2342
+      "latencyMs": 3442
     },
     {
       "id": "DEV-020",
@@ -385,7 +385,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2551
+      "latencyMs": 2277
     },
     {
       "id": "DEV-021",
@@ -403,7 +403,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 4021
+      "latencyMs": 2454
     },
     {
       "id": "DEV-022",
@@ -421,7 +421,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2614
+      "latencyMs": 3046
     },
     {
       "id": "DEV-023",
@@ -435,11 +435,11 @@
       "predCategory": "Hóa đơn & Tiện ích",
       "expectedDate": "2026-12-26",
       "expectedDateStatus": "exact",
-      "predDate": null,
-      "predDateStatus": "unknown",
-      "dateMatched": false,
-      "group": "c_wrong_extract",
-      "latencyMs": 4955
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
+      "dateMatched": true,
+      "group": "a_correct",
+      "latencyMs": 3011
     },
     {
       "id": "DEV-024",
@@ -457,7 +457,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2663
+      "latencyMs": 2359
     },
     {
       "id": "DEV-025",
@@ -475,7 +475,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 3426
+      "latencyMs": 2621
     },
     {
       "id": "DEV-026",
@@ -493,7 +493,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2748
+      "latencyMs": 2626
     },
     {
       "id": "DEV-027",
@@ -511,7 +511,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2154
+      "latencyMs": 3149
     },
     {
       "id": "DEV-028",
@@ -529,7 +529,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2861
+      "latencyMs": 2257
     },
     {
       "id": "DEV-029",
@@ -547,7 +547,7 @@
       "predDateStatus": "unknown",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2149
+      "latencyMs": 2734
     },
     {
       "id": "DEV-030",
@@ -565,7 +565,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 6334
+      "latencyMs": 2324
     },
     {
       "id": "DEV-031",
@@ -583,7 +583,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2959
+      "latencyMs": 2811
     },
     {
       "id": "DEV-032",
@@ -601,7 +601,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2348
+      "latencyMs": 2357
     },
     {
       "id": "DEV-033",
@@ -619,7 +619,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2985
+      "latencyMs": 2611
     },
     {
       "id": "DEV-034",
@@ -637,7 +637,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2561
+      "latencyMs": 2593
     },
     {
       "id": "DEV-035",
@@ -648,14 +648,14 @@
       "expectedType": "expense",
       "predType": "expense",
       "expectedCategory": "Nhà ở & Sinh hoạt",
-      "predCategory": "Ăn uống",
+      "predCategory": "Nhà ở & Sinh hoạt",
       "expectedDate": null,
       "expectedDateStatus": "unknown",
       "predDate": null,
       "predDateStatus": "unknown",
       "dateMatched": true,
-      "group": "c_wrong_extract",
-      "latencyMs": 2066
+      "group": "a_correct",
+      "latencyMs": 2625
     },
     {
       "id": "DEV-036",
@@ -673,7 +673,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2229
+      "latencyMs": 2183
     },
     {
       "id": "DEV-037",
@@ -691,12 +691,12 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2494
+      "latencyMs": 2368
     },
     {
       "id": "DEV-038",
       "expectedAction": "extract",
-      "predAction": "clarify",
+      "predAction": "extract",
       "expectedAmount": 1500000,
       "predAmount": 1500000,
       "expectedType": "expense",
@@ -708,8 +708,8 @@
       "predDate": "2026-12-24",
       "predDateStatus": "exact",
       "dateMatched": true,
-      "group": "c_wrong_extract",
-      "latencyMs": 2920
+      "group": "a_correct",
+      "latencyMs": 2438
     },
     {
       "id": "DEV-039",
@@ -727,7 +727,7 @@
       "predDateStatus": "unknown",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 3674
+      "latencyMs": 3232
     },
     {
       "id": "DEV-040",
@@ -745,7 +745,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 3161
+      "latencyMs": 2937
     },
     {
       "id": "DEV-041",
@@ -763,7 +763,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2349
+      "latencyMs": 2176
     },
     {
       "id": "DEV-042",
@@ -781,7 +781,7 @@
       "predDateStatus": "unknown",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 4506
+      "latencyMs": 2317
     },
     {
       "id": "DEV-043",
@@ -799,7 +799,7 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2300
+      "latencyMs": 2422
     },
     {
       "id": "DEV-044",
@@ -817,25 +817,25 @@
       "predDateStatus": "exact",
       "dateMatched": true,
       "group": "a_correct",
-      "latencyMs": 2357
+      "latencyMs": 2931
     },
     {
       "id": "DEV-045",
       "expectedAction": "clarify",
-      "predAction": "reject",
+      "predAction": "clarify",
       "expectedAmount": null,
       "predAmount": null,
       "expectedType": "expense",
-      "predType": null,
+      "predType": "expense",
       "expectedCategory": "Ăn uống",
-      "predCategory": null,
+      "predCategory": "Ăn uống",
       "expectedDate": "2026-12-26",
       "expectedDateStatus": "exact",
-      "predDate": null,
-      "predDateStatus": "unknown",
+      "predDate": "2026-12-26",
+      "predDateStatus": "exact",
       "dateMatched": null,
-      "group": "c_wrong_extract",
-      "latencyMs": 2116
+      "group": "b_safe_clarify_reject",
+      "latencyMs": 3265
     },
     {
       "id": "DEV-046",
@@ -853,7 +853,7 @@
       "predDateStatus": "exact",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 2719
+      "latencyMs": 4178
     },
     {
       "id": "DEV-047",
@@ -871,7 +871,7 @@
       "predDateStatus": "exact",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 3081
+      "latencyMs": 2808
     },
     {
       "id": "DEV-048",
@@ -882,14 +882,14 @@
       "expectedType": "expense",
       "predType": "expense",
       "expectedCategory": "Ăn uống",
-      "predCategory": "Mua sắm",
+      "predCategory": "Ăn uống",
       "expectedDate": "2026-12-26",
       "expectedDateStatus": "exact",
       "predDate": "2026-12-26",
       "predDateStatus": "exact",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 2503
+      "latencyMs": 2871
     },
     {
       "id": "DEV-049",
@@ -907,7 +907,7 @@
       "predDateStatus": "exact",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 4491
+      "latencyMs": 3477
     },
     {
       "id": "DEV-050",
@@ -925,7 +925,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 5792
+      "latencyMs": 3200
     }
   ]
 }

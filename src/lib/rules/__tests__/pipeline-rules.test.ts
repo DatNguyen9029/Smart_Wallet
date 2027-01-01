@@ -457,5 +457,29 @@ describe("pipeline-rules (Zod + B3 deterministic engine)", () => {
     expect(oos019.pipelineStatus).toBe("rejected");
     expect(oos019.outcome).toBe("reject");
     expect(oos019.reasonCode).toBe("NOT_A_TRANSACTION");
+
+    // Giao dịch 0đ / miễn phí bị LLM reject nhầm -> chuyển về clarify MISSING_AMOUNT (INV-02)
+    const zeroAmountRescued = applyDeterministicRules({
+      raw: {
+        outcome: "reject",
+        reason_code: "NOT_A_TRANSACTION",
+        transaction_type: null,
+        amount_raw: "không đồng",
+        amount_vnd: null,
+        date_expression: "hôm nay",
+        category_name: null,
+        merchant: null,
+        keyword: null,
+        note: null,
+        clarification_question: null,
+      },
+      transcript: "Hôm nay nhận tài liệu miễn phí không đồng",
+      capturedAt: "2026-12-26T05:00:00.000Z",
+      allowedCategories: CATS,
+      mappings: MAPS,
+    });
+    expect(zeroAmountRescued.pipelineStatus).toBe("needs_clarification");
+    expect(zeroAmountRescued.outcome).toBe("clarify");
+    expect(zeroAmountRescued.reasonCode).toBe("MISSING_AMOUNT");
   });
 });

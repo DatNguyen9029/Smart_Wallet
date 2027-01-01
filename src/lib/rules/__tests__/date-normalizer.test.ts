@@ -209,5 +209,32 @@ describe("date-normalizer (INV-03, Asia/Ho_Chi_Minh)", () => {
         "future_blocked"
       );
     }
+
+    // Cụm chỉ nêu tên tháng: trùng tháng hiện tại -> hôm nay (như "tháng này"); tháng trước -> unknown; tháng tương lai -> future_blocked
+    expect(normalizeVietnameseDate("tháng mười hai", morningVn)).toEqual({
+      status: "ok",
+      transactionDate: "2026-12-26",
+      dateStatus: "exact",
+      warnings: [],
+    });
+    expect(normalizeVietnameseDate("tháng 11", morningVn)).toEqual({
+      status: "ok",
+      transactionDate: null,
+      dateStatus: "unknown",
+      warnings: ["DATE_UNKNOWN"],
+    });
+    expect(normalizeVietnameseDate("tháng 1 năm 2027", morningVn).status).toBe(
+      "future_blocked"
+    );
+
+    // Chỉ nêu buổi trong ngày ("sáng", "buổi trưa", "ăn sáng") không kèm qua/mai -> hôm nay
+    for (const expr of ["sáng", "buổi sáng", "ăn sáng", "trưa", "chiều", "tối"]) {
+      expect(normalizeVietnameseDate(expr, morningVn), `expr="${expr}"`).toEqual({
+        status: "ok",
+        transactionDate: "2026-12-26",
+        dateStatus: "exact",
+        warnings: [],
+      });
+    }
   });
 });

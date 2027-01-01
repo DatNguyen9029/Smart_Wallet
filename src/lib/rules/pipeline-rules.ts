@@ -315,6 +315,14 @@ function inferRescueTransactionType(
   if (matchedIncome) {
     return "income";
   }
+  // Câu nêu giao dịch 0đ / miễn phí (INV-02: phải chuyển sang clarify MISSING_AMOUNT thay vì reject)
+  if (
+    /(?<![\p{L}\p{N}])(?:không đồng|0 đồng|0đ|miễn phí)(?![\p{L}\p{N}])/iu.test(
+      transcript
+    )
+  ) {
+    return "expense";
+  }
   return null;
 }
 

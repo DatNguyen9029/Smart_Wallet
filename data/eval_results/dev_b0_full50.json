@@ -5,7 +5,7 @@
     "model": "rule-regex-v1",
     "reference_captured_at": "2026-12-26T05:00:00.000Z",
     "seed_categories_count": 12,
-    "seed_mappings_count": 114,
+    "seed_mappings_count": 250,
     "n": 50,
     "a_correct": 0,
     "a_correct_without_date": 0,
@@ -24,7 +24,7 @@
     "false_clarification_count": 43,
     "latency_p50_ms": 0,
     "latency_p95_ms": 0,
-    "timestamp": "2026-12-26T06:06:06.838Z"
+    "timestamp": "2027-01-01T01:37:57.426Z"
   },
   "details": [
     {
