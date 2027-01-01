@@ -154,7 +154,17 @@ describe("date-normalizer (INV-03, Asia/Ho_Chi_Minh)", () => {
     // 2026-12-26T14:00:00Z == 21:00 tối giờ VN
     const nightVn = "2026-12-26T14:00:00.000Z";
 
-    for (const expr of ["bữa ni", "hôm ni", "sáng ni", "bữa nay"]) {
+    for (const expr of [
+      "bữa ni",
+      "hôm ni",
+      "sáng ni",
+      "bữa nay",
+      "sáng giờ",
+      "trưa giờ",
+      "chiều giờ",
+      "khi sáng",
+      "bây chừ",
+    ]) {
       expect(normalizeVietnameseDate(expr, morningVn), `expr="${expr}"`).toEqual({
         status: "ok",
         transactionDate: "2026-12-26",
@@ -163,7 +173,7 @@ describe("date-normalizer (INV-03, Asia/Ho_Chi_Minh)", () => {
       });
     }
 
-    for (const expr of ["bữa qua", "hồi qua", "hồi hôm", "qua"]) {
+    for (const expr of ["bữa qua", "hồi qua", "hồi hôm", "khi hôm", "qua"]) {
       expect(normalizeVietnameseDate(expr, morningVn), `expr="${expr}"`).toEqual({
         status: "ok",
         transactionDate: "2026-12-25",
@@ -172,7 +182,7 @@ describe("date-normalizer (INV-03, Asia/Ho_Chi_Minh)", () => {
       });
     }
 
-    for (const expr of ["hôm tê", "bữa tê"]) {
+    for (const expr of ["hôm tê", "bữa tê", "bữa kia", "sáng bữa kia"]) {
       expect(normalizeVietnameseDate(expr, morningVn), `expr="${expr}"`).toEqual({
         status: "ok",
         transactionDate: "2026-12-24",

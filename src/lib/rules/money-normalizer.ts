@@ -34,13 +34,13 @@ const VAGUE_QUANTIFIERS = lexiconData.vague_quantifiers_triggering_clarify;
 const ZERO_EXPRESSIONS = lexiconData.zero_amount_expressions_triggering_clarify;
 
 const APPROXIMATE_AMOUNT_REGEX =
-  /(?<![\p{L}\p{N}])(cỡ|tầm|khoảng)\s+(?:\d+(?:[.,]\d+)*(?:k|ca|tr|ngàn|nghìn|triệu|đ|vnd|vnđ)?|một|hai|ba|bốn|năm|sáu|bảy|bẩy|tám|chín|mười|hăm|chục|trăm|nửa|mấy|vài)(?![\p{L}\p{N}])/iu;
+  /(?<![\p{L}\p{N}])(cỡ|tầm|khoảng)\s+(?:\d+(?:[.,]\d+)*(?:k|ca|tr|ngàn|nghìn|nghàn|ngàng|nghình|triệu|chiệu|đ|vnd|vnđ)?|một|hai|ba|bốn|bổn|năm|lăm|sáu|xáu|bảy|bẩy|bẫy|bãy|tám|chín|chính|mười|mươi|mưới|mưi|hăm|chục|chụt|trục|trăm|chăm|triệu|chiệu|xị|sị|củ|chai|lít|nửa|mấy|vài)(?![\p{L}\p{N}])/iu;
 
 const AMBIGUOUS_CA_CONTEXT_REGEX =
-  /(?<![\p{L}\p{N}])(?:(\d+|một|hai|ba|bốn|năm|sáu|bảy|bẩy|tám|chín|mười|mấy|vài)\s+ca\s+(nước|trà|bia|sữa|đá|trực|làm|sáng|chiều|tối|đêm|kíp|bệnh|cấp cứu|mổ|phẫu thuật)|(trực|đổi|xoay)\s+(\d+|một|hai|ba|mấy|vài)\s+ca)(?![\p{L}\p{N}])/iu;
+  /(?<![\p{L}\p{N}])(?:(\d+|một|hai|ba|bốn|bổn|năm|sáu|xáu|bảy|bẩy|bẫy|bãy|tám|chín|chính|mười|mấy|vài)\s+ca\s+(nước|nhựa|inox|men|sứ|giữ nhiệt|trà|bia|sữa|đá|trực|làm|sáng|chiều|tối|đêm|kíp|bệnh|cấp cứu|mổ|phẫu thuật)|(trực|đổi|xoay)\s+(\d+|một|hai|ba|mấy|vài)\s+ca)(?![\p{L}\p{N}])/iu;
 
 const PHYSICAL_CHUC_NOUN_REGEX =
-  /(?<![\p{L}\p{N}])(?:\d+|một|hai|ba|bốn|năm|sáu|bảy|bẩy|tám|chín|mấy|vài)?\s*chục(?:\s+rưỡi)?\s+(trứng|hột|quả|trái|cái|chiếc|con|gói|hộp|lon|chai|ký|kg|cây|bó|quyển|cuốn|nem|bánh)(?![\p{L}\p{N}])/iu;
+  /(?<![\p{L}\p{N}])(?:\d+|một|hai|ba|bốn|bổn|năm|sáu|xáu|bảy|bẩy|bẫy|bãy|tám|chín|chính|mấy|vài)?\s*(?:chục|chụt|trục)(?:\s+(?:rưỡi|rưởi|gưỡi|gưởi))?\s+(trứng|hột|quả|trái|cái|chiếc|con|gói|hộp|lon|chai|ký|kg|cây|bó|quyển|cuốn|nem|bánh)(?![\p{L}\p{N}])/iu;
 
 function normalizeText(raw: string): string {
   return raw
@@ -70,20 +70,139 @@ function buildRangeWarnings(amountVnd: number): string[] {
   return [];
 }
 
+const CHINH_FOLLOWING_NUMERIC_TOKENS = new Set([
+  "mươi",
+  "mưới",
+  "mưi",
+  "mười",
+  "chục",
+  "chụt",
+  "trục",
+  "trăm",
+  "chăm",
+  "nghìn",
+  "ngàn",
+  "nghình",
+  "ngình",
+  "ngìn",
+  "nghì",
+  "nhìn",
+  "ngàng",
+  "nghàn",
+  "triệu",
+  "chiệu",
+  "trịu",
+  "triêu",
+  "tr",
+  "củ",
+  "chai",
+  "xị",
+  "sị",
+  "lít",
+  "cành",
+  "ca",
+  "k",
+  "rưỡi",
+  "rưởi",
+  "gưỡi",
+  "gưởi",
+  "bạc",
+  "đồng",
+  "vnd",
+  "vnđ",
+  "đ",
+  "lăm",
+  "nhăm",
+  "răm",
+  "mốt",
+  "tư",
+]);
+
+const CHINH_PRECEDING_NUMERIC_TOKENS = new Set([
+  "mười",
+  "mươi",
+  "hăm",
+  "chục",
+  "linh",
+  "lẻ",
+  "triệu",
+  "tr",
+  "củ",
+  "chai",
+  "xị",
+  "lít",
+  "trăm",
+]);
+
 function normalizePhoneticMoneyTokens(rawTokens: string[]): string[] {
   const out = [...rawTokens];
   for (let i = 0; i < out.length; i += 1) {
     const t = out[i];
-    if (t === "mưới") {
+    if (t === "mưới" || t === "mưi") {
       out[i] = "mươi";
-    } else if (t === "nghình" || t === "ngình" || t === "ngìn" || t === "nghì") {
+    } else if (
+      t === "mười" &&
+      i > 0 &&
+      out[i - 1] !== "trăm" &&
+      out[i - 1] !== "linh" &&
+      out[i - 1] !== "lẻ"
+    ) {
+      const prevDigit = readSingleDigit(out[i - 1]);
+      if (prevDigit !== null && prevDigit >= 2 && prevDigit <= 9) {
+        out[i] = "mươi";
+      }
+    } else if (t === "xáu") {
+      out[i] = "sáu";
+    } else if (t === "bẫy" || t === "bãy") {
+      out[i] = "bảy";
+    } else if (t === "bổn") {
+      out[i] = "bốn";
+    } else if (
+      t === "chính" &&
+      ((i + 1 < out.length && CHINH_FOLLOWING_NUMERIC_TOKENS.has(out[i + 1])) ||
+        (i > 0 && CHINH_PRECEDING_NUMERIC_TOKENS.has(out[i - 1])))
+    ) {
+      out[i] = "chín";
+    } else if (
+      t === "nghình" ||
+      t === "ngình" ||
+      t === "ngìn" ||
+      t === "nghì" ||
+      (t === "nhìn" &&
+        i > 0 &&
+        (out[i - 1] === "mười" ||
+          out[i - 1] === "mươi" ||
+          out[i - 1] === "chục" ||
+          out[i - 1] === "trăm" ||
+          readSingleDigit(out[i - 1]) !== null))
+    ) {
       out[i] = "nghìn";
-    } else if (t === "ngàng") {
+    } else if (t === "ngàng" || t === "nghàn") {
       out[i] = "ngàn";
     } else if (t === "chiệu" || t === "trịu" || t === "triêu") {
       out[i] = "triệu";
-    } else if (t === "rưởi") {
+    } else if (t === "rưởi" || t === "gưỡi" || t === "gưởi") {
       out[i] = "rưỡi";
+    } else if (
+      (t === "trục" || t === "chụt") &&
+      (i === 0 ||
+        out[i - 1] === "nửa" ||
+        LEADING_SPEND_PARTICLES.has(out[i - 1]) ||
+        readSingleDigit(out[i - 1]) !== null)
+    ) {
+      out[i] = "chục";
+    } else if (
+      t === "sị" &&
+      i > 0 &&
+      (out[i - 1] === "nửa" ||
+        out[i - 1] === "mấy" ||
+        out[i - 1] === "vài" ||
+        out[i - 1] === "mười" ||
+        out[i - 1] === "mươi" ||
+        out[i - 1] === "chục" ||
+        readSingleDigit(out[i - 1]) !== null)
+    ) {
+      out[i] = "xị";
     } else if (
       t === "răm" &&
       i > 0 &&
@@ -140,12 +259,18 @@ function checkVagueOrZero(text: string): MoneyNormalizationResult | null {
   return null;
 }
 
+function hasSlangTokenOrVariant(text: string, token: string): boolean {
+  if (hasVietnameseWord(text, token)) return true;
+  if (token === "xị" && hasVietnameseWord(text, "sị")) return true;
+  return false;
+}
+
 function checkAmbiguousSlangContext(
   combinedText: string,
   amountText: string
 ): MoneyNormalizationResult | null {
   for (const slang of SLANG_UNITS) {
-    if (!hasVietnameseWord(amountText, slang.token)) {
+    if (!hasSlangTokenOrVariant(amountText, slang.token)) {
       continue;
     }
 
@@ -380,7 +505,16 @@ function parseRemainderAfterUnit(
   return null;
 }
 
-const LEADING_SPEND_PARTICLES = new Set(["hết", "hệt", "hếch", "tốn", "mất"]);
+const LEADING_SPEND_PARTICLES = new Set([
+  "hết",
+  "hệt",
+  "hếch",
+  "tốn",
+  "mất",
+  "giá",
+  "thu",
+  "được",
+]);
 
 const TRAILING_MODAL_PARTICLES = new Set([
   "lận",
@@ -598,8 +732,12 @@ export function normalizeVietnameseMoney(
 
   // Chặn "một chục trứng" / "hai chục quả cam" (số lượng vật phẩm, chưa có giá tiền)
   if (
-    hasVietnameseWord(cleaned, "chục") &&
-    !/\b(ngàn|nghìn|k|ca|cành|bạc|đồng|vnd|vnđ)\b/iu.test(cleaned) &&
+    (hasVietnameseWord(cleaned, "chục") ||
+      hasVietnameseWord(cleaned, "chụt") ||
+      hasVietnameseWord(cleaned, "trục")) &&
+    !/\b(ngàn|nghìn|nghàn|ngàng|nghình|k|ca|cành|bạc|đồng|vnd|vnđ)\b/iu.test(
+      cleaned
+    ) &&
     PHYSICAL_CHUC_NOUN_REGEX.test(combined || cleaned)
   ) {
     return {
@@ -647,7 +785,7 @@ export function detectAmbiguousMoneyInTranscript(
   for (const vague of VAGUE_QUANTIFIERS) {
     if (hasVietnameseWord(normalized, vague)) {
       const hasSlang = SLANG_UNITS.some((s) =>
-        hasVietnameseWord(normalized, s.token)
+        hasSlangTokenOrVariant(normalized, s.token)
       );
       if (hasSlang) {
         return {
@@ -660,7 +798,7 @@ export function detectAmbiguousMoneyInTranscript(
   }
 
   for (const slang of SLANG_UNITS) {
-    if (!hasVietnameseWord(normalized, slang.token)) continue;
+    if (!hasSlangTokenOrVariant(normalized, slang.token)) continue;
     const matchedNoun = slang.ambiguous_context_nouns.find((noun) =>
       hasVietnameseWord(normalized, noun)
     );
@@ -696,6 +834,59 @@ export function detectAmbiguousMoneyInTranscript(
   }
 
   return null;
+}
+
+const TRANSCRIPT_MONEY_ANCHOR_REGEX =
+  /(?:^\d{4,}$|^\d{1,3}(?:[.,]\d{3})+$|^\d+(?:[.,]\d+)?(?:k|ca|tr|ngàn|nghìn|nghàn|triệu|đ|vnd|vnđ)$|^(?:nghìn|ngàn|nghình|ngình|ngìn|nghì|nhìn|ngàng|nghàn|k|ca|cành|triệu|chiệu|trịu|triêu|tr|trăm|chăm|chục|chụt|trục|xị|sị|lít|củ|chai|bạc|đồng|vnd|vnđ|đ)$)/iu;
+
+/**
+ * Quét tất định cụm số tiền trực tiếp từ câu transcript gốc (hỗ trợ cả biến thể âm vị STT như
+ * "hệt hai mưới nghìn", "hai chăm nghìn", "ba chiệu rưởi", "hai chục gưỡi") mà KHÔNG bao giờ
+ * nhận nhầm lượng từ danh từ không có đơn vị tiền ("một tô", "2 cái áo").
+ */
+export function extractMoneyFromTranscript(
+  rawTranscript: string
+): {
+  result: MoneyNormalizationResult;
+  matchedPhrase: string | null;
+} {
+  const ambig = detectAmbiguousMoneyInTranscript(rawTranscript);
+  if (ambig && ambig.status === "clarify") {
+    return { result: ambig, matchedPhrase: null };
+  }
+
+  const prepared = normalizeText(rawTranscript)
+    .replace(/(\d)(đ|vnđ|vnd)(?![\p{L}\p{N}])/gu, "$1 $2")
+    .replace(/[;:!?()[\]{}]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!prepared) {
+    return { result: { status: "empty" }, matchedPhrase: null };
+  }
+
+  const rawWords = prepared
+    .split(" ")
+    .map((w) => w.replace(/^[.,]+|[.,]+$/g, ""))
+    .filter(Boolean);
+
+  for (let end = rawWords.length - 1; end >= 0; end -= 1) {
+    const maxLen = Math.min(7, end + 1);
+    for (let len = maxLen; len >= 1; len -= 1) {
+      const start = end - len + 1;
+      const slice = rawWords.slice(start, end + 1);
+      if (!slice.some((w) => TRANSCRIPT_MONEY_ANCHOR_REGEX.test(w))) {
+        continue;
+      }
+      const phrase = slice.join(" ");
+      const res = normalizeVietnameseMoney(phrase, rawTranscript);
+      if (res.status !== "empty") {
+        return { result: res, matchedPhrase: phrase };
+      }
+    }
+  }
+
+  return { result: { status: "empty" }, matchedPhrase: null };
 }
 
 /**

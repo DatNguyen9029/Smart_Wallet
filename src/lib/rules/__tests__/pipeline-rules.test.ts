@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyDeterministicRules,
+  isNonTransactionMetaOrCommand,
   rawLLMExtractionSchema,
 } from "@/lib/rules/pipeline-rules";
 
@@ -508,5 +509,50 @@ describe("pipeline-rules (Zod + B3 deterministic engine)", () => {
     expect(zeroAmountRescued.pipelineStatus).toBe("needs_clarification");
     expect(zeroAmountRescued.outcome).toBe("clarify");
     expect(zeroAmountRescued.reasonCode).toBe("MISSING_AMOUNT");
+
+    // Khi câu vẫn thuộc diện rejected (UNINTELLIGIBLE) nhưng có lỗi âm vị sửa được, cung cấp suggestedAlternative 0ms trên RAM
+    const rejectedWithSuggestion = applyDeterministicRules({
+      raw: {
+        outcome: "reject",
+        reason_code: "UNINTELLIGIBLE",
+        transaction_type: null,
+        amount_raw: null,
+        amount_vnd: null,
+        date_expression: null,
+        category_name: null,
+        merchant: null,
+        keyword: null,
+        note: null,
+        clarification_question: null,
+        suggested_transcript: "Sửa quạt trần hết hai trăm ngàn",
+      },
+      transcript: "Sửa quạc trần hệt hai chăm ngàn",
+      capturedAt: "2026-12-26T05:00:00.000Z",
+      allowedCategories: CATS,
+      mappings: MAPS,
+    });
+    expect(rejectedWithSuggestion.pipelineStatus).toBe("rejected");
+    expect(rejectedWithSuggestion.suggestedTranscript).toBe(
+      "Sửa quạt trần hết hai trăm ngàn"
+    );
+    expect(rejectedWithSuggestion.suggestedAlternative).not.toBeNull();
+    expect(rejectedWithSuggestion.suggestedAlternative?.draft.amountVnd).toBe(
+      200000
+    );
+    expect(
+      rejectedWithSuggestion.suggestedAlternative?.pipelineStatus
+    ).toBe("ready_for_review");
+
+    // Đảm bảo câu giao dịch thật bắt đầu bằng "Đóng...", "Sửa...", "Xem..." không bị nhận nhầm là lệnh hệ thống
+    expect(isNonTransactionMetaOrCommand("Đóng tiền điện")).toBe(false);
+    expect(isNonTransactionMetaOrCommand("Sửa xe")).toBe(false);
+    expect(isNonTransactionMetaOrCommand("Xem phim")).toBe(false);
+    expect(
+      isNonTransactionMetaOrCommand("Sửa lại giao dịch ăn phở hồi sáng")
+    ).toBe(true);
+    expect(isNonTransactionMetaOrCommand("Đóng trang báo cáo")).toBe(true);
+    expect(
+      isNonTransactionMetaOrCommand("Mở giúp tôi xem báo cáo chi tiêu tháng này đi")
+    ).toBe(true);
   });
 });

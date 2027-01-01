@@ -45,12 +45,15 @@ const VAGUE_PAST_PATTERNS = [
   "tuần rồi",
   "tuần trước",
   "tuần qua",
+  "tuần tê",
   "tháng rồi",
   "tháng trước",
   "tháng qua",
+  "tháng tê",
   "năm ngoái",
   "năm trước",
   "năm qua",
+  "năm tê",
   "đầu tháng",
   "giữa tháng",
   "cuối tháng",
@@ -85,6 +88,12 @@ const TODAY_PATTERNS = [
   "chiều ni",
   "tối ni",
   "đêm ni",
+  "sáng giờ",
+  "trưa giờ",
+  "chiều giờ",
+  "tối giờ",
+  "hồi sáng giờ",
+  "từ sáng giờ",
   "vừa mới",
   "vừa rồi",
   "vừa nãy",
@@ -105,11 +114,19 @@ const TODAY_PATTERNS = [
   "vừa trả",
   "vừa đổ",
   "bây giờ",
+  "bây chừ",
   "nãy",
   "hồi sáng",
   "hồi trưa",
   "hồi chiều",
   "hồi nãy",
+  "hồi sáng ni",
+  "hồi trưa ni",
+  "hồi chiều ni",
+  "khi sáng",
+  "khi trưa",
+  "khi chiều",
+  "khi nãy",
   "ban sáng",
   "ban trưa",
   "ban chiều",
@@ -118,6 +135,7 @@ const TODAY_PATTERNS = [
   "lúc chiều",
   "lúc tối",
   "tháng này",
+  "tháng ni",
 ] as const;
 
 const YESTERDAY_PATTERNS = [
@@ -125,7 +143,9 @@ const YESTERDAY_PATTERNS = [
   "bữa qua",
   "hồi qua",
   "hồi hôm",
+  "khi hôm",
   "đêm hôm",
+  "tối hôm",
   "sáng hôm qua",
   "trưa hôm qua",
   "chiều hôm qua",
@@ -140,13 +160,18 @@ const YESTERDAY_PATTERNS = [
 
 const TWO_DAYS_AGO_PATTERNS = [
   "hôm kia",
+  "bữa kia",
   "hôm trước nữa",
   "hôm tê",
   "bữa tê",
   "sáng hôm kia",
   "tối hôm kia",
+  "sáng bữa kia",
+  "tối bữa kia",
   "sáng hôm tê",
   "tối hôm tê",
+  "sáng bữa tê",
+  "tối bữa tê",
 ] as const;
 
 const WEEKDAY_PATTERNS: ReadonlyArray<{
@@ -169,9 +194,9 @@ const WEEKDAY_FUTURE_QUALIFIERS = [
   "sau",
 ] as const;
 
-const WEEKDAY_LAST_WEEK_QUALIFIERS = ["tuần trước", "tuần rồi"] as const;
+const WEEKDAY_LAST_WEEK_QUALIFIERS = ["tuần trước", "tuần rồi", "tuần tê"] as const;
 
-const WEEKDAY_THIS_WEEK_QUALIFIERS = ["tuần này", "này"] as const;
+const WEEKDAY_THIS_WEEK_QUALIFIERS = ["tuần này", "tuần ni", "này", "ni"] as const;
 
 const WEEKDAY_RECENT_PAST_QUALIFIERS = ["vừa rồi", "vừa qua", "rồi"] as const;
 
@@ -400,9 +425,9 @@ export function normalizeVietnameseDate(
     };
   }
 
-  // "hồi tối" (không kèm "qua"): nếu nói vào ban ngày (< 18:00 giờ VN) thì tối hôm nay chưa tới
+  // "hồi tối" / "khi tối" (không kèm "qua"): nếu nói vào ban ngày (< 18:00 giờ VN) thì tối hôm nay chưa tới
   // nên tất định là tối hôm qua (T-1); nếu nói từ 18:00 trở đi thì là tối hôm nay (T).
-  if (hasPhrase(expr, "hồi tối")) {
+  if (hasPhrase(expr, "hồi tối") || hasPhrase(expr, "khi tối")) {
     const vnHour = getVnHour(capturedAtIso);
     return {
       status: "ok",
