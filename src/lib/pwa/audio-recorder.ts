@@ -9,7 +9,7 @@ export const SOFT_STOP_DURATION_MS = 8_000;
 export const MIN_CLIENT_DURATION_MS = 800;
 export const RECORDER_AUDIO_BITS_PER_SECOND = 128_000;
 export const MIC_WARMUP_MS = 250;
-export const STOP_TAIL_MS = 350;
+export const STOP_TAIL_MS = 100;
 
 export const VOICE_AUDIO_CONSTRAINTS: MediaTrackConstraints = {
   channelCount: 1,
