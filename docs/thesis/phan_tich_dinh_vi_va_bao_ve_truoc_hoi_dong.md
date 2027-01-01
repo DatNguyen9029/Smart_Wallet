@@ -91,7 +91,7 @@ Do đó mọi so sánh phải ghi **“không tìm thấy công bố công khai 
 
 ## 3. Định vị thực sự của đề tài: ba lớp giá trị
 
-### 3.1. Lớp 1 — Đóng góp kỹ thuật: quy trình AI hai tầng có kiểm soát
+### 3.1. Lớp 1 - Đóng góp kỹ thuật: quy trình AI hai tầng có kiểm soát
 
 Điểm khác biệt không phải “gọi được STT rồi gọi LLM”, mà là **cách kiểm soát đầu ra**:
 
@@ -109,7 +109,7 @@ Do đó mọi so sánh phải ghi **“không tìm thấy công bố công khai 
 
 Bằng chứng kiểm thử: các test đơn vị trong `src/lib/rules/__tests__/`, `src/lib/ai/__tests__/`, `src/lib/pwa/__tests__/`, `src/lib/__tests__/`; kết quả `npm run verify:security` (`scripts/verify-rls-and-security.mjs`) và `npm run verify:e2e` (`scripts/verify-api-e2e.mjs`) ghi trong `docs/thesis/chuong_4_trien_khai_kiem_thu.md` (Bảng 4.4, 4.5).
 
-### 3.2. Lớp 2 — Đóng góp học thuật: đo lường được, không chỉ demo
+### 3.2. Lớp 2 - Đóng góp học thuật: đo lường được, không chỉ demo
 
 Đây là lớp **quan trọng nhất** khi bảo vệ trước Hội đồng, vì MISA không công bố phương pháp đánh giá cho bài toán này còn luận văn thì có:
 
@@ -123,16 +123,16 @@ Bằng chứng kiểm thử: các test đơn vị trong `src/lib/rules/__tests__
 
 Theo `docs/thesis/chuong_5_khung_thuc_nghiem.md` Bảng 5.1 và `data/eval_results/`:
 
-| Cấu hình trên Dev-50 (văn bản) | Đúng đủ `(a)` | Tiền Exact-match | Danh mục Macro-F1 | OOS-20 từ chối đúng |
-|---|---:|---:|---:|---:|
-| `B0` Regex thuần | 0/50 (0%) | 0/44 (0%) | 69,7% | 5/20 (25%) |
-| `B1` LLM tự do | 1/50 (2%) | 38/43 (88,4%) | 19,7% | — |
-| `B2` LLM + Schema | 24/50 (48%) | 34/44 (77,3%) | 65,3% | — |
-| `B3` Pipeline đầy đủ | 41/50 (82%) | 44/44 (100%) | 98,3% | 20/20 (100%) |
+| Cấu hình trên Dev-50 (văn bản) | Đúng đủ `(a)` | Làm rõ đúng `(b)` | Tiền Exact-match | Danh mục Macro-F1 | OOS-20 từ chối đúng |
+|---|---:|---:|---:|---:|---:|
+| `B0` Regex thuần | 0/50 (0%) | 6/50 (12%) | 0/44 (0%) | 69,7% | 5/20 (25%) |
+| `B1` LLM tự do | 1/50 (2%) | 0/50 (0%) | 38/43 (88,4%) | 19,7% | N/A |
+| `B2` LLM + Schema | 24/50 (48%) | 0/50 (0%) | 34/44 (77,3%) | 65,3% | N/A |
+| `B3` Pipeline đầy đủ | 44/50 (88%) | 6/50 (12%) | 44/44 (100%) | 100,0% | 20/20 (100%) |
 
 Các con số này cho thấy **tầng kiểm soát tất định + schema + mapping đóng góp định lượng rõ rệt**, nhưng tuyệt đối không được trình bày như kết quả chính thức của luận văn. Khi trả lời phải nói: “Đây là kết quả sơ bộ trên ngân hàng câu văn bản tập Dev; kết quả chính thức sẽ là 50 clip audio thuộc tập Test giữ kín tại Gate 5.”
 
-### 3.3. Lớp 3 — Bối cảnh sản phẩm: 0 VNĐ, PWA, minh bạch
+### 3.3. Lớp 3 - Bối cảnh sản phẩm: 0 VNĐ, PWA, minh bạch
 
 - **Chi phí vận hành 0 VNĐ/tháng, không gắn thẻ, không bật billing** (`D-12`), dùng Cloudflare Workers AI Free + Vercel Hobby + Supabase Free; khi hết quota trả `503 PROVIDER_QUOTA_EXCEEDED`, dừng AI và chuyển sang nhập câu chữ/nhập tay, không tự nâng gói.
 - **Một codebase PWA** cho Android Chrome, thiết kế tương thích Safari iOS và trang quản trị PC (chưa xác minh iPhone thật, `D-03`).
@@ -200,7 +200,7 @@ Các con số này cho thấy **tầng kiểm soát tất định + schema + map
 
 Lớp thứ hai là quy trình kỹ thuật. Điểm em thiết kế và kiểm chứng là tầng kiểm soát sau khi AI trả kết quả. Ví dụ, LLM có thể tính ‘một trăm mốt’ thành 121.000, nhưng bộ chuẩn hóa tất định của em sửa lại thành 110.000. Câu ‘đổ hai lít xăng’ bị chuyển sang hỏi làm rõ thay vì đoán 200.000. Câu chứa hai giao dịch bị từ chối an toàn. Ngày tương đối và thứ trong tuần được quy đổi phía server theo giờ Việt Nam. Tất cả các luật này đều có kiểm thử đơn vị và nằm trong mã nguồn, không phải hộp đen.
 
-Lớp thứ ba là bằng chứng. Em thiết kế đánh giá tách tầng STT và trích xuất, có bốn cấu hình ablation B0 đến B3, tập Test 50 clip tách người nói và khóa chạy đúng một lần. Trên tập phát triển 50 câu văn bản, cấu hình đầy đủ đạt 41/50 đúng đủ, tiền đúng 44/44, từ chối đúng 20/20 câu ngoài phạm vi; nhưng em nhấn mạnh đây là kết quả sơ bộ, chưa phải kết quả chính thức vì tập Test và 100 clip audio thật chưa hoàn tất. Đó là giới hạn em ghi rõ trong luận văn.”
+Lớp thứ ba là bằng chứng. Em thiết kế đánh giá tách tầng STT và trích xuất, có bốn cấu hình ablation B0 đến B3, tập Test 50 clip tách người nói và khóa chạy đúng một lần. Trên tập phát triển 50 câu văn bản (44 câu trích xuất và 6 câu hỏi làm rõ), cấu hình đầy đủ đạt 44/50 đúng đủ kèm 6/50 hỏi làm rõ đúng, tiền đúng 44/44, trên tập biên 50 câu đạt 49/50 hành vi đúng, và từ chối đúng 20/20 câu ngoài phạm vi; nhưng em nhấn mạnh đây là kết quả sơ bộ, chưa phải kết quả chính thức vì tập Test và 100 clip audio thật chưa hoàn tất. Đó là giới hạn em ghi rõ trong luận văn.”
 
 ### 6.3. Các câu hỏi xoáy tiếp theo và cách trả lời
 
@@ -238,7 +238,7 @@ A: “Không ạ. Đây là hiện vật nghiên cứu của một luận văn t
 
 ## 7. Đề xuất BỔ SUNG (ưu tiên theo thứ tự)
 
-### P0 — Bắt buộc trước buổi bảo vệ
+### P0 - Bắt buộc trước buổi bảo vệ
 
 1. **Hoàn tất phần bằng chứng chính thức hoặc báo cáo trung thực trạng thái.** Thu và gán nhãn 100 clip theo thiết kế speaker-disjoint (hoặc giảm mẫu có giải trình theo đúng `AGENTS.md`), chạy `--confirm-gate5-freeze` đúng một lần, điền Bảng 5.2–5.5; chạy khảo sát AB/BA 5–10 người. Nếu không kịp, ghi rõ mục nào chưa có và lý do, tuyệt đối không tự điền số.
 2. **Viết lại slide 3 theo khung định vị 3 lớp** thay vì bảng “hơn/kém” tính năng. Bắt buộc có footnote nguồn MISA/MoneyLover kèm ngày truy cập và câu chốt “không tìm thấy công bố công khai”.
@@ -247,14 +247,14 @@ A: “Không ạ. Đây là hiện vật nghiên cứu của một luận văn t
 5. **Rà toàn bộ câu chữ sẽ nói và slide:** loại các từ “duy nhất”, “đầu tiên”, “tốt hơn MISA”, “thay thế”, “chính xác 100%”, “hỗ trợ iOS hoàn toàn”, “0 VNĐ vĩnh viễn”. Thay bằng ngôn ngữ có giới hạn.
 6. **Hoàn thiện bằng chứng thiết bị và demo dự phòng:** điền `docs/DEVICE_TEST_LOG.md` trên Android thật; nếu mượn được iPhone thật thì test Safari tab và PWA Home Screen, nếu không giữ trạng thái `NEEDS REAL IPHONE VERIFICATION`; chụp bổ sung ảnh Cloudflare Free/UI/Admin; quay video demo dự phòng.
 
-### P1 — Nên có nếu còn thời gian
+### P1 - Nên có nếu còn thời gian
 
 7. **Bổ sung chỉ số “edit rate / no-edit completion”** từ `ai_logs.edited_fields` nếu có đủ mẫu, kèm cỡ mẫu rõ ràng; đây là bằng chứng thực tế cho tuyên bố “bản nháp AI hữu ích, người dùng ít phải sửa”.
 8. **Chuẩn bị một câu diễn giải kết quả ablation:** “Nếu chỉ gọi LLM tự do thì yếu; thêm schema thì tăng; thêm luật tất định và mapping thì mới đạt tiền 44/44 trên Dev-50 sơ bộ.” Kèm biểu đồ/bảng từ `data/eval_results/`.
 9. **Thêm mục ngắn “Đối chiếu với sản phẩm thương mại”** vào Chương 1 hoặc Chương 5 ở mức định tính, nêu rõ không phải benchmark trực tiếp; trích dẫn nguồn công khai có ngày truy cập.
 10. **Tập kịch bản sự cố 15 giây:** mất mạng (nháp IndexedDB, gửi lại thủ công giữ `request_id`), hết quota (`503` → nhập chữ), từ chối quyền micro (hướng dẫn + nhập chữ), file quá lớn/sai MIME (`413`/`400`).
 
-### P2 — Không bắt buộc, cân nhắc lợi ích/chi phí
+### P2 - Không bắt buộc, cân nhắc lợi ích/chi phí
 
 11. **Không mua Premium MISA để test đối đầu.** Nếu có sẵn tài khoản, chỉ ghi nhận quan sát định tính, không đưa vào báo cáo như benchmark và không dùng để kết luận hơn/kém.
 12. **Không thêm tính năng sản phẩm mới.** Sau Gate 4 chỉ sửa lỗi và ổn định demo.
@@ -310,7 +310,7 @@ A: “Không ạ. Đây là hiện vật nghiên cứu của một luận văn t
 | Mã | Nguồn | Nội dung sử dụng | Ngày truy cập | Mức xác minh |
 |---|---|---|---|---|
 | S1 | MISA JSC, “Hướng Dẫn Sử Dụng Tính Năng ‘Ghi Chép Thu Chi Bằng Giọng Nói’ trên Sổ Thu Chi MISA”, đăng 15/10/2024, https://sothuchi.misa.vn/huong-dan-su-dung-tinh-nang-ghi-chep-thu-chi-bang-giong-noi-tren-so-thu-chi-misa | Tính năng ghi chép bằng giọng nói; chỉ dành cho Premium; có thể ghi thêm nhiều khoản, chỉnh sửa bản ghi, lưu/xóa tất cả; chỉ hỗ trợ khoản thu/chi | 27/12/2026 | VERIFIED (trang chính thức MISA) |
-| S2 | MISA JSC, “Nâng cấp tài khoản — Sổ Thu Chi MISA Premium”, https://sothuchi.misa.vn/nang-cap-tai-khoan | Giá 49.000đ/tháng, 215.000đ/năm, 799.000đ trọn đời; quyền lợi Premium | 27/12/2026 | VERIFIED (giá có thể thay đổi) |
+| S2 | MISA JSC, “Nâng cấp tài khoản - Sổ Thu Chi MISA Premium”, https://sothuchi.misa.vn/nang-cap-tai-khoan | Giá 49.000đ/tháng, 215.000đ/năm, 799.000đ trọn đời; quyền lợi Premium | 27/12/2026 | VERIFIED (giá có thể thay đổi) |
 | S3 | MoneyLover, trang ứng dụng Google Play/App Store (trích mô tả chính thức), https://play.google.com/store/apps/details?id=com.bookmark.money | Thêm giao dịch bằng tay, giọng nói hoặc chụp hóa đơn | 27/12/2026 | VERIFIED (mô tả ứng dụng) |
 | S4 | MoneyLover Support, “Add transactions faster and easier with AI feature”, cập nhật 30/09/2026, https://moneylover.zendesk.com/hc/en-us/articles/42320025248409-Add-transactions-faster-and-easier-with-AI-feature | MoneyLover Assistant nhận diện số tiền, danh mục, ghi chú từ nhập liệu tự do | 27/12/2026 | VERIFIED (trung tâm hỗ trợ chính thức) |
 | S5 | MoneyLover Support, “How to create transactions with Siri AI”, cập nhật 30/09/2026, https://moneylover.zendesk.com/hc/en-us/articles/62386526509209-How-to-create-transactions-with-Siri-AI | Tạo giao dịch bằng Siri AI | 27/12/2026 | VERIFIED (trung tâm hỗ trợ chính thức) |
