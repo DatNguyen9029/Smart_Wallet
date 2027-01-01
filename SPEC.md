@@ -2,7 +2,7 @@
 
 > **Tên đề tài:** Xây dựng ứng dụng PWA quản lý chi tiêu cá nhân tích hợp AI nhận dạng giọng nói và trích xuất thông tin giao dịch tiếng Việt  
 > **Học phần:** Luận văn tốt nghiệp — Ngành Kỹ thuật phần mềm, ĐH Cần Thơ  
-> **Phiên bản đặc tả:** 1.0 (đồng bộ với `AGENTS.md`, `DECISION_REGISTER.md` ngày 25/12/2026)  
+> **Phiên bản đặc tả:** 1.1 (đồng bộ với `AGENTS.md`, `DECISION_REGISTER.md` ngày 01/01/2027)  
 > **Nguyên tắc thiết kế:** **AI cốt lõi sâu — quản lý thu chi đủ dùng — kiểm thử & đánh giá thực nghiệm thuyết phục — ngân sách 0 VNĐ/tháng.**
 
 ---
@@ -101,8 +101,10 @@ flowchart LR
    - Ứng viên Android/Desktop: `audio/webm;codecs=opus`, `audio/webm`, `audio/ogg;codecs=opus`.
    - Ứng viên iOS Safari: `audio/mp4;codecs=mp4a.40.2`, `audio/mp4`.
    - Nếu không có MIME nào khớp hoặc `MediaRecorder` không khả dụng → hiển thị hướng dẫn và chuyển ngay sang **ô nhập câu chữ dự phòng**.
-4. **Giới hạn cứng (`INV-09`):**
-   - Thời lượng mục tiêu: **3–7 giây** (tự động dừng mềm ở 8–10 giây để tránh vượt ngưỡng; từ chối < 0.8 giây hoặc > 10 giây; báo rõ giới hạn 3–7 giây trên UI).
+4. **Giới hạn cứng & Tiền xử lý âm thanh tốc độ cao (`INV-09`, mục tiêu `< 5s`):**
+   - Thời lượng mục tiêu: **3–7 giây** (warm-up micro `250ms`, giữ đuôi dừng ngắn `100ms`, tự dừng mềm ở `8 giây`; từ chối `< 0.8 giây` hoặc `> 10 giây`; báo rõ giới hạn 3–7 giây trên UI).
+   - Tiền xử lý WAV 16 kHz phía client (`audio-processor.ts`): giải mã sang **16 kHz mono 16-bit PCM WAV**, khử thành phần một chiều (DC offset removal), cắt khoảng lặng thừa ở đầu/cuối kẹp an toàn trong `[850ms, 9950ms]` cho bản ghi hợp lệ (`>= 800ms`) và chuẩn hóa biên độ đỉnh (bỏ khuếch đại hoặc hạ trần `2.5x` khi môi trường ồn) nhằm giảm dung lượng upload và thời gian giải mã Whisper.
+   - Chống tranh chấp micro trên di động: tắt hoàn toàn gọi ngầm `/api/ai/stt-preview` trong lúc ghi âm và tắt `SpeechRecognition` song song trên Android/iOS (`isDesktopLiveSpeechEligible()`); giữ thanh sóng âm 16 cột trực tiếp trên cả mobile lẫn PC và chỉ bật hộp phụ đề xem trước trực tiếp trên PC/Desktop Chrome.
    - Dung lượng tối đa: **2 MB (2.097.152 bytes)** — thấp hơn ngưỡng payload 4,5 MB của Vercel Functions.
    - Bắt buộc dừng toàn bộ `MediaStreamTrack` (`track.stop()`) ngay khi kết thúc, hủy hoặc khi `visibilitychange` (người dùng chuyển app/khóa màn hình).
 5. **Kiểm tra 2 lớp ở Backend:**
@@ -197,6 +199,7 @@ export interface RawLLMExtraction {
   keyword: string | null;          // từ khóa mặt hàng/dịch vụ, vd: "phở", "đổ xăng"
   note: string | null;             // mô tả ngắn gọn giao dịch
   clarification_question: string | null; // câu hỏi gợi ý khi outcome = 'clarify'
+  suggested_transcript?: string | null;  // gợi ý khôi phục lỗi âm vị/thanh điệu STT ("Ý bạn là: ...")
 }
 
 export interface ExtractionResult {
@@ -214,9 +217,10 @@ export interface ExtractionProvider {
 }
 ```
 
-### 4.3. Chính sách gọi Cloudflare Workers AI Free (`P-01`, `P-02`)
-- **STT (`P-01`):** Gọi Cloudflare Workers AI Whisper (`@cf/openai/whisper` hoặc `@cf/openai/whisper-large-v3-turbo` — khóa 1 model tại Gate 1 sau pilot trên tài khoản thật), truyền ngôn ngữ tiếng Việt.
-- **LLM (`P-02`):** Gọi model free-eligible trên Cloudflare Workers AI hỗ trợ JSON Mode (`json_object` / `json_schema` — kiểm chứng tại Gate 1, không dùng model yêu cầu Workers Paid).
+### 4.3. Chính sách gọi Cloudflare Workers AI Free (`P-01`, `P-02`) và Tối ưu độ trễ (`< 5s`)
+- **STT (`P-01`):** Gọi Cloudflare Workers AI Whisper (`@cf/openai/whisper-large-v3-turbo`, đã khóa tại Gate 1), truyền `language: "vi"`, `vad_filter: true` và `initial_prompt` gọn từ vựng chi tiêu 3 miền.
+- **LLM (`P-02`):** Gọi `@cf/meta/llama-3.3-70b-instruct-fp8-fast` với `temperature: 0`, `max_tokens: 256`, 4 few-shots tinh gọn và `response_format: { type: "json_schema" }`.
+- **Tối ưu đường găng nối tiếp:** Xác thực JWT nội bộ từ cookie/claim đã được `src/proxy.ts` kiểm chứng để tránh vòng lặp mạng Auth thừa; tải song song `categories` + `category_mappings` trong lúc chờ STT; đẩy thao tác ghi `ai_logs` ra sau khi trả HTTP response qua `after()` của Next.js (vẫn đảm bảo sạch PII theo `INV-07`).
 - **Retry giới hạn:**
   - Nếu JSON trả về sai lược đồ Zod → thử lại tối đa **1 lần** kèm thông báo lỗi schema rút gọn. Nếu vẫn lỗi → trả trạng thái `failed` (`SCHEMA_VALIDATION_FAILED`) và ghi nhận nhóm lỗi kỹ thuật `(d)` trong `ai_logs`.
   - Timeout phía server cho mỗi lời gọi AI: khuyến nghị 15–20 giây/bước (tổng request nằm gọn dưới giới hạn hàm Vercel Hobby).
@@ -246,10 +250,11 @@ Mọi đầu ra từ LLM bắt buộc đi qua `Zod` và tầng quy tắc xác đ
      3. Nếu có **≥ 2 mapping cùng độ ưu tiên trỏ tới các danh mục khác nhau** → gắn cờ `mapping_conflict = true`, trả kèm danh sách `conflict_candidates` để người dùng tự chọn; không tự chọn ngẫu nhiên.
      4. Ghi rõ `category_source`: `'merchant_mapping' | 'keyword_mapping' | 'llm_suggestion' | 'fallback_other' | 'user_override'`.
      5. Mapping **tuyệt đối không thay đổi** `amount_vnd`, `transaction_date` hay `transaction_type`.
-4. **Quy tắc kiểm soát `clarify` và `reject` (`D-09`):**
-   - Phát hiện **nhiều giao dịch trong một câu** (ví dụ: *“Sáng ăn phở 45k, trưa uống trà sữa 35k”*) → `outcome = 'reject'`, `reason_code = 'MULTIPLE_TRANSACTIONS'`, hướng dẫn người dùng nói lại từng giao dịch một.
-   - Câu không liên quan giao dịch → `outcome = 'reject'`, `reason_code = 'NOT_A_TRANSACTION'`.
-   - Thiếu số tiền hoặc không rõ loại thu/chi → `outcome = 'clarify'`, trạng thái `needs_clarification`.
+4. **Quy tắc kiểm soát `clarify` và `reject` (`D-09`) & Khôi phục âm vị `"Ý bạn là: ..."`:**
+   - Phát hiện **nhiều giao dịch tách biệt trong một câu** (ví dụ: *“Sáng ăn phở 45k, trưa uống trà sữa 35k”*) → `outcome = 'reject'`, `reason_code = 'MULTIPLE_TRANSACTIONS'`, hướng dẫn người dùng nói lại từng giao dịch một (mua nhiều món chung một tổng tiền tại một nơi vẫn là 1 giao dịch hợp lệ).
+   - Câu không liên quan giao dịch, lời chào, câu hỏi báo cáo hoặc câu lệnh điều khiển ứng dụng (*“Xóa giúp tôi giao dịch ăn phở hồi sáng đi”*) → `outcome = 'reject'`, `reason_code = 'NOT_A_TRANSACTION'`.
+   - Câu giao dịch đơn ngắn thiếu số tiền (*“Đổ xăng”*, *“Ăn phở”*) hoặc không rõ loại thu/chi → `outcome = 'clarify'`, trạng thái `needs_clarification`, giữ sẵn danh mục (`Di chuyển` / `Ăn uống`) và ghi chú để người dùng chạm chọn nhanh 1 chip mệnh giá (`20k..500k`).
+   - **Khôi phục âm vị/thanh điệu có kiểm chứng (`phonetic-restorer.ts`):** Kết hợp từ điển ngữ cảnh Layer 1 (`0ms`) và `suggested_transcript` từ LLM Layer 2, kiểm soát qua 4 cổng an toàn: (i) khác biệt thực sự; (ii) tôn trọng phương ngữ Bắc - Trung - Nam hợp lệ (`bữa ni`, `hôm tê`, `ngàn`, `bạc`, `chục`, `dĩa`, `hớt tóc`, `gởi xe`... không bị coi là lỗi); (iii) **Hallucination Guard (`INV-02`)** cấm tuyệt đối tự bịa thêm số tiền khi câu gốc không có số/lượng từ; (iv) giới hạn khoảng cách chỉnh sửa âm vị. Khi có gợi ý hợp lệ, server điền sẵn bản nháp đã khôi phục kèm đối tượng `rawAlternative` để người dùng chuyển qua lại `0ms` giữa câu đã sửa và câu gốc, đồng thời giữ nguyên `transcript` thô cho đánh giá WER/CER (`INV-10`).
 
 ---
 
@@ -264,8 +269,8 @@ Mọi đầu ra từ LLM bắt buộc đi qua `Zod` và tầng quy tắc xác đ
 ### 5.2. Nhóm 2 — Nhập giao dịch bằng AI (Màn hình chính ưu tiên)
 - Nút ghi âm lớn thao tác 1 tay (giữ hoặc chạm bắt đầu/dừng), bộ đếm giây (3–7s), chỉ báo trạng thái tường minh (`uploading → transcribing → extracting → ...`).
 - Nút chuyển nhanh sang **“Nhập câu chữ”** ngay trên màn hình nhập (dùng khi môi trường ồn, micro bị từ chối, STT lỗi hoặc hết quota).
-- Màn hình **Bản nháp (`ready_for_review`)**: hiển thị transcript (có thể đối chiếu), từng trường có thể chỉnh sửa nhanh (loại thu/chi, số tiền VND, danh mục — hiện badge cảnh báo nếu có `mapping_conflict`, ngày / nút chọn “Chưa xác định ngày”, ghi chú), banner cảnh báo nếu tiền ngoài ngưỡng tham chiếu, nút **“Xác nhận lưu”** (disable khi đang submit + gửi kèm `request_id` idempotent).
-- Màn hình **Cần làm rõ (`needs_clarification`)**: hiển thị câu hỏi làm rõ và điền sẵn các trường đã trích xuất được để người dùng bổ sung phần thiếu rồi xác nhận.
+- Màn hình **Bản nháp (`ready_for_review`)**: điền sẵn ngay từ câu đã khôi phục (nếu có lỗi âm vị STT) kèm thanh **“Ý bạn là: ...”** cho phép chuyển `0ms` về bản nháp câu gốc (`rawAlternative`) mà không cần gọi lại API; từng trường có thể chỉnh sửa nhanh (loại thu/chi, số tiền VND, danh mục — hiện badge cảnh báo nếu có `mapping_conflict`, ngày / nút chọn “Chưa xác định ngày”, ghi chú), banner cảnh báo nếu tiền ngoài ngưỡng tham chiếu, nút **“Xác nhận lưu”** (disable khi đang submit + gửi kèm `request_id` idempotent).
+- Màn hình **Cần làm rõ (`needs_clarification`)**: mở thẳng trên cùng biểu mẫu bản nháp với danh mục và ghi chú đã điền sẵn (ví dụ nói *“Đổ xăng”* → điền sẵn `Di chuyển` + `Đổ xăng`), tự focus ô số tiền và hiển thị dãy chip mệnh giá nhanh (`20k`, `30k`, `50k`, `100k`, `200k`, `500k`) để 1 chạm hoàn tất trước khi bấm xác nhận lưu.
 - Màn hình **Từ chối (`rejected`)**: giải thích ngắn gọn (ví dụ “Phát hiện nhiều giao dịch trong một câu”) và nút ghi âm lại / nhập tay.
 
 ### 5.3. Nhóm 3 — Danh mục, Mapping và Ngân sách
@@ -459,7 +464,7 @@ CREATE TABLE public.ai_logs (
 
 | Method & Path | Quyền | Đầu vào chính | Đầu ra / Hành vi |
 |---|---|---|---|
-| `POST /api/ai/parse-voice` | User | `multipart/form-data`: `audio` (File ≤ 2 MB), `request_id` (UUID), `captured_at` (ISO 8601), `client_mime`, `client_duration_ms` | Kiểm tra magic bytes/size/duration → gọi `STTProvider` → xóa audio tạm → gọi `ExtractionProvider` → chạy Zod + Rules + Mapping → ghi `ai_logs` → trả `{ ok: true, status, transcript, draft, warnings, mapping_conflict, conflict_candidates, clarification_question, reason_code }`. |
+| `POST /api/ai/parse-voice` | User | `multipart/form-data`: `audio` (File ≤ 2 MB), `request_id` (UUID), `captured_at` (ISO 8601), `client_mime`, `client_duration_ms` | Kiểm tra magic bytes/size/duration (song song tải catalog) → gọi `STTProvider` → gọi `ExtractionProvider` → chạy Zod + Rules + Mapping + Phonetic Restorer → trả `{ ok: true, data: { status, outcome, reasonCode, transcript, suggestedTranscript, rawAlternative, draft, warnings, mappingConflict, conflictCandidates, clarificationQuestion, meta } }` và ghi `ai_logs` hậu cảnh qua `after()` (sạch PII). |
 | `POST /api/ai/parse-text` | User | JSON `{ text, request_id, captured_at }` | Nhánh nhập câu chữ dự phòng (bỏ qua STT) → gọi `ExtractionProvider` → Zod + Rules + Mapping → ghi `ai_logs` → trả cùng format bản nháp như `parse-voice`. |
 | `POST /api/transactions/confirm` | User | JSON `{ request_id, transaction_type, amount_vnd, category_id, transaction_date, date_status, note, input_source, category_source, edited_fields }` | **Idempotent** theo `(user_id, request_id)`: nếu đã tồn tại trả `200` cùng bản ghi đã lưu (không tạo trùng); kiểm tra whitelist `category_id`, chặn ngày tương lai; cập nhật `edited_fields` + trạng thái `confirmed` vào `ai_logs`. |
 | `GET /api/transactions` | User | Query: `month`, `type`, `category_id`, `date_status`, `q` | Trả danh sách giao dịch của user hiện tại (qua RLS). |
