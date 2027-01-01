@@ -17,6 +17,7 @@ const SILENCE_FLOOR = 0.005;
 const TARGET_PEAK = 0.84;
 const MAX_GAIN = 10;
 
+export const NOISY_QUIET_PEAK_THRESHOLD = 0.25;
 const NOISY_QUIET_TARGET_PEAK = 0.42;
 const NOISY_QUIET_MAX_GAIN = 2.5;
 const MIN_VALID_SOURCE_MS = 800;
@@ -242,7 +243,7 @@ export function trimAndNormalizePcmForStt(
   }
 
   const gainOptions = stats.isTooNoisy
-    ? stats.peak < 0.35
+    ? stats.peak < NOISY_QUIET_PEAK_THRESHOLD
       ? {
           maxGain: NOISY_QUIET_MAX_GAIN,
           targetPeak: NOISY_QUIET_TARGET_PEAK,

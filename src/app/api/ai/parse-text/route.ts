@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { AiNotConfiguredError, runTextPipeline } from "@/lib/ai/orchestrator";
+import {
+  AiNotConfiguredError,
+  loadUserCatalog,
+  runTextPipeline,
+} from "@/lib/ai/orchestrator";
 import {
   ProviderQuotaError,
   ProviderUpstreamError,
@@ -11,7 +15,7 @@ import {
 } from "@/lib/api/errors";
 import {
   createServerSupabaseClient,
-  getServerAuthContext,
+  getServerUserOnlyContext,
 } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -24,13 +28,17 @@ const parseTextSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const [auth, bodyOutcome, supabase] = await Promise.all([
-    getServerAuthContext({ skipAdminCheck: true }),
+  const supabase = await createServerSupabaseClient();
+  const preloadedCatalogPromise = supabase
+    ? loadUserCatalog(supabase).catch(() => null)
+    : Promise.resolve(null);
+
+  const [auth, bodyOutcome] = await Promise.all([
+    getServerUserOnlyContext(supabase),
     request
       .json()
       .then((b) => ({ ok: true as const, body: b }))
       .catch(() => ({ ok: false as const, body: null })),
-    createServerSupabaseClient(),
   ]);
 
   if (!auth.configured) {
@@ -86,6 +94,7 @@ export async function POST(request: Request) {
       requestId: parsed.data.request_id,
       capturedAt,
       text: parsed.data.text,
+      preloadedCatalogPromise,
     });
 
     return createSuccessResponse(result);

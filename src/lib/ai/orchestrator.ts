@@ -34,6 +34,7 @@ export interface ParsePipelineResponse {
   transcript: string;
   suggestedTranscript: string | null;
   rawAlternative: RawTranscriptDraftAlternative | null;
+  suggestedAlternative?: RawTranscriptDraftAlternative | null;
   draft: TransactionDraft;
   warnings: string[];
   mappingConflict: boolean;
@@ -125,7 +126,7 @@ async function dispatchCleanAiLog(entry: LogEntryInput): Promise<void> {
   }
 }
 
-async function loadUserCatalog(supabase: SupabaseClient): Promise<{
+export async function loadUserCatalog(supabase: SupabaseClient): Promise<{
   categories: WhitelistCategory[];
   mappings: CategoryMappingRule[];
 }> {
@@ -288,6 +289,8 @@ async function runExtractionStage(params: {
       ...(params.audioMeta ?? {}),
       retry_count: extraction.retryCount,
       tokens: extraction.usageTokens ?? null,
+      initial_category_source: evaluation.draft.categorySource,
+      has_suggestion: Boolean(evaluation.suggestedTranscript),
     },
   });
 
@@ -300,6 +303,7 @@ async function runExtractionStage(params: {
     transcript: params.transcript,
     suggestedTranscript: evaluation.suggestedTranscript,
     rawAlternative: evaluation.rawAlternative,
+    suggestedAlternative: evaluation.suggestedAlternative ?? null,
     draft: evaluation.draft,
     warnings: evaluation.warnings,
     mappingConflict: evaluation.mappingConflict,
@@ -435,6 +439,10 @@ export async function runTextPipeline(params: {
   requestId: string;
   capturedAt: string;
   text: string;
+  preloadedCatalogPromise?: Promise<{
+    categories: WhitelistCategory[];
+    mappings: CategoryMappingRule[];
+  } | null>;
 }): Promise<ParsePipelineResponse> {
   const cfEnv = getCloudflareEnv();
   if (!cfEnv) {
@@ -455,5 +463,6 @@ export async function runTextPipeline(params: {
     cfAccountId: cfEnv.accountId,
     cfApiToken: cfEnv.apiToken,
     cfLlmModel: cfEnv.llmModel,
+    preloadedCatalogPromise: params.preloadedCatalogPromise,
   });
 }

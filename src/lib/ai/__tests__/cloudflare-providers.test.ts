@@ -134,8 +134,8 @@ describe("Cloudflare AI providers & orchestrator (retry + quota 429/3036)", () =
     const result = await provider.extract({
       transcript: "Sáng nay ăn phở 45k",
       allowedCategories: [{ id: "c-food", name: "Ăn uống", type: "expense" }],
-      promptVersion: "v1.0",
-      schemaVersion: "v1.0",
+      promptVersion: "v1.1",
+      schemaVersion: "v1.1",
       requestId: "550e8400-e29b-41d4-a716-446655440000",
     });
 
@@ -434,9 +434,17 @@ describe("Cloudflare AI providers & orchestrator (retry + quota 429/3036)", () =
       max_tokens?: number;
       messages: Array<{ role: string }>;
     };
-    expect(llmCallBody.max_tokens).toBe(256);
+    expect(llmCallBody.max_tokens).toBe(220);
 
     expect(insertedLogs).toHaveLength(1);
+    expect(insertedLogs[0]).toMatchObject({
+      prompt_version: "v1.1",
+      schema_version: "v1.1",
+      usage_meta: {
+        initial_category_source: "llm_suggestion",
+        has_suggestion: true,
+      },
+    });
     const logDump = JSON.stringify(insertedLogs[0]);
     expect(logDump).not.toContain("cơm sượng");
     expect(logDump).not.toContain("cơm sườn");

@@ -271,6 +271,8 @@ describe("runVoicePipeline telemetry sạch PII (INV-07)", () => {
         audio_bytes: sampleAudio.byteLength,
         retry_count: 0,
         tokens: null,
+        initial_category_source: "llm_suggestion",
+        has_suggestion: false,
       });
       const serializedLog = JSON.stringify(logRow);
       expect(serializedLog).not.toContain(transcriptText);

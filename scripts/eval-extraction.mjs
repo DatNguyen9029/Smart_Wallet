@@ -2,7 +2,7 @@
 /**
  * Script đánh giá AI & Ablation (B0 -> B3) theo giao thức TEST_PLAN.md §5 (INV-10).
  * - Dùng chung 1 nguồn chân lý duy nhất (Node 24 native TypeScript ESM) với runtime backend:
- *   + src/lib/ai/prompts.ts (prompt & json_schema v1.0, 4 few-shots + suggested_transcript)
+ *   + src/lib/ai/prompts.ts (prompt & json_schema v1.1, 4 few-shots, max_tokens = 220 + suggested_transcript)
  *   + src/lib/rules/pipeline-rules.ts (applyDeterministicRules, rawLLMExtractionSchema)
  *   + src/lib/rules/money-normalizer.ts (config/lexicon_v1.json)
  *   + src/lib/rules/date-normalizer.ts (Asia/Ho_Chi_Minh, phương ngữ 3 miền & thứ trong tuần)
@@ -15,6 +15,7 @@ import path from "node:path";
 import {
   EXTRACTION_FEW_SHOT_MESSAGES,
   EXTRACTION_JSON_SCHEMA,
+  EXTRACTION_MAX_OUTPUT_TOKENS,
   buildRetryPrompt,
   buildSystemPrompt,
   buildUserPrompt,
@@ -32,7 +33,7 @@ import {
 
 const REFERENCE_CAPTURED_AT = "2026-12-26T05:00:00.000Z";
 const REFERENCE_TODAY_VN = getTodayVnDate(REFERENCE_CAPTURED_AT);
-const LLM_MAX_OUTPUT_TOKENS = 256;
+const LLM_MAX_OUTPUT_TOKENS = EXTRACTION_MAX_OUTPUT_TOKENS;
 
 const SPLIT_FILES = {
   dev: "data/sentence_bank_dev.csv",
@@ -326,7 +327,8 @@ async function runSingleLlmCall(url, apiToken, payload) {
   const json = await res.json().catch(() => ({}));
   if (
     res.status === 429 ||
-    (Array.isArray(json?.errors) && json.errors.some((e) => e?.code === 3036))
+    (Array.isArray(json?.errors) &&
+      json.errors.some((e) => e?.code === 3036 || e?.code === 4006))
   ) {
     throw new Error("PROVIDER_QUOTA_EXCEEDED");
   }

@@ -14,10 +14,7 @@ import {
   createSuccessResponse,
 } from "@/lib/api/errors";
 import { validateAudioUpload } from "@/lib/rules/audio-validator";
-import {
-  createServerSupabaseClient,
-  getServerAuthContext,
-} from "@/lib/supabase/server";
+import * as supabaseServer from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,15 +22,29 @@ export const dynamic = "force-dynamic";
 const uuidSchema = z.string().uuid();
 
 export async function POST(request: Request) {
-  // Song song hóa kiểm tra JWT user (bỏ RPC is_admin), đọc multipart FormData và khởi tạo Supabase client
-  const [auth, formDataOutcome, supabase] = await Promise.all([
-    getServerAuthContext({ skipAdminCheck: true }),
+  // Song song hóa kiểm tra JWT nhẹ (getServerUserOnlyContext, không gọi RPC is_admin) và đọc multipart FormData
+  const hasFastUserCtx = "getServerUserOnlyContext" in supabaseServer;
+  const userCtxPromise = hasFastUserCtx
+    ? supabaseServer.getServerUserOnlyContext()
+      : Promise.all([
+          supabaseServer.getServerAuthContext({ skipAdminCheck: true }),
+          supabaseServer.createServerSupabaseClient(),
+        ]).then(([a, sb]) => ({
+          configured: a.configured,
+          authenticated: a.authenticated,
+          userId: a.userId,
+          email: a.email,
+          supabase: sb,
+        }));
+
+  const [auth, formDataOutcome] = await Promise.all([
+    userCtxPromise,
     request
       .formData()
       .then((fd) => ({ ok: true as const, formData: fd }))
       .catch(() => ({ ok: false as const, formData: null })),
-    createServerSupabaseClient(),
   ]);
+  const supabase = auth.supabase;
 
   if (!auth.configured) {
     return createErrorResponse({

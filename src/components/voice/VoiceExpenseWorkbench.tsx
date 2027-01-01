@@ -126,6 +126,7 @@ interface DraftPayload {
   transcript: string;
   suggestedTranscript?: string | null;
   rawAlternative?: RawDraftAlternativePayload | null;
+  suggestedAlternative?: RawDraftAlternativePayload | null;
   draft: DraftFieldsPayload;
   warnings: string[];
   mappingConflict: boolean;
@@ -667,7 +668,13 @@ export function VoiceExpenseWorkbench({
 
       if (choice === "restored" && currentResult.suggestedTranscript) {
         if (stage === "rejected") {
-          if (
+          if (currentResult.suggestedAlternative) {
+            applyDraftSnapshotToForm(
+              currentResult.suggestedAlternative.draft,
+              currentResult.suggestedTranscript
+            );
+            setStage("review");
+          } else if (
             currentResult.draft.transactionType !== null ||
             currentResult.draft.categoryId !== null
           ) {
@@ -681,6 +688,16 @@ export function VoiceExpenseWorkbench({
           }
           return;
         }
+        if (
+          currentResult.status === "rejected" &&
+          currentResult.suggestedAlternative
+        ) {
+          applyDraftSnapshotToForm(
+            currentResult.suggestedAlternative.draft,
+            currentResult.suggestedTranscript
+          );
+          return;
+        }
         applyDraftSnapshotToForm(
           currentResult.draft,
           currentResult.suggestedTranscript
@@ -689,8 +706,9 @@ export function VoiceExpenseWorkbench({
       }
 
       // choice === "raw": chuyển 0ms về bản nháp gốc mà không cần gọi lại API
-      if (stage === "rejected") {
+      if (stage === "rejected" || currentResult.status === "rejected") {
         setEditableTranscript(currentResult.transcript);
+        setStage("rejected");
         return;
       }
       if (currentResult.rawAlternative) {
@@ -999,7 +1017,7 @@ export function VoiceExpenseWorkbench({
       setStage("preparing");
       startMeter(stream);
 
-      // Chờ 250ms để mic AGC ổn định, tránh cắt mất phụ âm đầu ("Sáng", "Đổ")
+      // Chờ 180ms để mic AGC ổn định, tránh cắt mất phụ âm đầu ("Sáng", "Đổ")
       warmupTimerRef.current = window.setTimeout(() => {
         warmupTimerRef.current = null;
         if (cancelledRef.current || !streamRef.current) {
@@ -1186,10 +1204,20 @@ export function VoiceExpenseWorkbench({
       editedFields.push("note");
     }
 
+    const baselineForSave =
+      transcriptChoice === "raw" &&
+      currentResult.suggestedTranscript &&
+      currentResult.rawAlternative
+        ? currentResult.rawAlternative.draft
+        : currentResult.status === "rejected" &&
+            currentResult.suggestedAlternative
+          ? currentResult.suggestedAlternative.draft
+          : currentResult.draft;
+
     const categorySource =
-      editCategoryId !== currentResult.draft.categoryId
+      editCategoryId !== baselineForSave.categoryId
         ? "user_override"
-        : (currentResult.draft.categorySource ?? "user_override");
+        : (baselineForSave.categorySource ?? "user_override");
 
     setStage("confirming");
     try {
@@ -1247,29 +1275,46 @@ export function VoiceExpenseWorkbench({
     (isActiveMic ||
       ((stage === "uploading" || stage === "processing") && hasLiveCaption));
 
+  const usingSuggestedFromRejected =
+    transcriptChoice === "restored" &&
+    currentResult?.status === "rejected" &&
+    Boolean(currentResult?.suggestedAlternative);
+
   const usingRawAlternative =
     transcriptChoice === "raw" &&
     Boolean(currentResult?.suggestedTranscript) &&
     Boolean(currentResult?.rawAlternative);
 
-  const activeDraft = usingRawAlternative
-    ? currentResult!.rawAlternative!.draft
-    : currentResult?.draft ?? null;
-  const activeStatus = usingRawAlternative
-    ? currentResult!.rawAlternative!.pipelineStatus
-    : currentResult?.status ?? "ready_for_review";
-  const activeWarnings = usingRawAlternative
-    ? currentResult!.rawAlternative!.warnings
-    : currentResult?.warnings ?? [];
-  const activeMappingConflict = usingRawAlternative
-    ? currentResult!.rawAlternative!.mappingConflict
-    : currentResult?.mappingConflict ?? false;
-  const activeConflictCandidates = usingRawAlternative
-    ? currentResult!.rawAlternative!.conflictCandidates
-    : currentResult?.conflictCandidates ?? [];
-  const activeClarificationQuestion = usingRawAlternative
-    ? currentResult!.rawAlternative!.clarificationQuestion
-    : currentResult?.clarificationQuestion ?? null;
+  const activeDraft = usingSuggestedFromRejected
+    ? currentResult!.suggestedAlternative!.draft
+    : usingRawAlternative
+      ? currentResult!.rawAlternative!.draft
+      : currentResult?.draft ?? null;
+  const activeStatus = usingSuggestedFromRejected
+    ? currentResult!.suggestedAlternative!.pipelineStatus
+    : usingRawAlternative
+      ? currentResult!.rawAlternative!.pipelineStatus
+      : currentResult?.status ?? "ready_for_review";
+  const activeWarnings = usingSuggestedFromRejected
+    ? currentResult!.suggestedAlternative!.warnings
+    : usingRawAlternative
+      ? currentResult!.rawAlternative!.warnings
+      : currentResult?.warnings ?? [];
+  const activeMappingConflict = usingSuggestedFromRejected
+    ? currentResult!.suggestedAlternative!.mappingConflict
+    : usingRawAlternative
+      ? currentResult!.rawAlternative!.mappingConflict
+      : currentResult?.mappingConflict ?? false;
+  const activeConflictCandidates = usingSuggestedFromRejected
+    ? currentResult!.suggestedAlternative!.conflictCandidates
+    : usingRawAlternative
+      ? currentResult!.rawAlternative!.conflictCandidates
+      : currentResult?.conflictCandidates ?? [];
+  const activeClarificationQuestion = usingSuggestedFromRejected
+    ? currentResult!.suggestedAlternative!.clarificationQuestion
+    : usingRawAlternative
+      ? currentResult!.rawAlternative!.clarificationQuestion
+      : currentResult?.clarificationQuestion ?? null;
 
   const activeBaselineTranscript =
     currentResult?.suggestedTranscript && transcriptChoice === "restored"

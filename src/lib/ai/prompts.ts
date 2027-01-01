@@ -2,10 +2,12 @@ import type { WhitelistCategory } from "../rules/category-mapper.ts";
 
 /**
  * Prompt, JSON Schema và 4 Few-shot cốt lõi đồng bộ 1-1 với prompts/extraction_v1.md
- * (PROMPT_VERSION = v1.0, SCHEMA_VERSION = v1.0).
- * Đã tối ưu độ gọn token (4 few-shots) để giảm độ trễ LLM < 5s và tích hợp `suggested_transcript`
+ * (PROMPT_VERSION = v1.1, SCHEMA_VERSION = v1.1).
+ * Đã tối ưu độ gọn token (4 few-shots, max_tokens = 220) để giảm độ trễ LLM < 5s và tích hợp `suggested_transcript`
  * cho khôi phục lỗi âm vị/thanh điệu STT ("Ý bạn là: ...").
  */
+
+export const EXTRACTION_MAX_OUTPUT_TOKENS = 220;
 
 export const EXTRACTION_JSON_SCHEMA = {
   type: "object",

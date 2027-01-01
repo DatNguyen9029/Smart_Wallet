@@ -2,6 +2,7 @@ import { rawLLMExtractionSchema } from "@/lib/rules/pipeline-rules";
 import {
   EXTRACTION_FEW_SHOT_MESSAGES,
   EXTRACTION_JSON_SCHEMA,
+  EXTRACTION_MAX_OUTPUT_TOKENS,
   buildRetryPrompt,
   buildSystemPrompt,
   buildUserPrompt,
@@ -20,7 +21,7 @@ import {
 
 const LLM_TIMEOUT_MS = 20_000;
 const MAX_SCHEMA_RETRIES = 1;
-const LLM_MAX_OUTPUT_TOKENS = 256;
+const LLM_MAX_OUTPUT_TOKENS = EXTRACTION_MAX_OUTPUT_TOKENS;
 
 export interface CloudflareExtractionConfig {
   accountId: string;

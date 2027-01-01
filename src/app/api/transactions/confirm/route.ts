@@ -1,13 +1,11 @@
+import { after } from "next/server";
 import { z } from "zod";
 import {
   createErrorResponse,
   createSuccessResponse,
 } from "@/lib/api/errors";
 import { isFutureVnDate } from "@/lib/rules/date-normalizer";
-import {
-  createServerSupabaseClient,
-  getServerAuthContext,
-} from "@/lib/supabase/server";
+import { getServerUserOnlyContext } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -64,7 +62,13 @@ const confirmSchema = z
   });
 
 export async function POST(request: Request) {
-  const auth = await getServerAuthContext();
+  const [auth, bodyOutcome] = await Promise.all([
+    getServerUserOnlyContext(),
+    request
+      .json()
+      .then((b) => ({ ok: true as const, body: b }))
+      .catch(() => ({ ok: false as const, body: null })),
+  ]);
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -80,10 +84,7 @@ export async function POST(request: Request) {
     });
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
+  if (!bodyOutcome.ok) {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
       message: "Nội dung yêu cầu không hợp lệ. Vui lòng thử lại.",
@@ -91,7 +92,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const parsed = confirmSchema.safeParse(body);
+  const parsed = confirmSchema.safeParse(bodyOutcome.body);
   if (!parsed.success) {
     const firstIssue = parsed.error.issues[0];
     return createErrorResponse({
@@ -120,7 +121,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const supabase = await createServerSupabaseClient();
+  const supabase = auth.supabase;
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -191,17 +192,25 @@ export async function POST(request: Request) {
     });
   }
 
-  // Cập nhật ai_logs sạch metadata (không chứa audio/transcript/PII — INV-07)
+  // Cập nhật ai_logs sạch metadata qua after() để trả phản hồi ngay (fallback await ngoài request scope)
   if (payload.input_source !== "manual") {
-    await supabase
-      .from("ai_logs")
-      .update({
-        pipeline_status: "confirmed",
-        edited_fields: Array.from(new Set(payload.edited_fields)),
-        category_source: payload.category_source,
-      })
-      .eq("user_id", auth.userId)
-      .eq("request_id", payload.request_id);
+    const userId = auth.userId;
+    const logUpdateTask = Promise.resolve(
+      supabase
+        .from("ai_logs")
+        .update({
+          pipeline_status: "confirmed",
+          edited_fields: Array.from(new Set(payload.edited_fields)),
+          category_source: payload.category_source,
+        })
+        .eq("user_id", userId)
+        .eq("request_id", payload.request_id)
+    ).catch(() => {});
+    try {
+      after(() => logUpdateTask);
+    } catch {
+      await logUpdateTask;
+    }
   }
 
   return createSuccessResponse(
