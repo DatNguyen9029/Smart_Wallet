@@ -17,7 +17,10 @@ import {
   normalizeVietnameseMoney,
 } from "./money-normalizer.ts";
 import { normalizeTransactionNote } from "./note-normalizer.ts";
-import { resolvePhoneticSuggestion } from "./phonetic-restorer.ts";
+import {
+  resolvePhoneticSuggestion,
+  restoreVietnameseTranscript,
+} from "./phonetic-restorer.ts";
 
 export const EXTRACTION_REASON_CODES = [
   "OK",
@@ -597,7 +600,10 @@ export function applyDeterministicRules(
 
   // 4. Chuẩn hóa ghi chú trước rồi phân loại danh mục & kiểm tra xung đột mapping (D-10)
   const txType = raw.transaction_type ?? rescuedTxType;
-  const primaryNote = normalizeTransactionNote(raw.note ?? "");
+  const noteInput = suggestedTranscript
+    ? restoreVietnameseTranscript(raw.note ?? "").restored
+    : (raw.note ?? "");
+  const primaryNote = normalizeTransactionNote(noteInput);
   const safeNote =
     primaryNote || buildFallbackNoteFromTranscript(effectiveTranscript);
 

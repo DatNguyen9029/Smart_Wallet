@@ -32,16 +32,52 @@ function matchCaseFirst(source: string, replacement: string): string {
   return replacement.charAt(0).toUpperCase() + replacement.slice(1);
 }
 
+const VALID_TENS_BEFORE_LAM = new Set([
+  "mười",
+  "mươi",
+  "mưới",
+  "hăm",
+  "hai",
+  "ba",
+  "bốn",
+  "năm",
+  "sáu",
+  "bảy",
+  "bẩy",
+  "tám",
+  "chín",
+]);
+
 const PHONETIC_RULES: readonly ContextualPhoneticRule[] = [
   // 1. Giới từ / động từ chỉ chi phí trước cụm số: "hệt hai mưới" -> "hết hai mưới"
   {
     id: "het_before_number",
     pattern:
-      /(?<![\p{L}\p{N}])(hệt|hếch)(?=\s+(?:\d+|một|hai|ba|bốn|năm|sáu|bảy|bẩy|tám|chín|mười|hăm|chục|trăm|chăm|nửa|mấy|vài))(?![\p{L}\p{N}])/giu,
+      /(?<![\p{L}\p{N}])(hệt|hếch)(?=\s+(?:\d+|một|hai|ba|bốn|năm|lăm|sáu|bảy|bẩy|tám|chín|mười|hăm|chục|trăm|chăm|triệu|chiệu|trịu|triêu|củ|chai|xị|lít|nửa|mấy|vài))(?![\p{L}\p{N}])/giu,
     replace: (m) => matchCaseFirst(m, "hết"),
   },
 
-  // 2. Lỗi thanh điệu & phụ âm số đếm / đơn vị tiền tệ (bao gồm biến thể phát âm L2)
+  // 2. Lỗi thanh điệu & phụ âm số đếm / đơn vị tiền tệ (bao gồm biến thể phát âm L2 & l/n)
+  {
+    id: "lam_before_scale",
+    pattern:
+      /(?<![\p{L}\p{N}])lăm(?=\s+(?:mươi|mưới|chục|trăm|chăm)(?![\p{L}\p{N}]))/giu,
+    replace: (m) => matchCaseFirst(m, "năm"),
+  },
+  {
+    id: "lam_standalone_before_unit",
+    pattern:
+      /(?:(^)(lăm)|(?<![\p{L}\p{N}])([\p{L}\p{N}]+)(\s+)(lăm))(?=\s+(?:nghìn|ngàn|nghình|ngình|ngìn|ngàng|triệu|chiệu|trịu|triêu|củ|chai|xị|lít|cành|ca|k)(?![\p{L}\p{N}]))/giu,
+    replace: (match, startAnchor, startLam, prevWord, space, afterPrevLam) => {
+      if (startLam) {
+        return `${startAnchor}${matchCaseFirst(startLam, "năm")}`;
+      }
+      if (prevWord && VALID_TENS_BEFORE_LAM.has(prevWord.toLowerCase())) {
+        return match;
+      }
+      return `${prevWord}${space}${matchCaseFirst(afterPrevLam, "năm")}`;
+    },
+  },
   {
     id: "muoi_tonal",
     pattern:
@@ -166,6 +202,11 @@ const PHONETIC_RULES: readonly ContextualPhoneticRule[] = [
     replace: (m) => matchCaseFirst(m, "gửi xe"),
   },
   {
+    id: "sua_rua_va_se",
+    pattern: /(?<![\p{L}\p{N}])(sửa|rửa|vá|bơm|thay)\s+se(?![\p{L}\p{N}])/giu,
+    replace: (_m, head) => `${head} xe`,
+  },
+  {
     id: "thay_nhot",
     pattern: /(?<![\p{L}\p{N}])thay\s+nhợt(?![\p{L}\p{N}])/giu,
     replace: (m) => matchCaseFirst(m, "thay nhớt"),
@@ -264,10 +305,13 @@ const DIALECT_PHRASE_CANONICAL_PAIRS: ReadonlyArray<readonly [RegExp, string]> =
   [/(?<![\p{L}\p{N}])đôi vớ(?![\p{L}\p{N}])/giu, "đôi tất"],
   [/(?<![\p{L}\p{N}])nhăm(?![\p{L}\p{N}])/giu, "lăm"],
   [/(?<![\p{L}\p{N}])hăm(?=\s+(?:mốt|hai|ba|bốn|tư|lăm|sáu|bảy|tám|chín|nghìn|ngàn|k|ca|cành|bạc))(?![\p{L}\p{N}])/giu, "hai mươi"],
+  [/(?<![\p{L}\p{N}])một\s+chục(?![\p{L}\p{N}])/giu, "mười"],
   [/(?<![\p{L}\p{N}])(hai|ba|bốn|năm|sáu|bảy|tám|chín)\s+chục(?![\p{L}\p{N}])/giu, "$1 mươi"],
   [/(?<![\p{L}\p{N}])(hai|ba|bốn|năm|sáu|bảy|tám|chín)\s+lăm(?![\p{L}\p{N}])/giu, "$1 mươi lăm"],
+  [/(?<![\p{L}])(\d+)\s*(?:ngàn|cành|ca|k)(?![\p{L}\p{N}])/giu, "$1 nghìn"],
+  [/(?<![\p{L}])(\d+)\s*tr(?![\p{L}\p{N}])/giu, "$1 triệu"],
   [/(?<![\p{L}\p{N}])(?:ngàn|cành|ca|k)(?![\p{L}\p{N}])/giu, "nghìn"],
-  [/(?<![\p{L}\p{N}])(mươi|trăm|nghìn|triệu)\s+bạc(?![\p{L}\p{N}])/giu, "$1 nghìn"],
+  [/(?<![\p{L}\p{N}])(mười|chục|mươi|trăm|nghìn|triệu)\s+bạc(?![\p{L}\p{N}])/giu, "$1 nghìn"],
   [/(?<![\p{L}\p{N}])(?:tôi|mình|em|đồng|vnđ|vnd)(?![\p{L}\p{N}])/giu, " "],
 ];
 
@@ -279,8 +323,12 @@ function canonicalizeRegionalDialect(text: string): string {
   return out.replace(/\bnghìn\s+nghìn\b/gu, "nghìn").replace(/\s+/g, " ").trim();
 }
 
-const QUANTITATIVE_TOKEN_REGEX =
-  /(?:\d+|(?<![\p{L}\p{N}])(?:không|linh|lẻ|một|mốt|hai|ba|bốn|tư|năm|lăm|nhăm|sáu|bảy|bẩy|tám|chín|mười|mươi|mưới|hăm|chục|trăm|chăm|nghìn|ngàn|nghình|ngình|ngìn|ngàng|triệu|chiệu|trịu|triêu|cành|xị|lít|củ|chai|ca|k|rưỡi|rưởi|nửa)(?![\p{L}\p{N}]))/iu;
+const QUANTITATIVE_TOKEN_GLOBAL_REGEX =
+  /(?:\d+|(?<![\p{L}\p{N}])(?:không|linh|lẻ|một|mốt|hai|ba|bốn|tư|năm|lăm|nhăm|sáu|bảy|bẩy|tám|chín|mười|mươi|mưới|hăm|chục|trăm|chăm|nghìn|ngàn|nghình|ngình|ngìn|ngàng|triệu|chiệu|trịu|triêu|cành|xị|lít|củ|chai|ca|k|rưỡi|rưởi|nửa)(?![\p{L}\p{N}]))/giu;
+
+function countQuantitativeTokens(text: string): number {
+  return (text.match(QUANTITATIVE_TOKEN_GLOBAL_REGEX) ?? []).length;
+}
 
 function extractDigitGroups(text: string): string[] {
   return text.match(/\d+/g) ?? [];
@@ -341,26 +389,25 @@ export function validateSuggestedTranscript(
     return null;
   }
 
-  // Guard 3: Chặn tuyệt đối ảo giác bịa số tiền (INV-02)
-  const rawHasQuantity = QUANTITATIVE_TOKEN_REGEX.test(rawNorm);
-  const candHasQuantity = QUANTITATIVE_TOKEN_REGEX.test(candNorm);
-  if (!rawHasQuantity && candHasQuantity) {
+  // Guard 3: Chặn tuyệt đối ảo giác bịa số tiền hoặc thay đổi nhóm chữ số (INV-02)
+  const rawQuantCount = countQuantitativeTokens(rawNorm);
+  const candQuantCount = countQuantitativeTokens(candNorm);
+  if (rawQuantCount === 0 && candQuantCount > 0) {
     return null;
   }
 
   const rawDigits = extractDigitGroups(rawNorm);
   const candDigits = extractDigitGroups(candNorm);
-  if (
-    rawDigits.length > 0 &&
-    candDigits.length > 0 &&
-    rawDigits.join(",") !== candDigits.join(",")
-  ) {
+  if (rawDigits.join(",") !== candDigits.join(",")) {
     return null;
   }
 
   // Guard 4: Kiểm tra độ tương đồng âm vị & độ dài câu
   const rawWords = rawNorm.split(" ").filter(Boolean);
   const candWords = candNorm.split(" ").filter(Boolean);
+  if (candWords.length > rawWords.length && candQuantCount > rawQuantCount) {
+    return null;
+  }
   if (Math.abs(candWords.length - rawWords.length) > 2) {
     return null;
   }

@@ -26,6 +26,10 @@ describe("phonetic-restorer ('Ý bạn là: ...' + Dialect & Hallucination Guard
       ["Sáng ăn phỡ hết ba mưới ngàng", "Sáng ăn phở hết ba mươi ngàn"],
       ["Đóng tiền điệng với tiền nược", "Đóng tiền điện với tiền nước"],
       ["Gữi xe năm nghìn", "Gửi xe năm nghìn"],
+      ["Đổ xăng lăm mươi nghìn", "Đổ xăng năm mươi nghìn"],
+      ["Gửi xe lăm nghìn", "Gửi xe năm nghìn"],
+      ["Mua điện thoại hệt triệu rưởi", "Mua điện thoại hết triệu rưỡi"],
+      ["Đi rửa se hai mươi nghìn", "Đi rửa xe hai mươi nghìn"],
     ];
 
     for (const [input, expected] of cases) {
@@ -42,6 +46,12 @@ describe("phonetic-restorer ('Ý bạn là: ...' + Dialect & Hallucination Guard
     const res = restoreVietnameseTranscript("Hai chăm chỉ học tập");
     expect(res.changed).toBe(false);
     expect(res.restored).toBe("Hai chăm chỉ học tập");
+
+    // Bảo toàn 'lăm' hợp lệ sau hàng chục và xử lý chuỗi rỗng / dấu câu an toàn
+    expect(restoreVietnameseTranscript("Ăn xôi mười lăm nghìn").changed).toBe(false);
+    expect(restoreVietnameseTranscript("Ăn phở bốn lăm nghìn").changed).toBe(false);
+    expect(restoreVietnameseTranscript("   ").changed).toBe(false);
+    expect(validateSuggestedTranscript("...", "Ăn phở")).toBeNull();
   });
 
   it("tôn trọng phương ngữ Bắc - Trung - Nam hợp lệ, tuyệt đối KHÔNG hiện 'Ý bạn là' khi LLM chỉ dịch phương ngữ (Q2)", () => {
@@ -65,6 +75,14 @@ describe("phonetic-restorer ('Ý bạn là: ...' + Dialect & Hallucination Guard
       [
         "Sáng nay ăn phở bốn nhăm nghìn.",
         "Sáng nay ăn phở bốn mươi lăm nghìn",
+      ],
+      [
+        "Ăn phở 50k",
+        "Ăn phở 50 nghìn",
+      ],
+      [
+        "Gởi xe một chục bạc",
+        "Gửi xe mười nghìn",
       ],
     ];
 
@@ -92,6 +110,16 @@ describe("phonetic-restorer ('Ý bạn là: ...' + Dialect & Hallucination Guard
     ).toBeNull();
     expect(
       validateSuggestedTranscript("Ăn phở 45k", "Ăn phở 50k")
+    ).toBeNull();
+    // Chặn trường hợp câu gốc có lượng từ danh từ ('một tô') nhưng không có giá tiền, LLM bịa thêm số hoặc chữ
+    expect(
+      validateSuggestedTranscript("Ăn bún bò một tô", "Ăn bún bò một tô 45k")
+    ).toBeNull();
+    expect(
+      validateSuggestedTranscript("Ăn bún bò một tô", "Ăn bún bò một tô năm chục")
+    ).toBeNull();
+    expect(
+      validateSuggestedTranscript("Ăn phở 45k", "Ăn phở bốn lăm nghìn")
     ).toBeNull();
     // Vẫn cho phép sửa lỗi âm vị của câu thiếu tiền mà không bịa số
     expect(validateSuggestedTranscript("Đồ săng", "Đổ xăng")).toBe("Đổ xăng");

@@ -403,6 +403,33 @@ describe("pipeline-rules (Zod + B3 deterministic engine)", () => {
     expect(res.draft.note).toBe("Ăn cơm sườn");
     expect(res.rawAlternative).not.toBeNull();
     expect(res.rawAlternative?.draft.transactionDate).toBe("2026-12-25");
+
+    // Kể cả khi LLM để suggested_transcript = null và giữ nguyên note lỗi 'Đồ săng', Layer 1 vẫn khôi phục đồng bộ cả danh mục lẫn note
+    const layer1Only = applyDeterministicRules({
+      raw: {
+        outcome: "extract",
+        reason_code: "OK",
+        transaction_type: "expense",
+        amount_raw: "hệt năm mưới nghìn",
+        amount_vnd: null,
+        date_expression: null,
+        category_name: "Chi khác",
+        merchant: null,
+        keyword: null,
+        note: "Đồ săng",
+        clarification_question: null,
+        suggested_transcript: null,
+      },
+      transcript: "Đồ săng hệt năm mưới nghìn",
+      capturedAt: "2026-12-26T05:00:00.000Z",
+      allowedCategories: CATS,
+      mappings: MAPS,
+    });
+    expect(layer1Only.pipelineStatus).toBe("ready_for_review");
+    expect(layer1Only.suggestedTranscript).toBe("Đổ xăng hết năm mươi nghìn");
+    expect(layer1Only.draft.amountVnd).toBe(50000);
+    expect(layer1Only.draft.categoryId).toBe("c-move");
+    expect(layer1Only.draft.note).toBe("Đổ xăng");
   });
 
   it("cứu câu ngắn thiếu tiền ('Đổ xăng') sang needs_clarification với Di chuyển + note='Đổ xăng', nhưng giữ nguyên reject cho câu lệnh OOS-019", () => {

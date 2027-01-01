@@ -115,6 +115,9 @@ describe("money-normalizer (INV-02, LEXICON_VERSION v1.0)", () => {
       ["hai mưới nghìn", "Qua ăn cơm sườn hết hai mưới nghìn", 20000],
       ["hai chăm nghìn", "Mua thuốc hai chăm nghìn", 200000],
       ["ba chiệu rưởi", "Đóng tiền trọ ba chiệu rưởi", 3500000],
+      ["lăm mươi nghìn", "Đổ xăng lăm mươi nghìn", 50000],
+      ["hệt hai mưới nghìn", "Qua ăn cơm sượng hệt hai mưới nghìn", 20000],
+      ["một chục bạc", "Gởi xe một chục bạc", 10000],
     ];
 
     for (const [amountRaw, transcript, expected] of regionalCases) {

@@ -380,6 +380,8 @@ function parseRemainderAfterUnit(
   return null;
 }
 
+const LEADING_SPEND_PARTICLES = new Set(["hết", "hệt", "hếch", "tốn", "mất"]);
+
 const TRAILING_MODAL_PARTICLES = new Set([
   "lận",
   "luôn",
@@ -408,6 +410,13 @@ function parseTokensToVnd(
   const tokens = rawTokens.filter(
     (t) => t !== "đồng" && t !== "vnd" && t !== "vnđ" && t !== "đ"
   );
+  // Loại bỏ động từ chi phí lỡ dính ở đầu amount_raw ("hết 45 ngàn", "hệt hai mưới nghìn")
+  while (
+    tokens.length > 1 &&
+    LEADING_SPEND_PARTICLES.has(tokens[0])
+  ) {
+    tokens.shift();
+  }
   while (
     tokens.length > 1 &&
     TRAILING_MODAL_PARTICLES.has(tokens[tokens.length - 1])
