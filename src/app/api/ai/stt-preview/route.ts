@@ -6,7 +6,7 @@ import {
 } from "@/lib/api/errors";
 import { getCloudflareEnv } from "@/lib/env";
 import { validateAudioUpload } from "@/lib/rules/audio-validator";
-import { getServerAuthContext } from "@/lib/supabase/server";
+import { getServerUserOnlyContext } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,7 +18,13 @@ export const dynamic = "force-dynamic";
  * - TUYỆT ĐỐI KHÔNG console.log audio hay transcript (INV-07).
  */
 export async function POST(request: Request) {
-  const auth = await getServerAuthContext();
+  const [auth, formDataOutcome] = await Promise.all([
+    getServerUserOnlyContext(),
+    request
+      .formData()
+      .then((fd) => ({ ok: true as const, formData: fd }))
+      .catch(() => ({ ok: false as const, formData: null })),
+  ]);
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -43,16 +49,14 @@ export async function POST(request: Request) {
     });
   }
 
-  let formData: FormData;
-  try {
-    formData = await request.formData();
-  } catch {
+  if (!formDataOutcome.ok || !formDataOutcome.formData) {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
       message: "Dữ liệu gửi lên không hợp lệ. Vui lòng thử lại.",
       retryable: false,
     });
   }
+  const formData = formDataOutcome.formData;
 
   const audioField = formData.get("audio");
   if (!(audioField instanceof File)) {

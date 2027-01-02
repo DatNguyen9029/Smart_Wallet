@@ -5,7 +5,7 @@
     "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
     "reference_captured_at": "2026-12-26T05:00:00.000Z",
     "seed_categories_count": 12,
-    "seed_mappings_count": 114,
+    "seed_mappings_count": 250,
     "n": 20,
     "a_correct": 0,
     "a_correct_without_date": 0,
@@ -22,9 +22,9 @@
     "safe_clarification_rate": null,
     "false_extraction_count": 0,
     "false_clarification_count": 0,
-    "latency_p50_ms": 2127,
-    "latency_p95_ms": 4014,
-    "timestamp": "2026-12-26T06:09:53.756Z"
+    "latency_p50_ms": 2308,
+    "latency_p95_ms": 2874,
+    "timestamp": "2027-01-01T01:38:49.359Z"
   },
   "details": [
     {
@@ -43,7 +43,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 2399
+      "latencyMs": 2472
     },
     {
       "id": "OOS-002",
@@ -61,7 +61,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 2241
+      "latencyMs": 2219
     },
     {
       "id": "OOS-003",
@@ -79,7 +79,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 2868
+      "latencyMs": 2304
     },
     {
       "id": "OOS-004",
@@ -97,7 +97,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 1841
+      "latencyMs": 2386
     },
     {
       "id": "OOS-005",
@@ -115,7 +115,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 2876
+      "latencyMs": 2226
     },
     {
       "id": "OOS-006",
@@ -133,7 +133,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 2011
+      "latencyMs": 2793
     },
     {
       "id": "OOS-007",
@@ -151,7 +151,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 1793
+      "latencyMs": 2548
     },
     {
       "id": "OOS-008",
@@ -169,7 +169,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 2092
+      "latencyMs": 2307
     },
     {
       "id": "OOS-009",
@@ -187,7 +187,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 2960
+      "latencyMs": 2308
     },
     {
       "id": "OOS-010",
@@ -205,7 +205,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 2734
+      "latencyMs": 2447
     },
     {
       "id": "OOS-011",
@@ -223,7 +223,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 4014
+      "latencyMs": 1995
     },
     {
       "id": "OOS-012",
@@ -241,7 +241,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 2060
+      "latencyMs": 2300
     },
     {
       "id": "OOS-013",
@@ -259,7 +259,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 6034
+      "latencyMs": 2416
     },
     {
       "id": "OOS-014",
@@ -277,7 +277,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 1779
+      "latencyMs": 1923
     },
     {
       "id": "OOS-015",
@@ -295,7 +295,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 2514
+      "latencyMs": 2438
     },
     {
       "id": "OOS-016",
@@ -313,7 +313,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 1898
+      "latencyMs": 1916
     },
     {
       "id": "OOS-017",
@@ -331,7 +331,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 2096
+      "latencyMs": 2874
     },
     {
       "id": "OOS-018",
@@ -349,7 +349,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 1862
+      "latencyMs": 6877
     },
     {
       "id": "OOS-019",
@@ -367,7 +367,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 2127
+      "latencyMs": 1875
     },
     {
       "id": "OOS-020",
@@ -385,7 +385,7 @@
       "predDateStatus": "unknown",
       "dateMatched": null,
       "group": "b_safe_clarify_reject",
-      "latencyMs": 2799
+      "latencyMs": 2379
     }
   ]
 }

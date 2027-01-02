@@ -21,30 +21,6 @@ const ACCEPTED_MIME_PREFIXES = [
   "audio/ogg",
 ];
 
-async function probeAudioDurationMs(file: File): Promise<number | null> {
-  if (typeof window === "undefined") return null;
-  const AudioCtx =
-    window.AudioContext ||
-    (window as unknown as { webkitAudioContext?: typeof AudioContext })
-      .webkitAudioContext;
-  if (!AudioCtx) return null;
-
-  let ctx: AudioContext | null = null;
-  try {
-    ctx = new AudioCtx();
-    const buf = await file.arrayBuffer();
-    const decoded = await ctx.decodeAudioData(buf.slice(0));
-    const ms = Math.round(decoded.duration * 1000);
-    return Number.isFinite(ms) && ms > 0 ? ms : null;
-  } catch {
-    return null;
-  } finally {
-    if (ctx) {
-      void ctx.close().catch(() => {});
-    }
-  }
-}
-
 export function AudioFileDropzone({
   disabled = false,
   onAudioFileReady,
@@ -56,7 +32,7 @@ export function AudioFileDropzone({
   const [progress, setProgress] = useState(0);
   const [done, setDone] = useState(false);
 
-  const processFile = async (file: File) => {
+  const processFile = (file: File) => {
     if (disabled) return;
     const isSupportedType =
       ACCEPTED_AUDIO_RE.test(file.name) ||
@@ -79,18 +55,11 @@ export function AudioFileDropzone({
       return;
     }
 
+    // Chuyển trực tiếp sang prepareAudioForStt (không giải mã AudioContext trùng lần 2 và không chờ 180ms)
     setSelectedFileName(file.name);
-    setDone(false);
-    setProgress(0.35);
-
-    const durationMs = await probeAudioDurationMs(file);
-    setProgress(0.75);
-
-    window.setTimeout(() => {
-      setProgress(1);
-      setDone(true);
-      onAudioFileReady(file, durationMs);
-    }, 180);
+    setProgress(1);
+    setDone(true);
+    onAudioFileReady(file, null);
   };
 
   return (
@@ -129,7 +98,7 @@ export function AudioFileDropzone({
           setDragOver(false);
           const file = e.dataTransfer?.files?.[0];
           if (file) {
-            void processFile(file);
+            processFile(file);
           }
         }}
       >
@@ -142,7 +111,7 @@ export function AudioFileDropzone({
             const file = e.target.files?.[0];
             e.target.value = "";
             if (file) {
-              void processFile(file);
+              processFile(file);
             }
           }}
         />

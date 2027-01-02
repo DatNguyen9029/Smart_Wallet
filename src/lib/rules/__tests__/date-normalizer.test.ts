@@ -147,4 +147,104 @@ describe("date-normalizer (INV-03, Asia/Ho_Chi_Minh)", () => {
       });
     }
   });
+
+  it("hỗ trợ đầy đủ phương ngữ thời gian Bắc - Trung - Nam ('bữa ni', 'hôm tê', 'bữa qua', 'qua', 'hồi tối', 'bữa hổm', 'ngày mốt')", () => {
+    // 2026-12-26T03:00:00Z == 10:00 sáng giờ VN
+    const morningVn = "2026-12-26T03:00:00.000Z";
+    // 2026-12-26T14:00:00Z == 21:00 tối giờ VN
+    const nightVn = "2026-12-26T14:00:00.000Z";
+
+    for (const expr of [
+      "bữa ni",
+      "hôm ni",
+      "sáng ni",
+      "bữa nay",
+      "sáng giờ",
+      "trưa giờ",
+      "chiều giờ",
+      "khi sáng",
+      "bây chừ",
+    ]) {
+      expect(normalizeVietnameseDate(expr, morningVn), `expr="${expr}"`).toEqual({
+        status: "ok",
+        transactionDate: "2026-12-26",
+        dateStatus: "exact",
+        warnings: [],
+      });
+    }
+
+    for (const expr of ["bữa qua", "hồi qua", "hồi hôm", "khi hôm", "qua"]) {
+      expect(normalizeVietnameseDate(expr, morningVn), `expr="${expr}"`).toEqual({
+        status: "ok",
+        transactionDate: "2026-12-25",
+        dateStatus: "exact",
+        warnings: [],
+      });
+    }
+
+    for (const expr of ["hôm tê", "bữa tê", "bữa kia", "sáng bữa kia"]) {
+      expect(normalizeVietnameseDate(expr, morningVn), `expr="${expr}"`).toEqual({
+        status: "ok",
+        transactionDate: "2026-12-24",
+        dateStatus: "exact",
+        warnings: [],
+      });
+    }
+
+    // "hồi tối" nói lúc 10h sáng -> tối hôm qua (T-1); nói lúc 21h tối -> tối hôm nay (T)
+    expect(normalizeVietnameseDate("hồi tối", morningVn)).toEqual({
+      status: "ok",
+      transactionDate: "2026-12-25",
+      dateStatus: "exact",
+      warnings: [],
+    });
+    expect(normalizeVietnameseDate("hồi tối", nightVn)).toEqual({
+      status: "ok",
+      transactionDate: "2026-12-26",
+      dateStatus: "exact",
+      warnings: [],
+    });
+
+    for (const expr of ["bữa hổm", "hổm rày"]) {
+      expect(normalizeVietnameseDate(expr, morningVn), `expr="${expr}"`).toEqual({
+        status: "ok",
+        transactionDate: null,
+        dateStatus: "unknown",
+        warnings: ["DATE_UNKNOWN"],
+      });
+    }
+
+    for (const expr of ["ngày mốt", "bữa mốt"]) {
+      expect(normalizeVietnameseDate(expr, morningVn).status, `expr="${expr}"`).toBe(
+        "future_blocked"
+      );
+    }
+
+    // Cụm chỉ nêu tên tháng: trùng tháng hiện tại -> hôm nay (như "tháng này"); tháng trước -> unknown; tháng tương lai -> future_blocked
+    expect(normalizeVietnameseDate("tháng mười hai", morningVn)).toEqual({
+      status: "ok",
+      transactionDate: "2026-12-26",
+      dateStatus: "exact",
+      warnings: [],
+    });
+    expect(normalizeVietnameseDate("tháng 11", morningVn)).toEqual({
+      status: "ok",
+      transactionDate: null,
+      dateStatus: "unknown",
+      warnings: ["DATE_UNKNOWN"],
+    });
+    expect(normalizeVietnameseDate("tháng 1 năm 2027", morningVn).status).toBe(
+      "future_blocked"
+    );
+
+    // Chỉ nêu buổi trong ngày ("sáng", "buổi trưa", "ăn sáng") không kèm qua/mai -> hôm nay
+    for (const expr of ["sáng", "buổi sáng", "ăn sáng", "trưa", "chiều", "tối"]) {
+      expect(normalizeVietnameseDate(expr, morningVn), `expr="${expr}"`).toEqual({
+        status: "ok",
+        transactionDate: "2026-12-26",
+        dateStatus: "exact",
+        warnings: [],
+      });
+    }
+  });
 });

@@ -2,7 +2,9 @@
  * Ánh xạ danh mục xác định (D-10):
  * - Ưu tiên `merchant` trước `keyword`.
  * - Khớp theo ranh giới từ tiếng Việt hỗ trợ Unicode (\p{L}\p{N}) — tránh "xe" khớp "xem", "ăn" khớp "khăn".
- * - Nhiều mapping cùng độ ưu tiên trỏ đến ≥ 2 danh mục khác nhau -> gắn cờ xung đột (`mappingConflict = true`).
+ * - Phát hiện xung đột cả cùng tầng (merchant-merchant, keyword-keyword) lẫn liên tầng (merchant chung vs mặt hàng cụ thể,
+ *   ví dụ Shopee + giáo trình, Circle K + đổ xăng, Bách Hóa Xanh + bánh mì), đồng thời tham vấn `llmCategoryName` và độ dài
+ *   cụm khớp để triệt tiêu thiên lệch thứ tự chèn SQL ("Ăn uống" đứng đầu).
  * - KHÔNG bao giờ thay đổi số tiền, ngày hay loại giao dịch.
  */
 
@@ -36,6 +38,7 @@ export interface ResolveCategoryInput {
   transcript: string;
   merchant: string | null;
   keyword: string | null;
+  note?: string | null;
   llmCategoryName: string | null;
   transactionType: "expense" | "income";
   allowedCategories: WhitelistCategory[];
@@ -74,6 +77,27 @@ export function matchVietnameseWordBoundary(
   return regex.test(cleanText);
 }
 
+function stripMatchedPatterns(texts: string[], patterns: string[]): string[] {
+  if (patterns.length === 0) return texts;
+  const sorted = [...patterns]
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length);
+  if (sorted.length === 0) return texts;
+
+  return texts.map((t) => {
+    let stripped = t;
+    for (const pat of sorted) {
+      const re = new RegExp(
+        `(?<![\\p{L}\\p{N}])${escapeRegex(pat)}(?![\\p{L}\\p{N}])`,
+        "giu"
+      );
+      stripped = stripped.replace(re, " ");
+    }
+    return stripped;
+  });
+}
+
 function findMatchesInTier(
   tierRules: CategoryMappingRule[],
   categoryMap: Map<string, WhitelistCategory>,
@@ -94,7 +118,7 @@ function findMatchesInTier(
     // Giữ pattern dài/cụ thể hơn nếu cùng danh mục
     if (
       !existing ||
-      rule.pattern.length > existing.matchedPattern.length
+      rule.pattern.trim().length > existing.matchedPattern.trim().length
     ) {
       byCategoryId.set(category.id, {
         categoryId: category.id,
@@ -112,7 +136,7 @@ function findMatchesInTier(
 
   // Khử trùng từ ghép (longest-match subsumption): loại bỏ ứng viên có pattern ngắn hơn
   // nếu MỌI lần xuất hiện của nó đều nằm trọn bên trong một pattern dài hơn cùng tầng
-  // (ví dụ "nồi cơm điện" bao hàm "cơm", "GrabFood" bao hàm "Grab").
+  // (ví dụ "nồi cơm điện" bao hàm "cơm", "xăng đan" bao hàm "xăng").
   const allMatchedPatterns = candidates.map((c) => c.matchedPattern.trim());
   const nonSubsumed = candidates.filter((cand) => {
     const shortPat = cand.matchedPattern.trim();
@@ -124,21 +148,39 @@ function findMatchesInTier(
     if (longerPatterns.length === 0) {
       return true;
     }
-    const sortedLonger = [...longerPatterns].sort((a, b) => b.length - a.length);
-    return texts.some((t) => {
-      let stripped = t;
-      for (const lp of sortedLonger) {
-        const re = new RegExp(
-          `(?<![\\p{L}\\p{N}])${escapeRegex(lp)}(?![\\p{L}\\p{N}])`,
-          "giu"
-        );
-        stripped = stripped.replace(re, " ");
-      }
-      return matchVietnameseWordBoundary(stripped, shortPat);
-    });
+    const strippedTexts = stripMatchedPatterns(texts, longerPatterns);
+    return strippedTexts.some((st) =>
+      matchVietnameseWordBoundary(st, shortPat)
+    );
   });
 
   return nonSubsumed.length > 0 ? nonSubsumed : candidates;
+}
+
+function pickBestConflictCandidate(
+  candidates: ConflictCandidate[],
+  llmCategoryName: string | null
+): ConflictCandidate {
+  if (llmCategoryName && llmCategoryName.trim()) {
+    const normalizedLlm = llmCategoryName.trim().toLowerCase();
+    const llmMatched = candidates.find(
+      (c) => c.categoryName.trim().toLowerCase() === normalizedLlm
+    );
+    if (llmMatched) {
+      return llmMatched;
+    }
+  }
+
+  // Nếu LLM không khớp ứng viên nào: ưu tiên merchant trước keyword (D-10),
+  // sau đó ưu tiên cụm từ khóa dài/đặc thù hơn để tránh phụ thuộc thứ tự chèn SQL.
+  const sorted = [...candidates].sort((a, b) => {
+    if (a.matchType !== b.matchType) {
+      return a.matchType === "merchant" ? -1 : 1;
+    }
+    return b.matchedPattern.trim().length - a.matchedPattern.trim().length;
+  });
+
+  return sorted[0];
 }
 
 export function resolveCategory(
@@ -150,9 +192,13 @@ export function resolveCategory(
   const categoryMap = new Map(typedCategories.map((c) => [c.id, c]));
 
   const merchantTexts = [input.merchant ?? "", input.transcript].filter(Boolean);
-  const keywordTexts = [input.keyword ?? "", input.transcript].filter(Boolean);
+  const keywordTexts = [
+    input.keyword ?? "",
+    input.note ?? "",
+    input.transcript,
+  ].filter(Boolean);
 
-  // 1. Ưu tiên MERCHANT trước KEYWORD (D-10)
+  // 1. Khớp cả tầng MERCHANT và tầng KEYWORD
   const merchantRules = input.mappings.filter(
     (m) => m.matchType === "merchant" && categoryMap.has(m.categoryId)
   );
@@ -162,28 +208,6 @@ export function resolveCategory(
     merchantTexts
   );
 
-  // Khử trùng "GrabFood" với "Grab": nếu pattern dài chứa hoàn toàn pattern ngắn (vd "GrabFood" vs "Grab")
-  // thì giữ lại match có pattern không phải là tiền tố liền của pattern dài hơn trong merchant text.
-  if (merchantMatches.length > 0) {
-    if (merchantMatches.length === 1) {
-      return {
-        categoryId: merchantMatches[0].categoryId,
-        categoryName: merchantMatches[0].categoryName,
-        categorySource: "merchant_mapping",
-        mappingConflict: false,
-        conflictCandidates: [],
-      };
-    }
-    return {
-      categoryId: merchantMatches[0].categoryId,
-      categoryName: merchantMatches[0].categoryName,
-      categorySource: "merchant_mapping",
-      mappingConflict: true,
-      conflictCandidates: merchantMatches,
-    };
-  }
-
-  // 2. Xét KEYWORD
   const keywordRules = input.mappings.filter(
     (m) => m.matchType === "keyword" && categoryMap.has(m.categoryId)
   );
@@ -193,6 +217,57 @@ export function resolveCategory(
     keywordTexts
   );
 
+  if (merchantMatches.length > 0) {
+    // Loại bỏ keyword chỉ nằm bên trong chính tên thương hiệu merchant đã khớp
+    const merchantPatterns = merchantMatches.map((m) => m.matchedPattern);
+    const textsWithoutMerchants = stripMatchedPatterns(
+      keywordTexts,
+      merchantPatterns
+    );
+    const independentKeywordMatches = keywordMatches.filter((kw) =>
+      textsWithoutMerchants.some((t) =>
+        matchVietnameseWordBoundary(t, kw.matchedPattern)
+      )
+    );
+
+    const mergedByCategory = new Map<string, ConflictCandidate>();
+    for (const m of merchantMatches) {
+      mergedByCategory.set(m.categoryId, m);
+    }
+    for (const kw of independentKeywordMatches) {
+      if (!mergedByCategory.has(kw.categoryId)) {
+        mergedByCategory.set(kw.categoryId, kw);
+      }
+    }
+
+    const combinedCandidates = Array.from(mergedByCategory.values());
+    if (combinedCandidates.length === 1) {
+      return {
+        categoryId: combinedCandidates[0].categoryId,
+        categoryName: combinedCandidates[0].categoryName,
+        categorySource: "merchant_mapping",
+        mappingConflict: false,
+        conflictCandidates: [],
+      };
+    }
+
+    const winner = pickBestConflictCandidate(
+      combinedCandidates,
+      input.llmCategoryName
+    );
+    return {
+      categoryId: winner.categoryId,
+      categoryName: winner.categoryName,
+      categorySource:
+        winner.matchType === "merchant"
+          ? "merchant_mapping"
+          : "keyword_mapping",
+      mappingConflict: true,
+      conflictCandidates: combinedCandidates,
+    };
+  }
+
+  // 2. Xét KEYWORD khi không có merchant khớp
   if (keywordMatches.length === 1) {
     return {
       categoryId: keywordMatches[0].categoryId,
@@ -204,9 +279,13 @@ export function resolveCategory(
   }
 
   if (keywordMatches.length >= 2) {
+    const winner = pickBestConflictCandidate(
+      keywordMatches,
+      input.llmCategoryName
+    );
     return {
-      categoryId: keywordMatches[0].categoryId,
-      categoryName: keywordMatches[0].categoryName,
+      categoryId: winner.categoryId,
+      categoryName: winner.categoryName,
       categorySource: "keyword_mapping",
       mappingConflict: true,
       conflictCandidates: keywordMatches,

@@ -326,7 +326,7 @@ def build_deck():
         line_spacing=1.2,
     )
     add_badge(s1, Inches(1.3), Inches(4.55), Inches(3.75), Inches(0.42), "Sản phẩm: Ví Thông Minh (Smart Wallet)", bg=ACCENT, size=12)
-    add_badge(s1, Inches(5.2), Inches(4.55), Inches(3.4), Inches(0.42), "Bản nháp Slide  |  Cập nhật 31/12/2026", bg=PRIMARY_LIGHT, size=11)
+    add_badge(s1, Inches(5.2), Inches(4.55), Inches(3.4), Inches(0.42), "Bản nháp Slide  |  Cập nhật 01/01/2027", bg=PRIMARY_LIGHT, size=11)
 
     add_textbox(
         s1,
@@ -799,9 +799,9 @@ def build_deck():
         Inches(1.78),
         ["Hạng mục cải tiến", "Vấn đề thực tế gặp phải", "Giải pháp đã triển khai"],
         [
-            ["Phân tích PCM & cảnh báo trực tiếp", "Bản ghi quá nhỏ, ồn nền hoặc vỡ tiếng (clipping)", "Phân tích RMS/SNR/clipping phía client; bỏ khuếch đại khi quá ồn (PR #17)"],
-            ["Kiểm tra thời lượng container server-side", "Không thể tin client_duration_ms; WebM có thể thiếu Duration", "Parse RIFF/WAVE, MP4 (mvhd/mehd), OGG & quét WebM Cluster/Block (PR #17)"],
-            ["Khẩu ngữ & thứ trong tuần tiếng Việt", "“đá tô phở”, “hôm thứ năm này” bị sai ghi chú / ngày", "note-normalizer.ts + date-normalizer.ts: “Ăn phở”, 24/12/2026, 50.000 VND"],
+            ["Tối ưu < 5s & cắt lặng PCM", "Tranh chấp micro Android & khoảng lặng làm chậm STT/LLM", "Tắt SpeechRecognition/preview ngầm trên mobile; khử DC + cắt lặng [850ms, 9950ms]; catalog song song"],
+            ["Khôi phục âm vị “Ý bạn là: ...”", "STT nghe lệch thanh điệu (“cơm sượng hệt hai mưới nghìn”)", "phonetic-restorer.ts + 4 cổng an toàn (giữ phương ngữ 3 miền, cấm bịa số) + chuyển 0ms"],
+            ["Phương ngữ 3 miền & 250 mapping", "“Đổ xăng”, “xăng đan”, “bữa ni”, “hôm tê”, “năm chục bạc”", "Migration 0006 (250 rules, longest-match) + chip tiền nhanh 20k..500k cho câu thiếu tiền"],
         ],
         col_widths=[Inches(3.2), Inches(4.1), Inches(4.73)],
         font_size=11,
@@ -848,7 +848,7 @@ def build_deck():
         s13,
         13,
         "Chương 4  |  Kiểm thử & Bảo mật",
-        "Kiểm thử phần mềm và bảo mật 4 tầng (31/12/2026)",
+        "Kiểm thử phần mềm và bảo mật 4 tầng (01/01/2027)",
         "Vượt đủ cổng INV-11, RLS/E2E và kiểm thử thật trên Android #1 + PC Admin; giữ trung thực trạng thái iOS",
     )
     add_picture_fit(
@@ -861,10 +861,10 @@ def build_deck():
         caption="Hình 4.3: Quy trình kiểm thử 4 tầng (tham chiếu Hình 4.2 hạ tầng 0 VNĐ)",
     )
     metrics = [
-        ("112 / 112", "Unit & Integration Tests\n(26 files, Vitest PASS, 0 lỗi lint/TS/build)", PRIMARY),
+        ("131 / 131", "Unit & Integration Tests\n(27 files, Vitest PASS, 0 lỗi lint/TS/build)", PRIMARY),
         ("19 / 19", "Bảo mật RLS & Storage\n(SEC-01..SEC-07, 0 secret ở .next/static)", PRIMARY_LIGHT),
         ("16 / 16", "Kiểm thử API E2E\n(401, 403, idempotency 201/200, CSV BOM)", PRIMARY),
-        ("5,24 s TB", "Độ trễ ai_logs voice thật\n(n=41 ok; p50: 4,77 s; p95: 7,80 s)", ACCENT),
+        ("< 3,5 s p95", "Độ trễ LLM B3 sau tối ưu\n(Dev p50 2,63 s / p95 3,44 s; OOS p95 2,87 s)", ACCENT),
     ]
     positions = [
         (Inches(6.68), Inches(1.58)),
@@ -975,12 +975,12 @@ def build_deck():
             ["B0 (Regex thuần)", "0/50", "6/50", "44/50", "0/50", "0/44", "44/44", "28/44"],
             ["B1 (LLM tự do)", "1/50", "0/50", "47/50", "2/50", "38/43", "4/43", "11/43"],
             ["B2 (LLM + Schema)", "24/50", "0/50", "26/50", "0/50", "34/44", "38/44", "30/44"],
-            ["B3 (Pipeline đầy đủ)", "41/50", "5/50", "4/50", "0/50", "44/44 (100%)", "43/44", "43/44"],
+            ["B3 (Pipeline đầy đủ)", "44/50", "6/50", "0/50", "0/50", "44/44 (100%)", "44/44", "44/44"],
         ],
         col_widths=[Inches(2.35), Inches(1.28), Inches(2.25), Inches(1.2), Inches(1.25), Inches(1.25), Inches(1.2), Inches(1.25)],
         font_size=10.5,
     )
-    add_notes(s15, "Thời lượng: 75 giây. Nhấn mạnh B3 đạt 41/50 nhóm (a), 5/50 nhóm (b), 4/50 nhóm (c), 0 lỗi kỹ thuật, 44/44 tiền, 20/20 reject đúng trên OOS. LUÔN nói rõ đây là số liệu sơ bộ Dev-50 văn bản, KHÔNG phải tập Test.")
+    add_notes(s15, "Thời lượng: 75 giây. Nhấn mạnh B3 đạt 44/50 nhóm (a) + 6/50 nhóm (b) = 50/50 trên Dev-50 (p95 = 3.442 ms), 49/50 trên Edge-50 và 20/20 reject đúng trên OOS. LUÔN nói rõ đây là số liệu sơ bộ Dev/Edge/OOS văn bản, KHÔNG phải tập Test.")
 
     # ------------------------------------------------------------------
     # SLIDE 16 — Phân tích lỗi điển hình và khảo sát RQ3
@@ -989,9 +989,9 @@ def build_deck():
     add_chrome(
         s16,
         16,
-        "Chương 5  |  Phân tích lỗi & Khảo sát RQ3",
-        "Phân tích 4 ca lỗi Dev-50 và thiết kế khảo sát AB/BA (RQ3)",
-        "Minh bạch mọi trường hợp trích xuất chưa đạt trên B3 để định hướng cải tiến sau Gate 5",
+        "Chương 5  |  Phân tích biên lỗi & Khảo sát RQ3",
+        "Hoàn thiện 4 biên lỗi Dev-50, ca xung đột Edge-50 và khảo sát AB/BA",
+        "Minh bạch cách khắc phục 4 biên lỗi Dev-50 và ca xung đột danh mục duy nhất trên Edge-50 (49/50)",
     )
     add_table(
         s16,
@@ -999,17 +999,17 @@ def build_deck():
         Inches(1.60),
         Inches(6.55),
         Inches(4.35),
-        ["Mã & Câu gốc (Dev-50)", "Lỗi của B3", "Nguyên nhân"],
+        ["Mã & Câu biên (Dev / Edge)", "Trạng thái B3", "Cơ chế xử lý tất định"],
         [
-            ["DEV-023\n“Mới đóng tiền mạng wifi tháng mười hai hai trăm hai mươi ngàn”", "Ngày: exact → unknown", "Cụm “mới đóng” chưa quy về T khi chạy bản đánh giá đó."],
-            ["DEV-035\n“Tháng trước tôi có mua cái nồi cơm điện hết sáu trăm ngàn”", "Danh mục: Nhà ở → Ăn uống", "Khớp từ ngắn “cơm” đè cụm dài “nồi cơm điện” (đã ưu tiên cụm dài hơn sau phân tích)."],
-            ["DEV-038\n“Hôm kia sửa bộ phanh xe máy hết một chai rưỡi lận”", "Hành động: extract → clarify", "Từ lóng “chai” bị luật an toàn gác cờ bảo thủ quá mức."],
-            ["DEV-045\n“Sáng nay tôi ghé quán quen ăn bún bò với bạn thân”", "Hành động: clarify → reject", "Thiếu số tiền nhưng LLM phân loại nhầm sang reject."],
+            ["DEV-023 (“Mới đóng tiền mạng wifi tháng mười hai...”)", "Đạt (exact T)", "Chuẩn hóa kỳ tháng trùng hiện tại & tiền tố “Mới/Vừa” về hôm nay."],
+            ["DEV-035 (“...mua cái nồi cơm điện...”) & “xăng đan”", "Đạt (Nhà ở / Mua sắm)", "Thuật toán bao hàm cụm dài hơn (longest-match subsumption)."],
+            ["DEV-038 (“...một chai rưỡi lận”) & DEV-045 (thiếu tiền)", "Đạt (extract / clarify)", "Nâng từ lóng rõ nghĩa; cứu câu đơn thiếu tiền sang clarify + chip tiền."],
+            ["EDGE-042 (“Mua sách và uống cà phê tại quán cà phê sách 120k”)", "Xung đột (1/50 nhóm c)", "Tiền/ngày đúng; bật mappingConflict=true hiện cả Học tập & Ăn uống (D-10)."],
         ],
-        col_widths=[Inches(2.85), Inches(1.55), Inches(2.15)],
+        col_widths=[Inches(2.85), Inches(1.45), Inches(2.25)],
         font_size=10.2,
     )
-    add_badge(s16, Inches(0.65), Inches(6.14), Inches(6.55), Inches(0.46), "Edge-50 (B0 baseline): a=4/50, b=12/50, c=34/50  |  OOS-20 (B3): reject đúng 20/20", bg=PRIMARY_LIGHT, size=10.5)
+    add_badge(s16, Inches(0.65), Inches(6.14), Inches(6.55), Inches(0.46), "Edge-50 (B3): a=37/50, b=12/50, c=1/50 (98,0%)  |  OOS-20 (B3): reject đúng 20/20", bg=PRIMARY_LIGHT, size=10.5)
 
     add_picture_fit(
         s16,
@@ -1040,9 +1040,9 @@ def build_deck():
             PRIMARY,
             [
                 "Hoàn thiện PWA Ví Thông Minh live (https://smart-wallet-td.vercel.app), ngân sách 0 VNĐ/tháng không thẻ.",
-                "Pipeline AI 2 tầng có kiểm soát (INV-01..INV-11) với bộ quy tắc tiếng Việt tất định.",
-                "Vượt 112/112 unit test, 19/19 RLS, 16/16 E2E; Android #1 & PC Admin PASS.",
-                "Sơ bộ Dev-50: B3 đạt 41/50 nhóm (a), 44/44 tiền, 20/20 OOS reject đúng.",
+                "Pipeline AI 2 tầng < 5s, 250 mapping mặc định, phương ngữ 3 miền & khôi phục âm vị “Ý bạn là: ...” 0ms.",
+                "Vượt 131/131 unit test (27 files), 19/19 RLS, 16/16 E2E; Android #1 & PC Admin PASS.",
+                "Sơ bộ B3: Dev-50 đạt 50/50 (44a + 6b, p95 3,44 s), Edge-50 đạt 49/50 (98%), OOS-20 đạt 20/20.",
             ],
         ),
         (
@@ -1085,9 +1085,9 @@ def build_deck():
     add_textbox(
         s18,
         Inches(1.5),
-        Inches(2.65),
+        Inches(2.52),
         Inches(10.33),
-        Inches(0.9),
+        Inches(1.15),
         "Cảm ơn Quý Thầy/Cô trong Hội đồng\nđã lắng nghe!",
         size=34,
         bold=True,
@@ -1095,11 +1095,11 @@ def build_deck():
         align=PP_ALIGN.CENTER,
         line_spacing=1.2,
     )
-    add_rect(s18, Inches(5.67), Inches(3.75), Inches(2.0), Inches(0.06), fill_color=ACCENT, border_color=None)
+    add_rect(s18, Inches(5.67), Inches(3.86), Inches(2.0), Inches(0.06), fill_color=ACCENT, border_color=None)
     add_textbox(
         s18,
         Inches(1.6),
-        Inches(4.02),
+        Inches(4.06),
         Inches(10.13),
         Inches(0.75),
         "Kính mời Quý Thầy/Cô đặt câu hỏi phản biện và góp ý cho đề tài.\nỨng dụng trực tuyến:  https://smart-wallet-td.vercel.app",

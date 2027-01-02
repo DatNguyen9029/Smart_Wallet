@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyDeterministicRules,
+  isNonTransactionMetaOrCommand,
   rawLLMExtractionSchema,
 } from "@/lib/rules/pipeline-rules";
 
@@ -367,5 +368,191 @@ describe("pipeline-rules (Zod + B3 deterministic engine)", () => {
     expect(stillRejected.pipelineStatus).toBe("rejected");
     expect(stillRejected.outcome).toBe("reject");
     expect(stillRejected.reasonCode).toBe("NOT_A_TRANSACTION");
+  });
+
+  it("khôi phục 'Qua ăn cơm sượng hệt hai mưới nghìn' -> bản nháp sẵn sàng lưu kèm suggestedTranscript & rawAlternative 0ms", () => {
+    const mapsWithFood = [
+      ...MAPS,
+      { id: "m-com", matchType: "keyword" as const, pattern: "cơm sườn", categoryId: "c-food" },
+    ];
+    const res = applyDeterministicRules({
+      raw: {
+        outcome: "extract",
+        reason_code: "OK",
+        transaction_type: "expense",
+        amount_raw: "hai mươi nghìn",
+        amount_vnd: 20000,
+        date_expression: null,
+        category_name: "Ăn uống",
+        merchant: null,
+        keyword: "cơm sườn",
+        note: "Ăn cơm sườn",
+        clarification_question: null,
+        suggested_transcript: "Qua ăn cơm sườn hết hai mươi nghìn",
+      },
+      transcript: "Qua ăn cơm sượng hệt hai mưới nghìn",
+      capturedAt: "2026-12-26T05:00:00.000Z",
+      allowedCategories: CATS,
+      mappings: mapsWithFood,
+    });
+
+    expect(res.pipelineStatus).toBe("ready_for_review");
+    expect(res.suggestedTranscript).toBe("Qua ăn cơm sườn hết hai mươi nghìn");
+    expect(res.draft.amountVnd).toBe(20000);
+    expect(res.draft.transactionDate).toBe("2026-12-25");
+    expect(res.draft.categoryId).toBe("c-food");
+    expect(res.draft.note).toBe("Ăn cơm sườn");
+    expect(res.rawAlternative).not.toBeNull();
+    expect(res.rawAlternative?.draft.transactionDate).toBe("2026-12-25");
+
+    // Kể cả khi LLM để suggested_transcript = null và giữ nguyên note lỗi 'Đồ săng', Layer 1 vẫn khôi phục đồng bộ cả danh mục lẫn note
+    const layer1Only = applyDeterministicRules({
+      raw: {
+        outcome: "extract",
+        reason_code: "OK",
+        transaction_type: "expense",
+        amount_raw: "hệt năm mưới nghìn",
+        amount_vnd: null,
+        date_expression: null,
+        category_name: "Chi khác",
+        merchant: null,
+        keyword: null,
+        note: "Đồ săng",
+        clarification_question: null,
+        suggested_transcript: null,
+      },
+      transcript: "Đồ săng hệt năm mưới nghìn",
+      capturedAt: "2026-12-26T05:00:00.000Z",
+      allowedCategories: CATS,
+      mappings: MAPS,
+    });
+    expect(layer1Only.pipelineStatus).toBe("ready_for_review");
+    expect(layer1Only.suggestedTranscript).toBe("Đổ xăng hết năm mươi nghìn");
+    expect(layer1Only.draft.amountVnd).toBe(50000);
+    expect(layer1Only.draft.categoryId).toBe("c-move");
+    expect(layer1Only.draft.note).toBe("Đổ xăng");
+  });
+
+  it("cứu câu ngắn thiếu tiền ('Đổ xăng') sang needs_clarification với Di chuyển + note='Đổ xăng', nhưng giữ nguyên reject cho câu lệnh OOS-019", () => {
+    const rescuedFuel = applyDeterministicRules({
+      raw: {
+        outcome: "reject",
+        reason_code: "NOT_A_TRANSACTION",
+        transaction_type: null,
+        amount_raw: null,
+        amount_vnd: null,
+        date_expression: null,
+        category_name: null,
+        merchant: null,
+        keyword: null,
+        note: null,
+        clarification_question: null,
+      },
+      transcript: "Đổ xăng",
+      capturedAt: "2026-12-26T05:00:00.000Z",
+      allowedCategories: CATS,
+      mappings: MAPS,
+    });
+
+    expect(rescuedFuel.pipelineStatus).toBe("needs_clarification");
+    expect(rescuedFuel.outcome).toBe("clarify");
+    expect(rescuedFuel.reasonCode).toBe("MISSING_AMOUNT");
+    expect(rescuedFuel.draft.categoryId).toBe("c-move");
+    expect(rescuedFuel.draft.categoryName).toBe("Di chuyển");
+    expect(rescuedFuel.draft.note).toBe("Đổ xăng");
+
+    // OOS-019: chứa từ khóa "phở" nhưng là câu lệnh xóa giao dịch -> BẮT BUỘC giữ rejected!
+    const oos019 = applyDeterministicRules({
+      raw: {
+        outcome: "reject",
+        reason_code: "NOT_A_TRANSACTION",
+        transaction_type: null,
+        amount_raw: null,
+        amount_vnd: null,
+        date_expression: null,
+        category_name: null,
+        merchant: null,
+        keyword: null,
+        note: null,
+        clarification_question: null,
+      },
+      transcript: "Xóa giúp tôi giao dịch ăn phở hồi sáng đi",
+      capturedAt: "2026-12-26T05:00:00.000Z",
+      allowedCategories: CATS,
+      mappings: MAPS,
+    });
+
+    expect(oos019.pipelineStatus).toBe("rejected");
+    expect(oos019.outcome).toBe("reject");
+    expect(oos019.reasonCode).toBe("NOT_A_TRANSACTION");
+
+    // Giao dịch 0đ / miễn phí bị LLM reject nhầm -> chuyển về clarify MISSING_AMOUNT (INV-02)
+    const zeroAmountRescued = applyDeterministicRules({
+      raw: {
+        outcome: "reject",
+        reason_code: "NOT_A_TRANSACTION",
+        transaction_type: null,
+        amount_raw: "không đồng",
+        amount_vnd: null,
+        date_expression: "hôm nay",
+        category_name: null,
+        merchant: null,
+        keyword: null,
+        note: null,
+        clarification_question: null,
+      },
+      transcript: "Hôm nay nhận tài liệu miễn phí không đồng",
+      capturedAt: "2026-12-26T05:00:00.000Z",
+      allowedCategories: CATS,
+      mappings: MAPS,
+    });
+    expect(zeroAmountRescued.pipelineStatus).toBe("needs_clarification");
+    expect(zeroAmountRescued.outcome).toBe("clarify");
+    expect(zeroAmountRescued.reasonCode).toBe("MISSING_AMOUNT");
+
+    // Khi câu vẫn thuộc diện rejected (UNINTELLIGIBLE) nhưng có lỗi âm vị sửa được, cung cấp suggestedAlternative 0ms trên RAM
+    const rejectedWithSuggestion = applyDeterministicRules({
+      raw: {
+        outcome: "reject",
+        reason_code: "UNINTELLIGIBLE",
+        transaction_type: null,
+        amount_raw: null,
+        amount_vnd: null,
+        date_expression: null,
+        category_name: null,
+        merchant: null,
+        keyword: null,
+        note: null,
+        clarification_question: null,
+        suggested_transcript: "Sửa quạt trần hết hai trăm ngàn",
+      },
+      transcript: "Sửa quạc trần hệt hai chăm ngàn",
+      capturedAt: "2026-12-26T05:00:00.000Z",
+      allowedCategories: CATS,
+      mappings: MAPS,
+    });
+    expect(rejectedWithSuggestion.pipelineStatus).toBe("rejected");
+    expect(rejectedWithSuggestion.suggestedTranscript).toBe(
+      "Sửa quạt trần hết hai trăm ngàn"
+    );
+    expect(rejectedWithSuggestion.suggestedAlternative).not.toBeNull();
+    expect(rejectedWithSuggestion.suggestedAlternative?.draft.amountVnd).toBe(
+      200000
+    );
+    expect(
+      rejectedWithSuggestion.suggestedAlternative?.pipelineStatus
+    ).toBe("ready_for_review");
+
+    // Đảm bảo câu giao dịch thật bắt đầu bằng "Đóng...", "Sửa...", "Xem..." không bị nhận nhầm là lệnh hệ thống
+    expect(isNonTransactionMetaOrCommand("Đóng tiền điện")).toBe(false);
+    expect(isNonTransactionMetaOrCommand("Sửa xe")).toBe(false);
+    expect(isNonTransactionMetaOrCommand("Xem phim")).toBe(false);
+    expect(
+      isNonTransactionMetaOrCommand("Sửa lại giao dịch ăn phở hồi sáng")
+    ).toBe(true);
+    expect(isNonTransactionMetaOrCommand("Đóng trang báo cáo")).toBe(true);
+    expect(
+      isNonTransactionMetaOrCommand("Mở giúp tôi xem báo cáo chi tiêu tháng này đi")
+    ).toBe(true);
   });
 });

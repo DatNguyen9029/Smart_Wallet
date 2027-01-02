@@ -1,9 +1,13 @@
-import type { WhitelistCategory } from "@/lib/rules/category-mapper";
+import type { WhitelistCategory } from "../rules/category-mapper.ts";
 
 /**
- * Prompt, JSON Schema và Few-shot mẫu đồng bộ 1-1 với prompts/extraction_v1.md
- * (PROMPT_VERSION = v1.0, SCHEMA_VERSION = v1.0).
+ * Prompt, JSON Schema và 4 Few-shot cốt lõi đồng bộ 1-1 với prompts/extraction_v1.md
+ * (PROMPT_VERSION = v1.1, SCHEMA_VERSION = v1.1).
+ * Đã tối ưu độ gọn token (4 few-shots, max_tokens = 220) để giảm độ trễ LLM < 5s và tích hợp `suggested_transcript`
+ * cho khôi phục lỗi âm vị/thanh điệu STT ("Ý bạn là: ...").
  */
+
+export const EXTRACTION_MAX_OUTPUT_TOKENS = 220;
 
 export const EXTRACTION_JSON_SCHEMA = {
   type: "object",
@@ -20,6 +24,7 @@ export const EXTRACTION_JSON_SCHEMA = {
     "keyword",
     "note",
     "clarification_question",
+    "suggested_transcript",
   ],
   properties: {
     outcome: {
@@ -51,6 +56,7 @@ export const EXTRACTION_JSON_SCHEMA = {
     keyword: { type: ["string", "null"] },
     note: { type: ["string", "null"] },
     clarification_question: { type: ["string", "null"] },
+    suggested_transcript: { type: ["string", "null"] },
   },
 } as const;
 
@@ -63,15 +69,15 @@ export function buildSystemPrompt(
 
   return [
     "Bạn là bộ trích xuất giao dịch tài chính cá nhân tiếng Việt cho ứng dụng Ví Thông Minh.",
-    "Đọc MỘT câu transcript tiếng Việt và trả về DUY NHẤT một đối tượng JSON hợp lệ theo đúng lược đồ yêu cầu, KHÔNG thêm giải thích hay markdown ngoài JSON.",
+    "Đọc MỘT câu transcript tiếng Việt và trả về DUY NHẤT một đối tượng JSON hợp lệ theo đúng lược đồ, KHÔNG thêm văn bản ngoài JSON.",
     "",
     "QUY TẮC BẮT BUỘC:",
-    '1. Chỉ xử lý MỘT giao dịch trong một câu: >= 2 giao dịch -> outcome="reject", reason_code="MULTIPLE_TRANSACTIONS". Không phải giao dịch -> outcome="reject", reason_code="NOT_A_TRANSACTION".',
-    '2. Nhận diện khẩu ngữ chi tiêu tiếng Việt: các động từ "đá", "quất", "xử", "chén", "xơi", "húp", "chiến", "làm ly", "làm tô", "múc", "hốt", "tậu", "rinh", "chốt đơn", "tốn", "hết", "mất", "mua", "ăn", "uống", "đổ", "đóng", "trả" -> transaction_type="expense"; "cafe"/"càfe"/"cà phê" -> danh mục "Ăn uống". Thiếu số tiền hoặc 0đ/miễn phí -> outcome="clarify", reason_code="MISSING_AMOUNT", amount_vnd=null. Chỉ gắn MISSING_TYPE khi hoàn toàn không rõ thu hay chi. Từ lóng mơ hồ/trùng đơn vị vật lý ("2 lít xăng", "3 chai nước", "2 củ khoai", "mấy xị", "vài trăm cành") -> outcome="clarify", reason_code="AMBIGUOUS_SLANG", amount_vnd=null. Ngày tương lai ("ngày mai", "tuần sau") -> outcome="clarify", reason_code="AMBIGUOUS_DATE".',
-    '3. Số tiền tiếng Việt: "ngàn"/"nghìn"/"k"/"cành" = x1.000; "xị"/"lít" (rõ ngữ cảnh tiền) = x100.000; "triệu"/"củ"/"chai" (rõ ngữ cảnh tiền) = x1.000.000; "bốn lăm ngàn" = 45000; "sáu lăm cành" = 65000. Giữ nguyên cụm gốc vào amount_raw.',
-    "4. KHÔNG tự quy đổi ngày tương đối sang YYYY-MM-DD; chỉ trích nguyên cụm vào date_expression (hoặc null nếu không nhắc).",
-    `5. category_name PHẢI thuộc danh sách whitelist sau (hoặc null): ${categoryList}.`,
-    '6. merchant là tên thương hiệu/cửa hàng rõ ràng (nếu có); keyword là từ khóa mặt hàng/dịch vụ; note <= 100 ký tự và PHẢI chuẩn hóa động từ lóng thành ghi chú lịch sự, tự nhiên (vd: "đá tô phở" -> "Ăn phở", "quất ly cafe" -> "Uống cà phê", "chén cơm tấm" -> "Ăn cơm tấm", "múc đôi giày" -> "Mua đôi giày"); clarification_question chỉ điền khi outcome="clarify".',
+    '1. Phạm vi đơn giao dịch: >= 2 giao dịch tách biệt (nhiều khoản tiền/thời điểm khác nhau) trong một câu -> outcome="reject", reason_code="MULTIPLE_TRANSACTIONS" (lưu ý: mua nhiều món chung MỘT tổng tiền tại một nơi vẫn là 1 giao dịch -> "extract"). Chào hỏi, thời tiết, thử micro, câu lệnh ứng dụng ("xóa giao dịch...", "mở báo cáo...", "xuất CSV..."), câu hỏi tổng kết ("tiêu hết bao nhiêu...") hoặc dự định chưa phát sinh ("cuối tuần định đi...") -> outcome="reject", reason_code="NOT_A_TRANSACTION".',
+    '2. Khẩu ngữ & phương ngữ Bắc-Trung-Nam: các động từ chi tiêu ("đá", "quất", "xử", "chén", "xơi", "húp", "làm ly/tô", "múc", "hốt", "tậu", "chốt", "tốn", "hết", "mất", "mua", "ăn", "uống", "đổ", "bơm", "đóng", "trả", "gửi/gởi", "hớt/cắt", "gửi lì xì/mừng cưới") -> transaction_type="expense"; được hoàn tiền/thưởng/nhận lương/lãnh lương/bán đồ cũ -> transaction_type="income". Câu chỉ nêu số tiền gắn với người hoặc khoản ("khoản 500 ngàn với anh Hùng", "300 ngàn tiền phòng" không có động từ thu/chi) -> outcome="clarify", reason_code="MISSING_TYPE", transaction_type=null.',
+    '3. Số tiền & làm rõ: "ngàn"/"nghìn"/"k"/"ca"/"cành" = x1.000; "chục"/"chục bạc" (vd "bốn chục", "năm chục bạc") = x10.000; "trăm bạc" = x100.000; "xị"/"lít" (rõ tiền) = x100.000; "triệu"/"củ"/"chai" (rõ tiền) = x1.000.000. Câu giao dịch ngắn thiếu giá tiền ("Đổ xăng", "Ăn phở", "ăn bún bò với bạn") hoặc 0đ/miễn phí -> outcome="clarify", reason_code="MISSING_AMOUNT", amount_vnd=null (vẫn điền đủ transaction_type, category_name, keyword, note). Từ lóng trùng đơn vị vật lý/mơ hồ ("2 lít xăng", "3 chai nước", "3 củ khoai", "mấy xị", "vài trăm cành", "tầm/khoảng/cỡ 50k") -> outcome="clarify", reason_code="AMBIGUOUS_SLANG", amount_vnd=null. Ngày tương lai ("ngày mai", "ngày mốt", "tuần sau") -> outcome="clarify", reason_code="AMBIGUOUS_DATE".',
+    '4. Thời gian: KHÔNG tự đổi sang YYYY-MM-DD; trích nguyên cụm ("sáng nay", "bữa ni", "qua", "hôm qua", "hồi tối", "hôm kia", "hôm tê", "tuần rồi"...) vào date_expression, hoặc null nếu không nhắc.',
+    `5. Danh mục & ghi chú: category_name PHẢI thuộc whitelist sau (hoặc null): ${categoryList}. "đổ xăng"/"bơm xăng"/"tiền xăng" -> "Di chuyển"; "sửa màn hình điện thoại" -> "Mua sắm"; "lì xì đám cưới"/"mừng cưới" -> "Chi khác". Điền merchant (thương hiệu nếu có), keyword (mặt hàng/dịch vụ chính), note (<= 100 ký tự, chuẩn hóa lịch sự); clarification_question chỉ điền khi outcome="clarify".`,
+    '6. suggested_transcript: CHỈ điền câu tiếng Việt đã sửa khi STT nghe sai âm vị/thanh điệu vô nghĩa (vd: "cơm sượng"->"cơm sườn", "hệt hai mưới"->"hết hai mươi", "đồ săng"->"đổ xăng", "thuốt cãm"->"thuốc cảm"). TUYỆT ĐỐI KHÔNG tự bịa thêm con số không có trong câu gốc, và PHẢI để null khi câu đã rõ nghĩa hoặc dùng phương ngữ hợp lệ ("bữa ni", "hôm tê", "ngàn", "bạc", "chục", "dĩa", "hớt tóc", "gởi xe"...).',
   ].join("\n");
 }
 
@@ -81,47 +87,8 @@ export const EXTRACTION_FEW_SHOT_MESSAGES: Array<{
 }> = [
   {
     role: "user",
-    content: 'Câu transcript tiếng Việt cần trích xuất:\n"""\nSáng nay ăn phở bò bốn lăm ngàn\n"""',
-  },
-  {
-    role: "assistant",
-    content: JSON.stringify({
-      outcome: "extract",
-      reason_code: "OK",
-      transaction_type: "expense",
-      amount_raw: "bốn lăm ngàn",
-      amount_vnd: 45000,
-      date_expression: "sáng nay",
-      category_name: "Ăn uống",
-      merchant: null,
-      keyword: "phở bò",
-      note: "Ăn phở bò sáng",
-      clarification_question: null,
-    }),
-  },
-  {
-    role: "user",
-    content: 'Câu transcript tiếng Việt cần trích xuất:\n"""\nSáng nay đá tô phở hết 25 cành\n"""',
-  },
-  {
-    role: "assistant",
-    content: JSON.stringify({
-      outcome: "extract",
-      reason_code: "OK",
-      transaction_type: "expense",
-      amount_raw: "25 cành",
-      amount_vnd: 25000,
-      date_expression: "sáng nay",
-      category_name: "Ăn uống",
-      merchant: null,
-      keyword: "phở",
-      note: "Ăn phở sáng",
-      clarification_question: null,
-    }),
-  },
-  {
-    role: "user",
-    content: 'Câu transcript tiếng Việt cần trích xuất:\n"""\nTối qua đi trà sữa Highlands hết sáu lăm cành\n"""',
+    content:
+      'Câu transcript tiếng Việt cần trích xuất:\n"""\nTối qua đi trà sữa Highlands hết sáu lăm cành\n"""',
   },
   {
     role: "assistant",
@@ -137,11 +104,13 @@ export const EXTRACTION_FEW_SHOT_MESSAGES: Array<{
       keyword: "trà sữa",
       note: "Uống trà sữa Highlands",
       clarification_question: null,
+      suggested_transcript: null,
     }),
   },
   {
     role: "user",
-    content: 'Câu transcript tiếng Việt cần trích xuất:\n"""\nTuần rồi đóng tiền wifi hai trăm hai mươi ngàn\n"""',
+    content:
+      'Câu transcript tiếng Việt cần trích xuất:\n"""\nQua ăn cơm sượng hệt hai mưới nghìn\n"""',
   },
   {
     role: "assistant",
@@ -149,39 +118,21 @@ export const EXTRACTION_FEW_SHOT_MESSAGES: Array<{
       outcome: "extract",
       reason_code: "OK",
       transaction_type: "expense",
-      amount_raw: "hai trăm hai mươi ngàn",
-      amount_vnd: 220000,
-      date_expression: "tuần rồi",
-      category_name: "Hóa đơn & Tiện ích",
-      merchant: null,
-      keyword: "wifi",
-      note: "Đóng tiền wifi",
-      clarification_question: null,
-    }),
-  },
-  {
-    role: "user",
-    content: 'Câu transcript tiếng Việt cần trích xuất:\n"""\nSáng nay ăn bún bò với bạn\n"""',
-  },
-  {
-    role: "assistant",
-    content: JSON.stringify({
-      outcome: "clarify",
-      reason_code: "MISSING_AMOUNT",
-      transaction_type: "expense",
-      amount_raw: null,
-      amount_vnd: null,
-      date_expression: "sáng nay",
+      amount_raw: "hai mươi nghìn",
+      amount_vnd: 20000,
+      date_expression: "qua",
       category_name: "Ăn uống",
       merchant: null,
-      keyword: "bún bò",
-      note: "Ăn bún bò với bạn",
-      clarification_question: "Giao dịch ăn bún bò hết bao nhiêu tiền?",
+      keyword: "cơm sườn",
+      note: "Ăn cơm sườn",
+      clarification_question: null,
+      suggested_transcript: "Qua ăn cơm sườn hết hai mươi nghìn",
     }),
   },
   {
     role: "user",
-    content: 'Câu transcript tiếng Việt cần trích xuất:\n"""\nHôm qua đổ hai lít xăng\n"""',
+    content:
+      'Câu transcript tiếng Việt cần trích xuất:\n"""\nHôm qua đổ hai lít xăng\n"""',
   },
   {
     role: "assistant",
@@ -198,11 +149,13 @@ export const EXTRACTION_FEW_SHOT_MESSAGES: Array<{
       note: "Đổ xăng",
       clarification_question:
         "Bạn đổ 2 lít xăng hết tổng cộng bao nhiêu tiền (đ)?",
+      suggested_transcript: null,
     }),
   },
   {
     role: "user",
-    content: 'Câu transcript tiếng Việt cần trích xuất:\n"""\nSáng ăn phở 45k, trưa uống cà phê 30k\n"""',
+    content:
+      'Câu transcript tiếng Việt cần trích xuất:\n"""\nSáng ăn phở 45k, trưa uống cà phê 30k\n"""',
   },
   {
     role: "assistant",
@@ -218,6 +171,7 @@ export const EXTRACTION_FEW_SHOT_MESSAGES: Array<{
       keyword: null,
       note: null,
       clarification_question: null,
+      suggested_transcript: null,
     }),
   },
 ];

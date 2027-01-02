@@ -58,13 +58,13 @@ Sơ đồ Use Case tổng quát được trình bày ở Hình 3.2 ([hinh_3_2_uc
 
 **Luồng sự kiện chính:**
 1. Người dùng mở `/app/voice` và chủ động nhấn nút ghi âm. Hệ thống sinh một UUID `request_id` mới.
-2. Trình duyệt kiểm tra HTTPS và `MediaRecorder.isTypeSupported()`, sau đó mới xin quyền microphone (`channelCount = 1`, `noiseSuppression = true`, `autoGainControl = true`, `128 kbps`, warm-up `250 ms`).
-3. Hệ thống hiển thị thanh đo âm lượng micro trực tiếp và đếm thời gian ghi âm (mục tiêu 3 đến 7 giây; tự dừng mềm tại giới hạn cấu hình và giữ đuôi `350 ms`).
-4. Khi người dùng dừng ghi, ứng dụng giải phóng toàn bộ `MediaStreamTrack`, giải mã và chuyển tệp sang WAV PCM 16-bit đơn kênh ở tần số `16 kHz`, chuẩn hóa biên độ (giới hạn khuếch đại `10x`) và đệm im lặng `200 ms` hai đầu.
+2. Trình duyệt kiểm tra HTTPS và `MediaRecorder.isTypeSupported()`, sau đó mới xin quyền microphone (`channelCount = 1`, `noiseSuppression = true`, `autoGainControl = true`, `128 kbps`, warm-up `180 ms`).
+3. Hệ thống hiển thị sóng âm 16 cột trực tiếp và đếm thời gian ghi âm (mục tiêu 3 đến 7 giây; trên trình duyệt PC/Desktop có thêm hộp phụ đề xem trước trực tiếp, còn trên di động tắt `SpeechRecognition` song song để chống tranh chấp micro; tự dừng mềm tại giới hạn cấu hình và giữ đuôi ngắn `100 ms`).
+4. Khi người dùng dừng ghi, ứng dụng giải phóng toàn bộ `MediaStreamTrack`, giải mã và chuyển tệp sang WAV PCM 16-bit đơn kênh ở tần số `16 kHz`, khử lệch một chiều DC, cắt khoảng lặng thừa kẹp an toàn trong `[850 ms, 9.950 ms]` và chuẩn hóa biên độ có kiểm soát theo độ ồn môi trường.
 5. Client kiểm tra kích thước không rỗng và không vượt `2 MB`, tạo URL phát lại tạm trong RAM rồi gửi `POST /api/ai/parse-voice` kèm tệp âm thanh, `request_id` và `client_duration_ms`.
 6. Route Handler xác thực phiên JWT bằng `getClaims()`, kiểm tra kích thước, thời lượng và chữ ký nhị phân magic bytes (WebM, MP4/M4A, OGG, WAV).
 7. Backend gọi `CloudflareSTTProvider` (`@cf/openai/whisper-large-v3-turbo`) với `task = "transcribe"`, `language = "vi"`, `vad_filter = true` và `initial_prompt` chứa từ vựng chi tiêu tiếng Việt.
-8. Backend gửi `transcript` và danh sách whitelist danh mục tới `CloudflareExtractionProvider` (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`, `temperature = 0`, `json_schema` `v1.0`).
+8. Backend gửi `transcript` và danh sách whitelist danh mục tới `CloudflareExtractionProvider` (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`, `temperature = 0`, `max_tokens = 220`, `json_schema` `v1.1`).
 9. Backend kiểm tra phản hồi bằng Zod (thử lại tối đa 1 lần nếu sai lược đồ), sau đó chạy `applyDeterministicRules`: chuẩn hóa số tiền và từ lóng theo `config/lexicon_v1.json`, chuẩn hóa ngày và thứ trong tuần theo múi giờ `Asia/Ho_Chi_Minh`, nâng `AMBIGUOUS_DATE` lên `extract` nếu server đã giải được ngày `exact`, ánh xạ danh mục theo ưu tiên `merchant > keyword`, gắn cờ xung đột nếu cần và chuẩn hóa động từ khẩu ngữ trong ghi chú.
 10. Backend ghi metadata sạch PII vào `ai_logs` và trả bản nháp cho client để tiếp tục `UC-05`.
 
@@ -170,7 +170,7 @@ Sơ đồ Use Case tổng quát được trình bày ở Hình 3.2 ([hinh_3_2_uc
 
 **Luồng sự kiện chính:**
 1. Tác nhân mở màn hình quản lý danh mục và ánh xạ (`/app/categories` hoặc `/admin`).
-2. Hệ thống hiển thị danh sách `114` quy tắc mặc định (từ `0002_seed_defaults.sql`) cùng các quy tắc cá nhân (với `User`), phân biệt rõ loại `merchant` (ưu tiên 1) và `keyword` (ưu tiên 2).
+2. Hệ thống hiển thị danh sách `250` quy tắc mặc định (từ `0002_seed_defaults.sql` và `0006_expand_fuel_regional_mappings.sql`) cùng các quy tắc cá nhân (với `User`), phân biệt rõ loại `merchant` (ưu tiên 1) và `keyword` (ưu tiên 2).
 3. Tác nhân thêm mới, chỉnh sửa hoặc xóa một quy tắc gồm `match_type` (`merchant` hoặc `keyword`), `pattern` (từ khóa tiếng Việt) và `category_id` thuộc whitelist.
 4. Khi pipeline AI chạy ở `UC-03` hoặc `UC-04`, bộ ánh xạ `resolveCategory()` khớp `merchant` trước `keyword` theo ranh giới từ Unicode tiếng Việt (`(?<![\p{L}\p{N}])`).
 5. Nếu từ hai quy tắc cùng mức ưu tiên khớp tới các danh mục khác nhau, hệ thống đặt `mappingConflict = true` và liệt kê toàn bộ ứng viên để người dùng chọn tại `UC-05`.

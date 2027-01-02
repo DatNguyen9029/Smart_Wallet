@@ -45,6 +45,16 @@ const LIKERT_QUESTIONS = [
   ["q5", "Tôi sẵn sàng dùng nhập giọng nói trong ghi chép hằng ngày."],
 ] as const;
 
+function findFallbackStudyCategoryId(
+  categories: Array<{ id: string; name: string; type: "expense" | "income" }>,
+  txType: "expense" | "income"
+): string {
+  const typed = categories.filter((c) => c.type === txType);
+  const targetName = txType === "expense" ? "chi khác" : "thu khác";
+  const other = typed.find((c) => c.name.trim().toLowerCase() === targetName);
+  return other?.id ?? typed[0]?.id ?? "";
+}
+
 export function UserStudyWorkbench({
   todayVn,
   categories,
@@ -60,7 +70,7 @@ export function UserStudyWorkbench({
   const [txType, setTxType] = useState<"expense" | "income">("expense");
   const [amount, setAmount] = useState("");
   const [categoryId, setCategoryId] = useState(
-    categories.find((c) => c.type === "expense")?.id ?? ""
+    findFallbackStudyCategoryId(categories, "expense")
   );
   const [dateVal, setDateVal] = useState(todayVn);
   const [voiceText, setVoiceText] = useState("");
@@ -97,7 +107,7 @@ export function UserStudyWorkbench({
     setTaskStarted(false);
     setTxType("expense");
     setAmount("");
-    setCategoryId(categories.find((c) => c.type === "expense")?.id ?? "");
+    setCategoryId(findFallbackStudyCategoryId(categories, "expense"));
     setDateVal(todayVn);
     setVoiceText("");
     setAiWaitMs(0);
@@ -142,9 +152,17 @@ export function UserStudyWorkbench({
         return;
       }
       const d = json.data.draft;
-      if (d.transactionType) setTxType(d.transactionType);
+      const nextType =
+        d.transactionType === "income" || d.transactionType === "expense"
+          ? d.transactionType
+          : txType;
+      setTxType(nextType);
       if (d.amountVnd) setAmount(formatVndNumber(d.amountVnd));
-      if (d.categoryId) setCategoryId(d.categoryId);
+      if (d.categoryId) {
+        setCategoryId(d.categoryId);
+      } else {
+        setCategoryId(findFallbackStudyCategoryId(categories, nextType));
+      }
       if (d.transactionDate) setDateVal(d.transactionDate);
       setStatusMsg("Đã tạo bản nháp AI — hãy kiểm tra và bấm Xác nhận lưu.");
     } catch {
@@ -434,9 +452,18 @@ export function UserStudyWorkbench({
                 <select
                   value={txType}
                   onChange={(e) => {
-                    setTxType(
-                      e.target.value === "income" ? "income" : "expense"
+                    const nextType =
+                      e.target.value === "income" ? "income" : "expense";
+                    if (nextType === txType) return;
+                    setTxType(nextType);
+                    const validForType = categories.some(
+                      (c) => c.id === categoryId && c.type === nextType
                     );
+                    if (!validForType) {
+                      setCategoryId(
+                        findFallbackStudyCategoryId(categories, nextType)
+                      );
+                    }
                     bumpAction();
                     if (currentMethod === "voice") setEditCount((c) => c + 1);
                   }}

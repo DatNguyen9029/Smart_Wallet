@@ -11,6 +11,7 @@ import {
   PenLine,
   RotateCcw,
   Send,
+  Sparkles,
   Square,
   Trash2,
   WifiOff,
@@ -43,11 +44,8 @@ import {
   stopMediaStream,
 } from "@/lib/pwa/audio-recorder";
 import {
-  createLivePcmSampler,
-  type LivePcmSampler,
-} from "@/lib/pwa/live-pcm-sampler";
-import {
   createLiveSpeechSession,
+  isDesktopLiveSpeechEligible,
   tokenizeLiveWords,
   type LiveSpeechSession,
   type LiveSpeechStatus,
@@ -61,10 +59,10 @@ import {
 
 const WAVE_BAR_COUNT = 16;
 const EMPTY_WAVE = Array<number>(WAVE_BAR_COUNT).fill(10);
-// Chỉ chụp tối đa 1 snapshot Whisper xem trước cho mỗi lần ghi để tiết kiệm quota AI
-const SNAPSHOT_AT_ELAPSED_MS = 3_500;
-const SNAPSHOT_MIN_DELAY_MS = 300;
 const EXAMPLE_SENTENCE = "Sáng nay ăn phở bốn lăm ngàn";
+const QUICK_AMOUNT_CHIPS = [
+  20_000, 30_000, 50_000, 100_000, 200_000, 500_000,
+] as const;
 
 // Ngưỡng cảnh báo trực tiếp khi đang ghi âm
 const QUIET_LIVE_MIC_LEVEL = 6;
@@ -92,6 +90,33 @@ interface ConflictCandidate {
   matchType: "merchant" | "keyword";
 }
 
+interface DraftFieldsPayload {
+  transactionType: "expense" | "income" | null;
+  amountVnd: number | null;
+  categoryId: string | null;
+  categoryName: string | null;
+  categorySource:
+    | "merchant_mapping"
+    | "keyword_mapping"
+    | "llm_suggestion"
+    | "fallback_other"
+    | null;
+  transactionDate: string | null;
+  dateStatus: "exact" | "unknown";
+  note: string;
+}
+
+interface RawDraftAlternativePayload {
+  pipelineStatus: "ready_for_review" | "needs_clarification" | "rejected";
+  outcome: "extract" | "clarify" | "reject";
+  reasonCode: string;
+  draft: DraftFieldsPayload;
+  warnings: string[];
+  mappingConflict: boolean;
+  conflictCandidates: ConflictCandidate[];
+  clarificationQuestion: string | null;
+}
+
 interface DraftPayload {
   requestId: string;
   inputMode: "voice" | "text";
@@ -99,21 +124,10 @@ interface DraftPayload {
   outcome: "extract" | "clarify" | "reject";
   reasonCode: string;
   transcript: string;
-  draft: {
-    transactionType: "expense" | "income" | null;
-    amountVnd: number | null;
-    categoryId: string | null;
-    categoryName: string | null;
-    categorySource:
-      | "merchant_mapping"
-      | "keyword_mapping"
-      | "llm_suggestion"
-      | "fallback_other"
-      | null;
-    transactionDate: string | null;
-    dateStatus: "exact" | "unknown";
-    note: string;
-  };
+  suggestedTranscript?: string | null;
+  rawAlternative?: RawDraftAlternativePayload | null;
+  suggestedAlternative?: RawDraftAlternativePayload | null;
+  draft: DraftFieldsPayload;
   warnings: string[];
   mappingConflict: boolean;
   conflictCandidates: ConflictCandidate[];
@@ -160,6 +174,29 @@ const REJECT_LABELS: Record<string, string> = {
   UNINTELLIGIBLE:
     "Chưa nghe rõ nội dung giao dịch. Vui lòng ghi âm lại nơi yên tĩnh hoặc sửa câu nhận dạng bên dưới.",
 };
+
+function resolveDraftCategoryId(
+  categories: CategoryOption[],
+  txType: "expense" | "income",
+  preferredId?: string | null,
+  preferredName?: string | null
+): string {
+  const typed = categories.filter((c) => c.type === txType);
+  if (preferredId && typed.some((c) => c.id === preferredId)) {
+    return preferredId;
+  }
+  if (preferredName && preferredName.trim()) {
+    const norm = preferredName.trim().toLowerCase();
+    const byName = typed.find((c) => c.name.trim().toLowerCase() === norm);
+    if (byName) return byName.id;
+  }
+  const fallbackName = txType === "expense" ? "chi khác" : "thu khác";
+  const otherCat = typed.find(
+    (c) => c.name.trim().toLowerCase() === fallbackName
+  );
+  if (otherCat) return otherCat.id;
+  return typed[0]?.id ?? "";
+}
 
 interface AudioQualityFlags {
   tooQuiet: boolean;
@@ -223,12 +260,11 @@ export function VoiceExpenseWorkbench({
     useState<CategoryOption[]>(initialCategories);
   const [offlineDrafts, setOfflineDrafts] = useState<OfflineTextDraft[]>([]);
 
-  // Phụ đề trực tiếp theo thời gian thực (lớp xem trước — STT chính vẫn là Whisper P-01)
+  // Phụ đề trực tiếp chỉ bật trên PC/Desktop (tránh tranh chấp micro trên Android — Q3)
+  const [desktopLiveSpeechEnabled, setDesktopLiveSpeechEnabled] =
+    useState(false);
   const [liveSpeechStatus, setLiveSpeechStatus] =
     useState<LiveSpeechStatus>("idle");
-  const [liveSource, setLiveSource] = useState<"speech" | "whisper" | null>(
-    null
-  );
   const [liveFinalText, setLiveFinalText] = useState("");
   const [liveInterimText, setLiveInterimText] = useState("");
   const [thinkingIdx, setThinkingIdx] = useState(0);
@@ -242,8 +278,11 @@ export function VoiceExpenseWorkbench({
   const [canRetryAudio, setCanRetryAudio] = useState(false);
   const [liveMicHint, setLiveMicHint] = useState<"quiet" | "loud" | null>(null);
 
-  // Dữ liệu bản nháp hiện tại để người dùng kiểm tra & chỉnh sửa (INV-01)
+  // Dữ liệu bản nháp hiện tại & trạng thái chọn gợi ý "Ý bạn là: ..." (0ms switch — Q1)
   const [currentResult, setCurrentResult] = useState<DraftPayload | null>(null);
+  const [transcriptChoice, setTranscriptChoice] = useState<"restored" | "raw">(
+    "restored"
+  );
   const [editableTranscript, setEditableTranscript] = useState("");
   const [editType, setEditType] = useState<"expense" | "income">("expense");
   const [editAmount, setEditAmount] = useState("");
@@ -282,14 +321,10 @@ export function VoiceExpenseWorkbench({
   const liveMicHintRef = useRef<"quiet" | "loud" | null>(null);
   const quietSinceRef = useRef<number | null>(null);
   const clippingSinceRef = useRef<number | null>(null);
+  const autoFocusedRequestIdRef = useRef<string | null>(null);
 
   const liveSessionRef = useRef<LiveSpeechSession | null>(null);
-  const pcmSamplerRef = useRef<LivePcmSampler | null>(null);
-  const snapshotTimersRef = useRef<number[]>([]);
-  const previewAbortRef = useRef<AbortController | null>(null);
-  const previewQuotaHitRef = useRef<boolean>(false);
   const liveTranscriptRef = useRef<string>("");
-  const whisperFallbackStartedRef = useRef<boolean>(false);
 
   const revokePreviewUrl = useCallback(() => {
     if (previewUrlRef.current) {
@@ -303,106 +338,21 @@ export function VoiceExpenseWorkbench({
     setAudioQuality(null);
   }, []);
 
-  const clearLiveSnapshots = useCallback(() => {
-    for (const id of snapshotTimersRef.current) {
-      window.clearTimeout(id);
-    }
-    snapshotTimersRef.current = [];
-    if (previewAbortRef.current) {
-      previewAbortRef.current.abort();
-      previewAbortRef.current = null;
+  const stopLiveHelpers = useCallback((abortSpeech = false) => {
+    if (liveSessionRef.current) {
+      if (abortSpeech) liveSessionRef.current.abort();
+      else liveSessionRef.current.stop();
+      liveSessionRef.current = null;
     }
   }, []);
-
-  const stopLiveHelpers = useCallback(
-    (abortSpeech = false) => {
-      clearLiveSnapshots();
-      if (liveSessionRef.current) {
-        if (abortSpeech) liveSessionRef.current.abort();
-        else liveSessionRef.current.stop();
-        liveSessionRef.current = null;
-      }
-      if (pcmSamplerRef.current) {
-        pcmSamplerRef.current.stop();
-        pcmSamplerRef.current = null;
-      }
-      whisperFallbackStartedRef.current = false;
-    },
-    [clearLiveSnapshots]
-  );
 
   const resetLiveTranscript = useCallback(() => {
     liveTranscriptRef.current = "";
     setLiveFinalText("");
     setLiveInterimText("");
-    setLiveSource(null);
     setLiveSpeechStatus("idle");
+    setDesktopLiveSpeechEnabled(false);
   }, []);
-
-  const scheduleWhisperFallback = useCallback(() => {
-    if (whisperFallbackStartedRef.current || previewQuotaHitRef.current) {
-      return;
-    }
-    whisperFallbackStartedRef.current = true;
-    setLiveSource("whisper");
-
-    // Mốc 3,5s tính từ lúc bắt đầu ghi; nếu fallback phát hiện muộn hơn thì chụp bù sau 300ms.
-    const elapsedMs = Date.now() - recordStartRef.current;
-    const delayMs = Math.max(
-      SNAPSHOT_MIN_DELAY_MS,
-      SNAPSHOT_AT_ELAPSED_MS - elapsedMs
-    );
-    const id = window.setTimeout(() => {
-      if (
-        cancelledRef.current ||
-        previewQuotaHitRef.current ||
-        !navigator.onLine ||
-        !pcmSamplerRef.current
-      ) {
-        return;
-      }
-      if (micLevelRef.current < 12) return;
-      const wavBlob = pcmSamplerRef.current.exportWavSnapshot(6.5);
-      if (!wavBlob || wavBlob.size > MAX_CLIENT_AUDIO_BYTES) return;
-
-      previewAbortRef.current?.abort();
-      const controller = new AbortController();
-      previewAbortRef.current = controller;
-
-      const fd = new FormData();
-      fd.append("audio", wavBlob, "preview.wav");
-
-      fetch("/api/ai/stt-preview", {
-        method: "POST",
-        body: fd,
-        signal: controller.signal,
-      })
-        .then((res) => res.json().catch(() => null))
-        .then((json) => {
-          if (controller.signal.aborted || !json) return;
-          if (!json.ok && json.error?.code === "PROVIDER_QUOTA_EXCEEDED") {
-            // Hết hạn mức: dừng xem trước, tránh hiển thị nhãn "Chữ trực tiếp" khi không còn snapshot.
-            previewQuotaHitRef.current = true;
-            clearLiveSnapshots();
-            setLiveSource(null);
-            return;
-          }
-          const text =
-            typeof json.data?.transcript === "string"
-              ? json.data.transcript.trim()
-              : "";
-          if (text) {
-            liveTranscriptRef.current = text;
-            setLiveFinalText(text);
-            setLiveInterimText("");
-          }
-        })
-        .catch(() => {
-          // Bỏ qua lỗi xem trước để không làm gián đoạn ghi âm chính
-        });
-    }, delayMs);
-    snapshotTimersRef.current.push(id);
-  }, [clearLiveSnapshots]);
 
   const refreshOfflineDrafts = useCallback(async () => {
     try {
@@ -441,7 +391,7 @@ export function VoiceExpenseWorkbench({
     if (stage !== "uploading" && stage !== "processing") return;
     const id = window.setInterval(() => {
       setThinkingIdx((prev) => (prev + 1) % THINKING_STATES.length);
-    }, 1800);
+    }, 1500);
     return () => window.clearInterval(id);
   }, [stage]);
 
@@ -449,10 +399,6 @@ export function VoiceExpenseWorkbench({
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
-    }
-    if (pcmSamplerRef.current) {
-      pcmSamplerRef.current.stop();
-      pcmSamplerRef.current = null;
     }
     if (meterCtxRef.current) {
       void meterCtxRef.current.close().catch(() => {});
@@ -530,9 +476,6 @@ export function VoiceExpenseWorkbench({
       analyser.smoothingTimeConstant = 0.72;
       source.connect(analyser);
 
-      // Gắn PCM sampler thầm lặng để sẵn sàng chụp snapshot fallback nếu Web Speech lỗi
-      pcmSamplerRef.current = createLivePcmSampler(ctx, source);
-
       const timeData = new Uint8Array(analyser.fftSize);
       const freqData = new Uint8Array(analyser.frequencyBinCount);
       let frameCount = 0;
@@ -591,7 +534,10 @@ export function VoiceExpenseWorkbench({
         if (frameCount % 2 === 0) {
           analyser.getByteFrequencyData(freqData);
           const bars: number[] = [];
-          const step = Math.max(1, Math.floor((freqData.length * 0.7) / WAVE_BAR_COUNT));
+          const step = Math.max(
+            1,
+            Math.floor((freqData.length * 0.7) / WAVE_BAR_COUNT)
+          );
           for (let b = 0; b < WAVE_BAR_COUNT; b += 1) {
             const idx = Math.min(freqData.length - 1, b * step);
             const normalized = freqData[idx] / 255;
@@ -649,50 +595,132 @@ export function VoiceExpenseWorkbench({
     };
   }, [cleanupRecording]);
 
-  // Tự focus ô số tiền khi bản nháp cần làm rõ và chưa có số tiền
+  // Tự focus ô số tiền đúng 1 lần khi mở phiếu nháp chưa có số tiền (vd: "Đổ xăng" — Q4)
   useEffect(() => {
     if (
       stage === "review" &&
-      currentResult?.status === "needs_clarification" &&
-      editAmount.trim() === ""
+      currentResult &&
+      currentResult.draft.amountVnd === null &&
+      autoFocusedRequestIdRef.current !== currentResult.requestId
     ) {
+      autoFocusedRequestIdRef.current = currentResult.requestId;
       const id = window.setTimeout(() => {
         document.getElementById("draft-amount")?.focus();
-      }, 60);
+      }, 50);
       return () => window.clearTimeout(id);
     }
-  }, [stage, currentResult?.status, editAmount]);
+  }, [stage, currentResult]);
+
+  const applyDraftSnapshotToForm = useCallback(
+    (draftObj: DraftFieldsPayload, displayTranscript: string) => {
+      setEditableTranscript(displayTranscript);
+      const nextType = draftObj.transactionType ?? "expense";
+      setEditType(nextType);
+      setEditAmount(
+        draftObj.amountVnd !== null ? formatVndNumber(draftObj.amountVnd) : ""
+      );
+      setEditCategoryId(
+        resolveDraftCategoryId(
+          categories,
+          nextType,
+          draftObj.categoryId,
+          draftObj.categoryName
+        )
+      );
+      setEditDateStatus(draftObj.dateStatus);
+      setEditDate(draftObj.transactionDate ?? "");
+      setEditNote(draftObj.note);
+    },
+    [categories]
+  );
 
   const populateDraftForm = useCallback(
     (payload: DraftPayload) => {
       setCurrentResult(payload);
-      setEditableTranscript(payload.transcript);
+      const hasSuggestion = Boolean(payload.suggestedTranscript?.trim());
+      setTranscriptChoice(hasSuggestion ? "restored" : "raw");
       setTextFallbackOpen(false);
 
+      const displayTranscript = hasSuggestion
+        ? payload.suggestedTranscript!
+        : payload.transcript;
+
       if (payload.status === "rejected") {
+        setEditableTranscript(payload.transcript);
         setStage("rejected");
         return;
       }
 
-      const nextType = payload.draft.transactionType ?? "expense";
-      setEditType(nextType);
-      setEditAmount(
-        payload.draft.amountVnd !== null
-          ? formatVndNumber(payload.draft.amountVnd)
-          : ""
-      );
-
-      const matchedCat =
-        payload.draft.categoryId ??
-        categories.find((c) => c.type === nextType)?.id ??
-        "";
-      setEditCategoryId(matchedCat);
-      setEditDateStatus(payload.draft.dateStatus);
-      setEditDate(payload.draft.transactionDate ?? "");
-      setEditNote(payload.draft.note);
+      applyDraftSnapshotToForm(payload.draft, displayTranscript);
       setStage("review");
     },
-    [categories]
+    [applyDraftSnapshotToForm]
+  );
+
+  const handleSelectTranscriptChoice = useCallback(
+    (
+      choice: "restored" | "raw",
+      onReparseFallback?: (text: string) => void
+    ) => {
+      if (!currentResult) return;
+      setErrorMsg(null);
+      setTranscriptChoice(choice);
+
+      if (choice === "restored" && currentResult.suggestedTranscript) {
+        if (stage === "rejected") {
+          if (currentResult.suggestedAlternative) {
+            applyDraftSnapshotToForm(
+              currentResult.suggestedAlternative.draft,
+              currentResult.suggestedTranscript
+            );
+            setStage("review");
+          } else if (
+            currentResult.draft.transactionType !== null ||
+            currentResult.draft.categoryId !== null
+          ) {
+            applyDraftSnapshotToForm(
+              currentResult.draft,
+              currentResult.suggestedTranscript
+            );
+            setStage("review");
+          } else {
+            onReparseFallback?.(currentResult.suggestedTranscript);
+          }
+          return;
+        }
+        if (
+          currentResult.status === "rejected" &&
+          currentResult.suggestedAlternative
+        ) {
+          applyDraftSnapshotToForm(
+            currentResult.suggestedAlternative.draft,
+            currentResult.suggestedTranscript
+          );
+          return;
+        }
+        applyDraftSnapshotToForm(
+          currentResult.draft,
+          currentResult.suggestedTranscript
+        );
+        return;
+      }
+
+      // choice === "raw": chuyển 0ms về bản nháp gốc mà không cần gọi lại API
+      if (stage === "rejected" || currentResult.status === "rejected") {
+        setEditableTranscript(currentResult.transcript);
+        setStage("rejected");
+        return;
+      }
+      if (currentResult.rawAlternative) {
+        applyDraftSnapshotToForm(
+          currentResult.rawAlternative.draft,
+          currentResult.transcript
+        );
+      } else {
+        setEditableTranscript(currentResult.transcript);
+      }
+    },
+    [applyDraftSnapshotToForm, currentResult, stage]
   );
 
   const submitTextQuery = useCallback(
@@ -726,7 +754,9 @@ export function VoiceExpenseWorkbench({
             "Đang ngoại tuyến. Đã lưu bản nháp câu chữ trên thiết bị (tối đa 24 giờ). Khi có mạng, bạn hãy chủ động bấm 'Gửi lại'."
           );
         } catch {
-          setErrorMsg("Không thể lưu bản nháp ngoại tuyến trên trình duyệt này.");
+          setErrorMsg(
+            "Không thể lưu bản nháp ngoại tuyến trên trình duyệt này."
+          );
         }
         return;
       }
@@ -759,7 +789,6 @@ export function VoiceExpenseWorkbench({
               "Không thể trích xuất giao dịch từ câu chữ này."
           );
           if (code === "PROVIDER_QUOTA_EXCEEDED") {
-            // Hết hạn mức: mở ô nhập câu chữ để người dùng thấy nơi tiếp tục nhập/sửa câu.
             setTextFallbackOpen(true);
           }
           setStage("idle");
@@ -773,7 +802,10 @@ export function VoiceExpenseWorkbench({
         setTextInput("");
         populateDraftForm(json.data as DraftPayload);
       } catch (err) {
-        if (controller.signal.aborted || (err instanceof Error && err.name === "AbortError")) {
+        if (
+          controller.signal.aborted ||
+          (err instanceof Error && err.name === "AbortError")
+        ) {
           return;
         }
         setStage("idle");
@@ -808,7 +840,7 @@ export function VoiceExpenseWorkbench({
 
       setThinkingIdx(0);
       setStage("uploading");
-      // Chuyển sang WAV 16 kHz mono + chuẩn hóa âm lượng + đệm 200ms im lặng đầu/cuối
+      // Chuyển sang WAV 16 kHz mono + khử DC + cắt im lặng thừa + chuẩn hóa biên độ
       const prepared = await prepareAudioForStt(rawBlob);
       const uploadBlob = prepared.blob;
       const uploadMime = prepared.mimeType;
@@ -852,8 +884,6 @@ export function VoiceExpenseWorkbench({
         return;
       }
 
-      // Nếu thiết bị mobile bị tranh chấp micro khiến file WAV hoàn toàn im lặng nhưng có live caption:
-      // điền sẵn vào ô câu chữ để người dùng kiểm tra, KHÔNG tự động gọi LLM.
       if (
         prepared.convertedToWav &&
         prepared.peak < 0.005 &&
@@ -898,8 +928,6 @@ export function VoiceExpenseWorkbench({
         if (!res.ok || !json?.ok) {
           const code = json?.error?.code ?? "INTERNAL_ERROR";
 
-          // Whisper không nghe rõ nhưng phụ đề trực tiếp đã bắt được chữ:
-          // điền sẵn để người dùng kiểm tra, KHÔNG tự động gửi chữ có thể sai vào LLM.
           if (
             code === "STT_EMPTY_TRANSCRIPT" &&
             liveFallbackText.trim().length >= 2
@@ -938,7 +966,10 @@ export function VoiceExpenseWorkbench({
 
         populateDraftForm(json.data as DraftPayload);
       } catch (err) {
-        if (controller.signal.aborted || (err instanceof Error && err.name === "AbortError")) {
+        if (
+          controller.signal.aborted ||
+          (err instanceof Error && err.name === "AbortError")
+        ) {
           return;
         }
         setStage("idle");
@@ -983,12 +1014,10 @@ export function VoiceExpenseWorkbench({
       });
       streamRef.current = stream;
       cancelledRef.current = false;
-      previewQuotaHitRef.current = false;
-      whisperFallbackStartedRef.current = false;
       setStage("preparing");
       startMeter(stream);
 
-      // Chờ ngắn 250ms để mic AGC ổn định, tránh cắt mất âm đầu ("Sáng" -> "Tháng")
+      // Chờ 180ms để mic AGC ổn định, tránh cắt mất phụ âm đầu ("Sáng", "Đổ")
       warmupTimerRef.current = window.setTimeout(() => {
         warmupTimerRef.current = null;
         if (cancelledRef.current || !streamRef.current) {
@@ -1050,28 +1079,26 @@ export function VoiceExpenseWorkbench({
         recorderRef.current = recorder;
         setStage("recording");
 
-        // Luôn khởi động lớp phụ đề thời gian thực khi ghi âm
-        const session = createLiveSpeechSession({
-          lang: "vi-VN",
-          onTranscript: ({ finalText, interimText, combinedText }) => {
-            liveTranscriptRef.current = combinedText;
-            setLiveFinalText(finalText);
-            setLiveInterimText(interimText);
-          },
-          onStatusChange: (status) => {
-            setLiveSpeechStatus(status);
-            if (status === "listening") {
-              setLiveSource("speech");
-            } else if (
-              status === "unsupported" ||
-              status === "fallback_chunk"
-            ) {
-              scheduleWhisperFallback();
-            }
-          },
-        });
-        liveSessionRef.current = session;
-        session.start();
+        // Chỉ khởi động phụ đề xem trước trực tiếp trên PC/Desktop (Q3):
+        // trên mobile tắt SpeechRecognition song song và tắt hẳn gọi ngầm /api/ai/stt-preview
+        // để loại bỏ tranh chấp phần cứng micro trên Android và đạt tốc độ < 5s.
+        const canUseDesktopSpeech = isDesktopLiveSpeechEligible();
+        setDesktopLiveSpeechEnabled(canUseDesktopSpeech);
+        if (canUseDesktopSpeech) {
+          const session = createLiveSpeechSession({
+            lang: "vi-VN",
+            onTranscript: ({ finalText, interimText, combinedText }) => {
+              liveTranscriptRef.current = combinedText;
+              setLiveFinalText(finalText);
+              setLiveInterimText(interimText);
+            },
+            onStatusChange: (status) => {
+              setLiveSpeechStatus(status);
+            },
+          });
+          liveSessionRef.current = session;
+          session.start();
+        }
 
         timerRef.current = window.setInterval(() => {
           setElapsedMs(Date.now() - recordStartRef.current);
@@ -1096,9 +1123,8 @@ export function VoiceExpenseWorkbench({
     if (stage !== "recording" || !recorderRef.current) return;
     if (recorderRef.current.state !== "recording") return;
 
-    // Giữ thêm 350ms ở cuối để không cắt mất chữ cuối ("ngàn")
+    // Giữ đuôi ngắn 100ms để chốt trọn âm cuối mà vẫn giảm tối đa độ trễ
     setStage("finishing");
-    clearLiveSnapshots();
     if (autoStopRef.current !== null) {
       window.clearTimeout(autoStopRef.current);
       autoStopRef.current = null;
@@ -1178,10 +1204,20 @@ export function VoiceExpenseWorkbench({
       editedFields.push("note");
     }
 
+    const baselineForSave =
+      transcriptChoice === "raw" &&
+      currentResult.suggestedTranscript &&
+      currentResult.rawAlternative
+        ? currentResult.rawAlternative.draft
+        : currentResult.status === "rejected" &&
+            currentResult.suggestedAlternative
+          ? currentResult.suggestedAlternative.draft
+          : currentResult.draft;
+
     const categorySource =
-      editCategoryId !== currentResult.draft.categoryId
+      editCategoryId !== baselineForSave.categoryId
         ? "user_override"
-        : (currentResult.draft.categorySource ?? "user_override");
+        : (baselineForSave.categorySource ?? "user_override");
 
     setStage("confirming");
     try {
@@ -1235,8 +1271,82 @@ export function VoiceExpenseWorkbench({
   const finalWords = tokenizeLiveWords(liveFinalText);
   const hasLiveCaption = Boolean(liveFinalText || liveInterimText);
   const showLiveBox =
-    isActiveMic ||
-    ((stage === "uploading" || stage === "processing") && hasLiveCaption);
+    desktopLiveSpeechEnabled &&
+    (isActiveMic ||
+      ((stage === "uploading" || stage === "processing") && hasLiveCaption));
+
+  const usingSuggestedFromRejected =
+    transcriptChoice === "restored" &&
+    currentResult?.status === "rejected" &&
+    Boolean(currentResult?.suggestedAlternative);
+
+  const usingRawAlternative =
+    transcriptChoice === "raw" &&
+    Boolean(currentResult?.suggestedTranscript) &&
+    Boolean(currentResult?.rawAlternative);
+
+  const activeDraft = usingSuggestedFromRejected
+    ? currentResult!.suggestedAlternative!.draft
+    : usingRawAlternative
+      ? currentResult!.rawAlternative!.draft
+      : currentResult?.draft ?? null;
+  const activeStatus = usingSuggestedFromRejected
+    ? currentResult!.suggestedAlternative!.pipelineStatus
+    : usingRawAlternative
+      ? currentResult!.rawAlternative!.pipelineStatus
+      : currentResult?.status ?? "ready_for_review";
+  const activeWarnings = usingSuggestedFromRejected
+    ? currentResult!.suggestedAlternative!.warnings
+    : usingRawAlternative
+      ? currentResult!.rawAlternative!.warnings
+      : currentResult?.warnings ?? [];
+  const activeMappingConflict = usingSuggestedFromRejected
+    ? currentResult!.suggestedAlternative!.mappingConflict
+    : usingRawAlternative
+      ? currentResult!.rawAlternative!.mappingConflict
+      : currentResult?.mappingConflict ?? false;
+  const activeConflictCandidates = usingSuggestedFromRejected
+    ? currentResult!.suggestedAlternative!.conflictCandidates
+    : usingRawAlternative
+      ? currentResult!.rawAlternative!.conflictCandidates
+      : currentResult?.conflictCandidates ?? [];
+  const activeClarificationQuestion = usingSuggestedFromRejected
+    ? currentResult!.suggestedAlternative!.clarificationQuestion
+    : usingRawAlternative
+      ? currentResult!.rawAlternative!.clarificationQuestion
+      : currentResult?.clarificationQuestion ?? null;
+
+  const activeBaselineTranscript =
+    currentResult?.suggestedTranscript && transcriptChoice === "restored"
+      ? currentResult.suggestedTranscript
+      : currentResult?.transcript ?? "";
+
+  const showQuickAmounts =
+    activeStatus === "needs_clarification" ||
+    activeDraft?.amountVnd === null ||
+    editAmount.trim() === "";
+
+  const handleToggleType = (targetType: "expense" | "income") => {
+    // Không bao giờ reset danh mục khi bấm lại nút loại giao dịch đang chọn
+    if (editType === targetType) return;
+    setEditType(targetType);
+    const preferredId =
+      activeDraft?.transactionType === targetType
+        ? activeDraft.categoryId
+        : null;
+    const preferredName =
+      activeDraft?.transactionType === targetType
+        ? activeDraft.categoryName
+        : null;
+    setEditCategoryId(
+      resolveDraftCategoryId(
+        categories,
+        targetType,
+        preferredId,
+        preferredName
+      )
+    );
+  };
 
   return (
     <div className="space-y-4">
@@ -1323,198 +1433,195 @@ export function VoiceExpenseWorkbench({
         </div>
       )}
 
-      {/* Khu vực Ghi âm + Waveform + Phụ đề thời gian thực */}
+      {/* Khu vực Ghi âm + Waveform + Phụ đề trực tiếp trên PC */}
       {(stage === "idle" || isActiveMic || stage === "saved") && (
-          <div className="space-y-4">
-            <section className="paper-card flex flex-col items-center p-5 text-center">
-              <div className="relative my-5 flex h-36 w-36 items-center justify-center">
-                {stage === "recording" && (
-                  <>
-                    <span
-                      aria-hidden="true"
-                      className="voice-pulse-ring absolute inset-1 rounded-full border-2 border-rose-400/70"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="voice-pulse-ring-delayed absolute inset-1 rounded-full border-2 border-rose-300/60"
-                    />
-                  </>
-                )}
+        <div className="space-y-4">
+          <section className="paper-card flex flex-col items-center p-5 text-center">
+            <div className="relative my-5 flex h-36 w-36 items-center justify-center">
+              {stage === "recording" && (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="voice-pulse-ring absolute inset-1 rounded-full border-2 border-rose-400/70"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="voice-pulse-ring-delayed absolute inset-1 rounded-full border-2 border-rose-300/60"
+                  />
+                </>
+              )}
 
-                {stage === "preparing" ? (
-                  <div className="relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full bg-amber-500 text-paper shadow-lg ring-8 ring-amber-100 transition">
-                    <Mic className="mb-1 h-5 w-5 animate-pulse" />
-                    <span className="text-xs font-semibold">Đang mở...</span>
-                  </div>
-                ) : stage === "finishing" ? (
-                  <div className="relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full bg-moss text-paper shadow-[4px_5px_0_rgba(29,27,24,0.18)] ring-8 ring-paper-deep transition">
-                    <Loader2 className="mb-1 h-5 w-5 animate-spin" />
-                    <span className="text-xs font-semibold">Đang chốt...</span>
-                  </div>
-                ) : stage === "recording" ? (
-                  <button
-                    id="btn-stop-recording"
-                    type="button"
-                    onClick={handleStopRecording}
-                    className="t-press relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full bg-rose-600 text-paper shadow-[4px_5px_0_rgba(29,27,24,0.18)] ring-8 ring-rose-100 hover:bg-rose-700"
+              {stage === "preparing" ? (
+                <div className="relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full bg-amber-500 text-paper shadow-lg ring-8 ring-amber-100 transition">
+                  <Mic className="mb-1 h-5 w-5 animate-pulse" />
+                  <span className="text-xs font-semibold">Đang mở...</span>
+                </div>
+              ) : stage === "finishing" ? (
+                <div className="relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full bg-moss text-paper shadow-[4px_5px_0_rgba(29,27,24,0.18)] ring-8 ring-paper-deep transition">
+                  <Loader2 className="mb-1 h-5 w-5 animate-spin" />
+                  <span className="text-xs font-semibold">Đang chốt...</span>
+                </div>
+              ) : stage === "recording" ? (
+                <button
+                  id="btn-stop-recording"
+                  type="button"
+                  onClick={handleStopRecording}
+                  className="t-press relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full bg-rose-600 text-paper shadow-[4px_5px_0_rgba(29,27,24,0.18)] ring-8 ring-rose-100 hover:bg-rose-700"
+                >
+                  <Square className="mb-1 h-5 w-5 fill-current" />
+                  <span className="text-base font-bold tabular-nums">
+                    {(elapsedMs / 1000).toFixed(1)}s
+                  </span>
+                  <span className="text-[10px] opacity-90">Bấm để dừng</span>
+                </button>
+              ) : (
+                <button
+                  id="btn-start-recording"
+                  type="button"
+                  onClick={() => void handleStartRecording()}
+                  className="t-press relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full bg-moss text-paper shadow-[4px_5px_0_rgba(29,27,24,0.2)] ring-8 ring-paper-deep hover:bg-moss-deep"
+                >
+                  <Mic className="mb-1 h-6 w-6" strokeWidth={2.2} />
+                  <span className="text-sm font-bold">Bấm nói</span>
+                  <span className="text-[10px] opacity-90">3–7 giây</span>
+                </button>
+              )}
+            </div>
+
+            {isActiveMic ? (
+              <div className="w-full max-w-xs space-y-3">
+                {/* Sóng âm 16 cột trực tiếp (giữ trên cả Mobile và PC) */}
+                <div
+                  className="flex h-11 items-center justify-center gap-1 rounded-xl bg-paper-deep/60 px-3 ring-1 ring-inset ring-line"
+                  aria-hidden="true"
+                >
+                  {waveBars.map((heightPct, idx) => (
+                    <span
+                      key={idx}
+                      className={`w-1.5 rounded-full transition-[height,background-color] duration-75 ${
+                        stage === "recording"
+                          ? heightPct > 45
+                            ? "bg-moss"
+                            : "bg-moss/55"
+                          : "bg-amber-500/80"
+                      }`}
+                      style={{
+                        height: `${Math.max(12, Math.min(100, heightPct))}%`,
+                      }}
+                    />
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-between text-[11px] font-medium text-ink-soft">
+                  <span
+                    aria-live="polite"
+                    className={
+                      stage === "recording" && liveMicHint === "loud"
+                        ? "font-semibold text-rose-700"
+                        : stage === "recording" && liveMicHint === "quiet"
+                          ? "font-semibold text-amber-700"
+                          : undefined
+                    }
                   >
-                    <Square className="mb-1 h-5 w-5 fill-current" />
-                    <span className="text-base font-bold tabular-nums">
-                      {(elapsedMs / 1000).toFixed(1)}s
-                    </span>
-                    <span className="text-[10px] opacity-90">Bấm để dừng</span>
-                  </button>
-                ) : (
-                  <button
-                    id="btn-start-recording"
-                    type="button"
-                    onClick={() => void handleStartRecording()}
-                    className="t-press relative z-10 flex h-28 w-28 flex-col items-center justify-center rounded-full bg-moss text-paper shadow-[4px_5px_0_rgba(29,27,24,0.2)] ring-8 ring-paper-deep hover:bg-moss-deep"
-                  >
-                    <Mic className="mb-1 h-6 w-6" strokeWidth={2.2} />
-                    <span className="text-sm font-bold">Bấm nói</span>
-                    <span className="text-[10px] opacity-90">3–7 giây</span>
-                  </button>
-                )}
+                    {stage === "preparing"
+                      ? "Chờ micro ổn định..."
+                      : stage === "finishing"
+                        ? "Đang gửi xử lý..."
+                        : liveMicHint === "loud"
+                          ? "Âm thanh quá lớn — có thể bị rè"
+                          : liveMicHint === "quiet"
+                            ? "Chưa nghe rõ giọng — nói gần micro hơn"
+                            : "Hãy nói rõ gần micro"}
+                  </span>
+                  <span className="tabular-nums">{micLevel}%</span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleCancelRecording}
+                  className="text-xs font-semibold text-ink-soft underline hover:text-ink"
+                >
+                  Hủy ghi âm
+                </button>
+              </div>
+            ) : (
+              <p className="text-xs text-ink-soft">
+                Ví dụ: “{EXAMPLE_SENTENCE}”
+              </p>
+            )}
+          </section>
+
+          {/* Hộp phụ đề trực tiếp theo thời gian thực (chỉ trên PC/Desktop Chrome) */}
+          {showLiveBox && (
+            <section aria-live="polite" className="paper-card space-y-2 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-teal-800">
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      isActiveMic
+                        ? "animate-pulse bg-emerald-500"
+                        : "bg-teal-500"
+                    }`}
+                  />
+                  {liveSpeechStatus === "listening"
+                    ? "Giọng nói trực tiếp, xem trước"
+                    : "Đang lắng nghe..."}
+                </span>
+                <span className="text-[10px] font-medium text-ink-soft">
+                  Sẽ chốt sau khi dừng
+                </span>
               </div>
 
-              {isActiveMic ? (
-                <div className="w-full max-w-xs space-y-3">
-                  {/* Sóng âm 16 cột trực tiếp */}
-                  <div
-                    className="flex h-11 items-center justify-center gap-1 rounded-xl bg-paper-deep/60 px-3 ring-1 ring-inset ring-line"
-                    aria-hidden="true"
-                  >
-                    {waveBars.map((heightPct, idx) => (
-                      <span
-                        key={idx}
-                        className={`w-1.5 rounded-full transition-[height,background-color] duration-75 ${
-                          stage === "recording"
-                            ? heightPct > 45
-                              ? "bg-moss"
-                              : "bg-moss/55"
-                            : "bg-amber-500/80"
-                        }`}
-                        style={{ height: `${Math.max(12, Math.min(100, heightPct))}%` }}
-                      />
+              <div className="ledger-lines min-h-[4.2rem] rounded-xl border border-line px-3.5 py-2 text-sm text-ink">
+                {hasLiveCaption ? (
+                  <p>
+                    {finalWords.map((word, idx) => (
+                      <span key={`${idx}-${word}`} className="t-stream-w">
+                        {word}{" "}
+                      </span>
                     ))}
-                  </div>
-
-                  <div className="flex items-center justify-between text-[11px] font-medium text-ink-soft">
-                    <span
-                      aria-live="polite"
-                      className={
-                        stage === "recording" && liveMicHint === "loud"
-                          ? "font-semibold text-rose-700"
-                          : stage === "recording" && liveMicHint === "quiet"
-                            ? "font-semibold text-amber-700"
-                            : undefined
-                      }
-                    >
-                      {stage === "preparing"
-                        ? "Chờ micro ổn định..."
-                        : stage === "finishing"
-                          ? "Đang giữ đuôi âm thanh..."
-                          : liveMicHint === "loud"
-                            ? "Âm thanh quá lớn — có thể bị rè"
-                            : liveMicHint === "quiet"
-                              ? "Chưa nghe rõ giọng — nói gần micro hơn"
-                              : "Hãy nói rõ gần micro"}
-                    </span>
-                    <span className="tabular-nums">{micLevel}%</span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={handleCancelRecording}
-                    className="text-xs font-semibold text-ink-soft underline hover:text-ink"
-                  >
-                    Hủy ghi âm
-                  </button>
-                </div>
-              ) : (
-                <p className="text-xs text-ink-soft">
-                  Ví dụ: “{EXAMPLE_SENTENCE}”
-                </p>
-              )}
+                    {liveInterimText && (
+                      <span className="italic text-vermilion">
+                        {liveInterimText}{" "}
+                      </span>
+                    )}
+                    {isActiveMic && (
+                      <span className="live-caret" aria-hidden="true" />
+                    )}
+                  </p>
+                ) : (
+                  <p className="text-xs italic text-ink-soft">
+                    Hãy bắt đầu nói, chữ sẽ xuất hiện tại đây theo thời gian
+                    thực...{" "}
+                    {isActiveMic && (
+                      <span className="live-caret" aria-hidden="true" />
+                    )}
+                  </p>
+                )}
+              </div>
             </section>
+          )}
 
-            {/* Hộp phụ đề trực tiếp theo thời gian thực */}
-            {showLiveBox && (
-              <section
-                aria-live="polite"
-                className="paper-card space-y-2 p-4"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-teal-800">
-                    <span
-                      className={`h-2 w-2 rounded-full ${
-                        isActiveMic
-                          ? "animate-pulse bg-emerald-500"
-                          : "bg-teal-500"
-                      }`}
-                    />
-                    {liveSource === "whisper"
-                      ? "Chữ trực tiếp, xem trước"
-                      : liveSpeechStatus === "listening"
-                        ? "Giọng nói trực tiếp, xem trước"
-                        : "Đang lắng nghe..."}
-                  </span>
-                  <span className="text-[10px] font-medium text-ink-soft">
-                    Sẽ chốt sau khi dừng
-                  </span>
-                </div>
-
-                <div className="ledger-lines min-h-[4.2rem] rounded-xl border border-line px-3.5 py-2 text-sm text-ink">
-                  {hasLiveCaption ? (
-                    <p>
-                      {finalWords.map((word, idx) => (
-                        <span key={`${idx}-${word}`} className="t-stream-w">
-                          {word}{" "}
-                        </span>
-                      ))}
-                      {liveInterimText && (
-                        <span className="italic text-vermilion">
-                          {liveInterimText}{" "}
-                        </span>
-                      )}
-                      {isActiveMic && (
-                        <span className="live-caret" aria-hidden="true" />
-                      )}
-                    </p>
-                  ) : (
-                    <p className="text-xs italic text-ink-soft">
-                      Hãy bắt đầu nói, chữ sẽ xuất hiện tại đây theo thời gian
-                      thực...{" "}
-                      {isActiveMic && (
-                        <span className="live-caret" aria-hidden="true" />
-                      )}
-                    </p>
-                  )}
-                </div>
-              </section>
-            )}
-
-            {/* Kéo thả file ghi âm */}
-            {!isActiveMic && (
-              <section className="paper-card p-4">
-                <p className="mb-2.5 text-xs font-semibold text-ink-soft">
-                  Hoặc tải lên bản ghi âm có sẵn
-                </p>
-                <AudioFileDropzone
-                  onAudioFileReady={(file, durationMs) => {
-                    void submitVoiceBlob(file, durationMs);
-                  }}
-                  onError={(msg) => {
-                    setErrorCode("INVALID_AUDIO_FILE");
-                    setErrorMsg(msg);
-                    setTextFallbackOpen(true);
-                  }}
-                />
-              </section>
-            )}
-          </div>
-        )}
+          {/* Kéo thả file ghi âm */}
+          {!isActiveMic && (
+            <section className="paper-card p-4">
+              <p className="mb-2.5 text-xs font-semibold text-ink-soft">
+                Hoặc tải lên bản ghi âm có sẵn
+              </p>
+              <AudioFileDropzone
+                onAudioFileReady={(file, durationMs) => {
+                  void submitVoiceBlob(file, durationMs);
+                }}
+                onError={(msg) => {
+                  setErrorCode("INVALID_AUDIO_FILE");
+                  setErrorMsg(msg);
+                  setTextFallbackOpen(true);
+                }}
+              />
+            </section>
+          )}
+        </div>
+      )}
 
       {stage === "idle" && !textFallbackOpen && (
         <div className="text-center">
@@ -1654,6 +1761,35 @@ export function VoiceExpenseWorkbench({
               "Câu này nằm ngoài phạm vi xử lý giao dịch đơn."}
           </p>
 
+          {currentResult.suggestedTranscript && (
+            <div className="space-y-2 rounded-xl border border-teal-300 bg-teal-50/95 p-3">
+              <p className="flex items-center gap-1.5 text-xs font-bold text-moss-deep">
+                <Sparkles className="h-3.5 w-3.5 text-moss" />
+                Ý bạn là:
+              </p>
+              <div className="flex flex-col gap-1.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleSelectTranscriptChoice("restored", (text) => {
+                      void submitTextQuery(text, undefined, true);
+                    })
+                  }
+                  className="t-press rounded-lg border border-moss bg-moss px-3 py-2 text-left text-xs font-semibold text-paper hover:bg-moss-deep"
+                >
+                  “{currentResult.suggestedTranscript}”
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSelectTranscriptChoice("raw")}
+                  className="t-press rounded-lg border border-line bg-card px-3 py-1.5 text-left text-[11px] font-medium text-ink-soft hover:bg-paper-deep"
+                >
+                  Giữ nguyên câu nghe được: “{currentResult.transcript}”
+                </button>
+              </div>
+            </div>
+          )}
+
           {audioPreviewUrl && (
             <div className="space-y-1 rounded-lg bg-card/80 p-2.5">
               <div className="flex items-center justify-between text-[11px] text-ink-soft">
@@ -1718,19 +1854,62 @@ export function VoiceExpenseWorkbench({
       {/* Bản nháp & Hỏi làm rõ (Human-in-the-loop — INV-01) */}
       {(stage === "review" || stage === "confirming") && currentResult && (
         <section className="paper-card space-y-4 p-5">
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-lg font-semibold text-ink">
-                {currentResult.status === "needs_clarification"
+                {activeStatus === "needs_clarification"
                   ? "Cần bạn làm rõ thông tin"
                   : "Phiếu nháp chờ xác nhận"}
               </h2>
               <span className="paper-stamp shrink-0 text-vermilion">
-                {currentResult.status === "needs_clarification"
+                {activeStatus === "needs_clarification"
                   ? "Hỏi thêm"
                   : "Bản nháp"}
               </span>
             </div>
+
+            {/* Thanh gợi ý khôi phục âm vị/thanh điệu "Ý bạn là: ..." chuyển 0ms (Q1 & Q2) */}
+            {currentResult.suggestedTranscript && (
+              <div
+                role="region"
+                aria-label="Gợi ý sửa câu nhận dạng giọng nói"
+                className="space-y-2 rounded-xl border border-teal-300 bg-teal-50/90 p-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-moss-deep">
+                    <Sparkles className="h-3.5 w-3.5 text-moss" />
+                    Ý bạn là:
+                  </span>
+                  <span className="text-[10.5px] font-medium text-teal-800">
+                    Chạm để chọn ngay
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTranscriptChoice("restored")}
+                    className={`t-press rounded-lg border px-3 py-1.5 text-left text-xs font-semibold transition ${
+                      transcriptChoice === "restored"
+                        ? "border-moss bg-moss text-paper shadow-2xs"
+                        : "border-teal-300 bg-card text-moss-deep hover:bg-teal-100/70"
+                    }`}
+                  >
+                    “{currentResult.suggestedTranscript}”
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTranscriptChoice("raw")}
+                    className={`t-press rounded-lg border px-3 py-1.5 text-left text-[11.5px] font-medium transition ${
+                      transcriptChoice === "raw"
+                        ? "border-moss bg-moss text-paper shadow-2xs"
+                        : "border-line bg-card/85 text-ink-soft hover:bg-paper-deep"
+                    }`}
+                  >
+                    Giữ nguyên câu gốc: “{currentResult.transcript}”
+                  </button>
+                </div>
+              </div>
+            )}
 
             <div className="space-y-1.5">
               <div className="flex gap-2">
@@ -1757,7 +1936,7 @@ export function VoiceExpenseWorkbench({
                   Phân tích lại
                 </button>
               </div>
-              {editableTranscript.trim() !== currentResult.transcript.trim() && (
+              {editableTranscript.trim() !== activeBaselineTranscript.trim() && (
                 <p className="text-[11px] text-moss">
                   Bấm <strong>Phân tích lại</strong> để sổ đọc lại từ câu bạn
                   vừa sửa.
@@ -1777,16 +1956,15 @@ export function VoiceExpenseWorkbench({
             )}
           </div>
 
-          {currentResult.clarificationQuestion && (
+          {activeClarificationQuestion && (
             <div className="rounded-xl border border-amber-300 border-l-4 border-l-amber-500 bg-amber-50 p-3 text-sm text-amber-950">
-              <strong>Cần bổ sung:</strong>{" "}
-              {currentResult.clarificationQuestion}
+              <strong>Cần bổ sung:</strong> {activeClarificationQuestion}
             </div>
           )}
 
-          {currentResult.warnings.length > 0 && (
+          {activeWarnings.length > 0 && (
             <ul className="space-y-1.5">
-              {currentResult.warnings.map((w) => (
+              {activeWarnings.map((w) => (
                 <li
                   key={w}
                   className="rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-1.5 text-xs text-amber-900"
@@ -1797,51 +1975,46 @@ export function VoiceExpenseWorkbench({
             </ul>
           )}
 
-          {currentResult.mappingConflict &&
-            currentResult.conflictCandidates.length > 0 && (
-              <div className="space-y-2 rounded-xl border border-orange-200 bg-orange-50 p-3">
-                <p className="text-xs font-semibold text-orange-900">
-                  Chọn danh mục phù hợp:
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {currentResult.conflictCandidates.map((cand) => {
-                    const matchedCat = categories.find(
-                      (c) => c.id === cand.categoryId
-                    );
-                    return (
-                      <button
-                        key={cand.categoryId}
-                        type="button"
-                        onClick={() => setEditCategoryId(cand.categoryId)}
-                        className={`t-press inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition ${
-                          editCategoryId === cand.categoryId
-                            ? "bg-moss text-paper"
-                            : "border border-orange-300 bg-card text-orange-900 hover:bg-orange-100"
-                        }`}
-                      >
-                        <CategoryIconBadge
-                          icon={matchedCat?.icon}
-                          categoryName={cand.categoryName}
-                          categoryType={editType}
-                          size="xs"
-                        />
-                        {cand.categoryName} ({cand.matchedPattern})
-                      </button>
-                    );
-                  })}
-                </div>
+          {activeMappingConflict && activeConflictCandidates.length > 0 && (
+            <div className="space-y-2 rounded-xl border border-orange-200 bg-orange-50 p-3">
+              <p className="text-xs font-semibold text-orange-900">
+                Chọn danh mục phù hợp:
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {activeConflictCandidates.map((cand) => {
+                  const matchedCat = categories.find(
+                    (c) => c.id === cand.categoryId
+                  );
+                  return (
+                    <button
+                      key={cand.categoryId}
+                      type="button"
+                      onClick={() => setEditCategoryId(cand.categoryId)}
+                      className={`t-press inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition ${
+                        editCategoryId === cand.categoryId
+                          ? "bg-moss text-paper"
+                          : "border border-orange-300 bg-card text-orange-900 hover:bg-orange-100"
+                      }`}
+                    >
+                      <CategoryIconBadge
+                        icon={matchedCat?.icon}
+                        categoryName={cand.categoryName}
+                        categoryType={editType}
+                        size="xs"
+                      />
+                      {cand.categoryName} ({cand.matchedPattern})
+                    </button>
+                  );
+                })}
               </div>
-            )}
+            </div>
+          )}
 
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => {
-                  setEditType("expense");
-                  const first = categories.find((c) => c.type === "expense");
-                  if (first) setEditCategoryId(first.id);
-                }}
+                onClick={() => handleToggleType("expense")}
                 className={`t-press rounded-xl border py-2 text-sm font-semibold ${
                   editType === "expense"
                     ? "border-rose-600 bg-rose-50 text-rose-700"
@@ -1852,11 +2025,7 @@ export function VoiceExpenseWorkbench({
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setEditType("income");
-                  const first = categories.find((c) => c.type === "income");
-                  if (first) setEditCategoryId(first.id);
-                }}
+                onClick={() => handleToggleType("income")}
                 className={`t-press rounded-xl border py-2 text-sm font-semibold ${
                   editType === "income"
                     ? "border-emerald-600 bg-emerald-50 text-emerald-700"
@@ -1878,6 +2047,7 @@ export function VoiceExpenseWorkbench({
                 id="draft-amount"
                 value={editAmount}
                 onChange={setEditAmount}
+                quickAmounts={showQuickAmounts ? QUICK_AMOUNT_CHIPS : undefined}
               />
             </div>
 
@@ -1986,7 +2156,11 @@ export function VoiceExpenseWorkbench({
               {currentResult.meta.sttLatencyMs !== null
                 ? `STT ${(currentResult.meta.sttLatencyMs / 1000).toFixed(1).replace(".", ",")}s · `
                 : ""}
-              AI {(currentResult.meta.llmLatencyMs / 1000).toFixed(1).replace(".", ",")}s
+              AI{" "}
+              {(currentResult.meta.llmLatencyMs / 1000)
+                .toFixed(1)
+                .replace(".", ",")}
+              s
             </p>
           )}
         </section>
@@ -2009,7 +2183,9 @@ export function VoiceExpenseWorkbench({
                 <div className="mt-2 flex gap-2">
                   <button
                     type="button"
-                    onClick={() => void submitTextQuery(item.text, item.requestId)}
+                    onClick={() =>
+                      void submitTextQuery(item.text, item.requestId)
+                    }
                     className="t-press inline-flex items-center gap-1 rounded-lg bg-moss px-3 py-1 text-xs font-semibold text-paper hover:bg-moss-deep"
                   >
                     <Send className="h-3 w-3" />

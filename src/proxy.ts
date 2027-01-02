@@ -4,9 +4,10 @@ import { getPublicSupabaseEnv } from "@/lib/env";
 
 /**
  * Next.js 16 proxy convention (thay cho middleware.ts).
- * - Đồng bộ cookie phiên Supabase SSR qua getClaims().
+ * - Đồng bộ cookie phiên Supabase SSR qua getClaims() cho các trang giao diện.
  * - Điều hướng người chưa đăng nhập khỏi /admin và /app/*.
- * - LƯU Ý: proxy.ts KHÔNG thay thế kiểm tra quyền bên trong Route Handlers & Server Components (INV-06).
+ * - Loại trừ `/api/*` khỏi matcher để tránh xác thực trùng lặp làm tăng độ trễ Voice AI;
+ *   mọi Route Handler `/api/*` đều tự kiểm tra JWT & quyền hạn trực tiếp (INV-05, INV-06).
  */
 export async function proxy(request: NextRequest) {
   const env = getPublicSupabaseEnv();
@@ -57,6 +58,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|icons/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!api/|_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|icons/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

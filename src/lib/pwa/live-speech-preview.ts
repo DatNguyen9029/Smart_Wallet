@@ -67,6 +67,35 @@ export function isLiveSpeechSupported(): boolean {
   return getSpeechRecognitionCtor() !== null;
 }
 
+/**
+ * Phát hiện thiết bị di động (Android / iOS / iPadOS) để TẮT SpeechRecognition song song,
+ * ngăn tranh chấp phần cứng microphone với MediaRecorder trên Android Chrome (Q3).
+ */
+export function isMobileSpeechDevice(
+  explicitUserAgent?: string,
+  explicitMaxTouchPoints?: number
+): boolean {
+  const nav =
+    typeof navigator !== "undefined" ? navigator : undefined;
+  const ua = explicitUserAgent ?? nav?.userAgent ?? "";
+  if (/Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(ua)) {
+    return true;
+  }
+  const touchPoints = explicitMaxTouchPoints ?? nav?.maxTouchPoints ?? 0;
+  if (/Macintosh/i.test(ua) && touchPoints > 1) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Chỉ bật phụ đề xem trước trực tiếp (SpeechRecognition) trên trình duyệt PC/Desktop có hỗ trợ.
+ * Trên thiết bị di động luôn trả về `false` để ưu tiên 100% micro cho MediaRecorder -> Whisper (< 5s).
+ */
+export function isDesktopLiveSpeechEligible(): boolean {
+  return isLiveSpeechSupported() && !isMobileSpeechDevice();
+}
+
 export function mergeLiveTranscript(
   finalSegments: readonly string[],
   interimText: string

@@ -101,4 +101,91 @@ describe("category-mapper (D-10)", () => {
     expect(res.mappingConflict).toBe(false);
     expect(res.conflictCandidates).toEqual([]);
   });
+
+  it("ánh xạ chính xác các biến thể xăng dầu về Di chuyển nhưng giữ 'xăng đan' ở Mua sắm", () => {
+    const fuelRules: CategoryMappingRule[] = [
+      ...MAPPINGS,
+      { id: "m-petro", matchType: "merchant", pattern: "Petrolimex", categoryId: "c-move" },
+      { id: "m-pvoil", matchType: "merchant", pattern: "PVOIL", categoryId: "c-move" },
+      { id: "k-xang", matchType: "keyword", pattern: "xăng", categoryId: "c-move" },
+      { id: "k-doxang", matchType: "keyword", pattern: "đổ xăng", categoryId: "c-move" },
+      { id: "k-bomxang", matchType: "keyword", pattern: "bơm xăng", categoryId: "c-move" },
+      { id: "k-xangdan", matchType: "keyword", pattern: "xăng đan", categoryId: "c-shop" },
+    ];
+
+    for (const text of ["Đổ xăng", "Tiền xăng 50k", "Bơm xăng Petrolimex 70k", "Ghé PVOIL 60 ngàn"]) {
+      const res = resolveCategory({
+        transcript: text,
+        merchant: null,
+        keyword: null,
+        llmCategoryName: null,
+        transactionType: "expense",
+        allowedCategories: CATEGORIES,
+        mappings: fuelRules,
+      });
+      expect(res.categoryId, `text="${text}"`).toBe("c-move");
+      expect(res.mappingConflict, `text="${text}"`).toBe(false);
+    }
+
+    const sandal = resolveCategory({
+      transcript: "Mua đôi dép xăng đan mùa hè 180k",
+      merchant: null,
+      keyword: "xăng đan",
+      llmCategoryName: "Mua sắm",
+      transactionType: "expense",
+      allowedCategories: CATEGORIES,
+      mappings: fuelRules,
+    });
+    expect(sandal.categoryId).toBe("c-shop");
+    expect(sandal.mappingConflict).toBe(false);
+  });
+
+  it("phát hiện xung đột liên tầng (Shopee vs giáo trình, Circle K vs đổ xăng) và dùng llmCategoryName phá hòa thay vì mặc định Ăn uống", () => {
+    const crossRules: CategoryMappingRule[] = [
+      ...MAPPINGS,
+      { id: "m-ck", matchType: "merchant", pattern: "Circle K", categoryId: "c-food" },
+      { id: "k-gt", matchType: "keyword", pattern: "giáo trình", categoryId: "c-study" },
+      { id: "k-dx", matchType: "keyword", pattern: "đổ xăng", categoryId: "c-move" },
+    ];
+
+    // EDGE-048: Shopee (Mua sắm) vs giáo trình (Học tập)
+    const edge048 = resolveCategory({
+      transcript: "Mua giáo trình tiếng Anh trên Shopee hết một trăm sáu mươi ngàn",
+      merchant: "Shopee",
+      keyword: "giáo trình",
+      llmCategoryName: "Học tập",
+      transactionType: "expense",
+      allowedCategories: CATEGORIES,
+      mappings: crossRules,
+    });
+    expect(edge048.mappingConflict).toBe(true);
+    expect(edge048.categoryId).toBe("c-study");
+    expect(edge048.categorySource).toBe("keyword_mapping");
+
+    // Circle K (Ăn uống) vs đổ xăng (Di chuyển)
+    const ckFuel = resolveCategory({
+      transcript: "Đứng gần Circle K đổ xăng hết 50 ngàn",
+      merchant: "Circle K",
+      keyword: "đổ xăng",
+      llmCategoryName: "Di chuyển",
+      transactionType: "expense",
+      allowedCategories: CATEGORIES,
+      mappings: crossRules,
+    });
+    expect(ckFuel.mappingConflict).toBe(true);
+    expect(ckFuel.categoryId).toBe("c-move");
+
+    // EDGE-042: sách (Học tập) vs cà phê (Ăn uống) -> chọn Học tập theo llmCategoryName thay vì Ăn uống đứng đầu mảng
+    const edge042 = resolveCategory({
+      transcript: "Mua sách và uống cà phê tại quán cà phê sách hết 120k",
+      merchant: null,
+      keyword: "sách",
+      llmCategoryName: "Học tập",
+      transactionType: "expense",
+      allowedCategories: CATEGORIES,
+      mappings: crossRules,
+    });
+    expect(edge042.mappingConflict).toBe(true);
+    expect(edge042.categoryId).toBe("c-study");
+  });
 });

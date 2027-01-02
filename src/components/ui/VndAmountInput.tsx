@@ -77,6 +77,17 @@ interface VndAmountInputProps {
   required?: boolean;
   className?: string;
   ariaLabel?: string;
+  quickAmounts?: readonly number[];
+}
+
+function formatQuickChipLabel(amountVnd: number): string {
+  if (amountVnd >= 1_000_000 && amountVnd % 1_000_000 === 0) {
+    return `${amountVnd / 1_000_000}tr`;
+  }
+  if (amountVnd >= 1_000 && amountVnd % 1_000 === 0) {
+    return `${amountVnd / 1_000}k`;
+  }
+  return `${formatVndNumber(amountVnd)}đ`;
 }
 
 export function VndAmountInput({
@@ -87,6 +98,7 @@ export function VndAmountInput({
   required,
   className,
   ariaLabel,
+  quickAmounts,
 }: VndAmountInputProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -191,6 +203,36 @@ export function VndAmountInput({
           đ
         </span>
       </div>
+
+      {quickAmounts && quickAmounts.length > 0 && (
+        <div
+          role="group"
+          aria-label="Gợi ý số tiền nhanh"
+          className="flex flex-wrap gap-1.5 pt-0.5"
+        >
+          {quickAmounts.map((amt) => {
+            const selected = !showExpr && previewVnd === amt;
+            return (
+              <button
+                key={amt}
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  onChange(formatVndNumber(amt));
+                  setKeypadOpen(false);
+                }}
+                className={`t-press rounded-full border px-3 py-1 text-xs font-bold tabular-nums transition ${
+                  selected
+                    ? "border-moss bg-moss text-paper"
+                    : "border-line bg-paper text-ink hover:border-moss/50 hover:bg-teal-50"
+                }`}
+              >
+                {formatQuickChipLabel(amt)}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <p
         aria-live="polite"

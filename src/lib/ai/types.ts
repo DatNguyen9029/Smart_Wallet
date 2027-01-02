@@ -1,8 +1,8 @@
 import type { RawLLMExtraction } from "@/lib/rules/pipeline-rules";
 import type { WhitelistCategory } from "@/lib/rules/category-mapper";
 
-export const PROMPT_VERSION = "v1.0";
-export const SCHEMA_VERSION = "v1.0";
+export const PROMPT_VERSION = "v1.1";
+export const SCHEMA_VERSION = "v1.1";
 export const LOCKED_STT_MODEL = "@cf/openai/whisper-large-v3-turbo";
 export const LOCKED_LLM_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 export const AI_PROVIDER_NAME = "cloudflare-workers-ai";
@@ -100,6 +100,7 @@ export function isCloudflareQuotaResponse(
     const msg = String(err?.message ?? "").toLowerCase();
     return (
       err?.code === 3036 ||
+      err?.code === 4006 ||
       msg.includes("quota") ||
       msg.includes("daily free allocation") ||
       msg.includes("neurons")

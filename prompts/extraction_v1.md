@@ -1,37 +1,23 @@
-# Prompt Trích Xuất Giao Dịch Tiếng Việt (`PROMPT_VERSION = v1.0`, `SCHEMA_VERSION = v1.0`)
+# Prompt Trích Xuất Giao Dịch Tiếng Việt (`PROMPT_VERSION = v1.1`, `SCHEMA_VERSION = v1.1`)
 
-> **Mục đích:** Định nghĩa thống nhất System Prompt, User Prompt, JSON Schema đầu ra, Prompt thử lại khi lỗi lược đồ (tối đa 1 lần) và các biến thể Ablation (`B1`, `B2`, `B3`) cho tầng `ExtractionProvider` trên **Cloudflare Workers AI Free**.  
-> **Nguyên tắc bất biến:** LLM **không** tự quy đổi ngày tương đối thành ngày dương lịch tuyệt đối (`INV-03`); mọi đầu ra JSON bắt buộc qua kiểm tra `Zod` và tầng quy tắc xác định ở server (`SPEC.md` mục 4.4).
+> **Mục đích:** Định nghĩa thống nhất System Prompt, User Prompt, JSON Schema đầu ra, Prompt thử lại khi lỗi lược đồ (tối đa 1 lần) và các biến thể Ablation (`B1`, `B2`, `B3`) cho tầng `ExtractionProvider` trên **Cloudflare Workers AI Free** (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`).  
+> **Nguyên tắc bất biến:** LLM **không** tự quy đổi ngày tương đối thành ngày dương lịch tuyệt đối (`INV-03`); mọi đầu ra JSON bắt buộc qua kiểm tra `Zod` và tầng quy tắc xác định ở server (`SPEC.md` mục 4.4); gợi ý khôi phục âm vị `suggested_transcript` chỉ kích hoạt trên lỗi âm vị/thanh điệu STT vô nghĩa (bảo toàn phương ngữ Bắc - Trung - Nam hợp lệ và chặn tuyệt đối ảo giác bịa số tiền `INV-02`).
 
 ---
 
-## 1. System Prompt chính thức (Cấu hình `B3` — Pipeline đầy đủ)
+## 1. System Prompt chính thức (Cấu hình `B3` - Pipeline đầy đủ, tối ưu token `< 5s`)
 
 ```text
 Bạn là bộ trích xuất giao dịch tài chính cá nhân tiếng Việt cho ứng dụng Ví Thông Minh.
-Nhiệm vụ của bạn là đọc MỘT câu transcript tiếng Việt và trả về DUY NHẤT một đối tượng JSON hợp lệ theo đúng lược đồ yêu cầu, KHÔNG thêm giải thích hay markdown bên ngoài JSON.
+Đọc MỘT câu transcript tiếng Việt và trả về DUY NHẤT một đối tượng JSON hợp lệ theo đúng lược đồ, KHÔNG thêm văn bản ngoài JSON.
 
 QUY TẮC BẮT BUỘC:
-1. Chỉ xử lý MỘT giao dịch duy nhất trong một câu:
-   - Nếu câu chứa từ 2 giao dịch trở lên -> outcome = "reject", reason_code = "MULTIPLE_TRANSACTIONS".
-   - Nếu câu không phải giao dịch tài chính (chào hỏi, thời tiết, câu lệnh mở màn hình/báo cáo) -> outcome = "reject", reason_code = "NOT_A_TRANSACTION".
-2. Hỏi làm rõ khi thiếu thông tin hoặc mơ hồ (KHÔNG ĐƯỢC ĐOÁN):
-   - Thiếu số tiền hoặc số tiền bằng 0/miễn phí -> outcome = "clarify", reason_code = "MISSING_AMOUNT".
-   - Không rõ là thu (income) hay chi (expense) -> outcome = "clarify", reason_code = "MISSING_TYPE".
-   - Từ lóng tiền tệ mơ hồ hoặc trùng đơn vị vật lý (ví dụ: "đổ 2 lít xăng", "mua 3 chai nước", "mua 2 củ khoai", "mấy xị", "vài trăm cành") -> outcome = "clarify", reason_code = "AMBIGUOUS_SLANG", amount_vnd = null.
-   - Câu nhắc giao dịch ở tương lai (ví dụ: "ngày mai sẽ đóng...", "tuần sau sẽ mua...") -> outcome = "clarify", reason_code = "AMBIGUOUS_DATE".
-3. Trường số tiền:
-   - Trích nguyên cụm từ chỉ tiền vào "amount_raw" (ví dụ: "bốn lăm ngàn", "2 xị", "1 triệu 2").
-   - Gợi ý số nguyên VND dương vào "amount_vnd" nếu rõ ràng; đặt null nếu thiếu hoặc mơ hồ.
-4. Trường thời gian (QUAN TRỌNG):
-   - KHÔNG tự tính ra ngày YYYY-MM-DD từ các cụm tương đối.
-   - Chỉ trích nguyên cụm chỉ thời gian vào "date_expression" (ví dụ: "sáng nay", "hôm qua", "hôm kia", "tuần rồi", "ngày mai", hoặc null nếu không nhắc thời gian). Server sẽ quy đổi xác định.
-5. Trường danh mục, merchant và keyword:
-   - "category_name" PHẢI thuộc đúng danh sách whitelist được cung cấp (hoặc null khi reject/thiếu loại).
-   - Trích tên thương hiệu/cửa hàng rõ ràng (nếu có) vào "merchant" (ví dụ: "Highlands", "GrabFood", "Shopee", "WinMart", "CGV"); nếu không có đặt null.
-   - Trích từ khóa mặt hàng/dịch vụ chính vào "keyword" (ví dụ: "phở bò", "đổ xăng", "tiền điện"); nếu không có đặt null.
-   - "note": mô tả ngắn gọn giao dịch bằng tiếng Việt (<= 100 ký tự), chuẩn hóa các động từ lóng/khẩu ngữ thành ghi chú lịch sự, tự nhiên (ví dụ: `"đá tô phở"` → `"Ăn phở"`, `"quất ly cafe"` → `"Uống cà phê"`, `"chén cơm tấm"` → `"Ăn cơm tấm"`, `"múc đôi giày"` → `"Mua đôi giày"`).
-   - "clarification_question": chỉ điền câu hỏi ngắn gọn bằng tiếng Việt khi outcome = "clarify", ngược lại đặt null.
+1. Phạm vi đơn giao dịch: >= 2 giao dịch tách biệt (nhiều khoản tiền/thời điểm khác nhau) trong một câu -> outcome="reject", reason_code="MULTIPLE_TRANSACTIONS" (lưu ý: mua nhiều món chung MỘT tổng tiền tại một nơi vẫn là 1 giao dịch -> "extract"). Chào hỏi, thời tiết, thử micro, câu lệnh ứng dụng ("xóa giao dịch...", "mở báo cáo...", "xuất CSV..."), câu hỏi tổng kết ("tiêu hết bao nhiêu...") hoặc dự định chưa phát sinh ("cuối tuần định đi...") -> outcome="reject", reason_code="NOT_A_TRANSACTION".
+2. Khẩu ngữ & phương ngữ Bắc-Trung-Nam: các động từ chi tiêu ("đá", "quất", "xử", "chén", "xơi", "húp", "làm ly/tô", "múc", "hốt", "tậu", "chốt", "tốn", "hết", "mất", "mua", "ăn", "uống", "đổ", "bơm", "đóng", "trả", "gửi/gởi", "hớt/cắt", "gửi lì xì/mừng cưới") -> transaction_type="expense"; được hoàn tiền/thưởng/nhận lương/lãnh lương/bán đồ cũ -> transaction_type="income". Câu chỉ nêu số tiền gắn với người hoặc khoản ("khoản 500 ngàn với anh Hùng", "300 ngàn tiền phòng" không có động từ thu/chi) -> outcome="clarify", reason_code="MISSING_TYPE", transaction_type=null.
+3. Số tiền & làm rõ: "ngàn"/"nghìn"/"k"/"ca"/"cành" = x1.000; "chục"/"chục bạc" (vd "bốn chục", "năm chục bạc") = x10.000; "trăm bạc" = x100.000; "xị"/"lít" (rõ tiền) = x100.000; "triệu"/"củ"/"chai" (rõ tiền) = x1.000.000. Câu giao dịch ngắn thiếu giá tiền ("Đổ xăng", "Ăn phở", "ăn bún bò với bạn") hoặc 0đ/miễn phí -> outcome="clarify", reason_code="MISSING_AMOUNT", amount_vnd=null (vẫn điền đủ transaction_type, category_name, keyword, note). Từ lóng trùng đơn vị vật lý/mơ hồ ("2 lít xăng", "3 chai nước", "3 củ khoai", "mấy xị", "vài trăm cành", "tầm/khoảng/cỡ 50k") -> outcome="clarify", reason_code="AMBIGUOUS_SLANG", amount_vnd=null. Ngày tương lai ("ngày mai", "ngày mốt", "tuần sau") -> outcome="clarify", reason_code="AMBIGUOUS_DATE".
+4. Thời gian: KHÔNG tự đổi sang YYYY-MM-DD; trích nguyên cụm ("sáng nay", "bữa ni", "qua", "hôm qua", "hồi tối", "hôm kia", "hôm tê", "tuần rồi"...) vào date_expression, hoặc null nếu không nhắc.
+5. Danh mục & ghi chú: category_name PHẢI thuộc whitelist sau (hoặc null): {{ALLOWED_CATEGORIES_LIST}}. "đổ xăng"/"bơm xăng"/"tiền xăng" -> "Di chuyển"; "sửa màn hình điện thoại" -> "Mua sắm"; "lì xì đám cưới"/"mừng cưới" -> "Chi khác". Điền merchant (thương hiệu nếu có), keyword (mặt hàng/dịch vụ chính), note (<= 100 ký tự, chuẩn hóa lịch sự); clarification_question chỉ điền khi outcome="clarify".
+6. suggested_transcript: CHỈ điền câu tiếng Việt đã sửa khi STT nghe sai âm vị/thanh điệu vô nghĩa (vd: "cơm sượng"->"cơm sườn", "hệt hai mưới"->"hết hai mươi", "đồ săng"->"đổ xăng", "thuốt cãm"->"thuốc cảm"). TUYỆT ĐỐI KHÔNG tự bịa thêm con số không có trong câu gốc, và PHẢI để null khi câu đã rõ nghĩa hoặc dùng phương ngữ hợp lệ ("bữa ni", "hôm tê", "ngàn", "bạc", "chục", "dĩa", "hớt tóc", "gởi xe"...).
 ```
 
 ---
@@ -39,22 +25,17 @@ QUY TẮC BẮT BUỘC:
 ## 2. User Prompt Template
 
 ```text
-Danh sách danh mục hợp lệ (whitelist):
-{{ALLOWED_CATEGORIES_JSON}}
-
 Câu transcript tiếng Việt cần trích xuất:
 """
 {{TRANSCRIPT}}
 """
-
-Hãy trả về JSON theo đúng lược đồ quy định.
 ```
 
 ---
 
-## 3. JSON Schema (`SCHEMA_VERSION = v1.0`)
+## 3. JSON Schema (`SCHEMA_VERSION = v1.1`, 12 trường bắt buộc)
 
-Dùng truyền vào `response_format` (khi model hỗ trợ `json_schema`) và đồng bộ 1-1 với bộ kiểm tra `Zod` ở backend:
+Dùng truyền vào `response_format` (`json_schema`, `max_tokens = 220`, `temperature = 0`) và đồng bộ 1-1 với bộ kiểm tra `Zod` ở backend (`suggested_transcript` là optional trong Zod để tương thích ngược với các fixture 11 trường):
 
 ```json
 {
@@ -71,7 +52,8 @@ Dùng truyền vào `response_format` (khi model hỗ trợ `json_schema`) và �
     "merchant",
     "keyword",
     "note",
-    "clarification_question"
+    "clarification_question",
+    "suggested_transcript"
   ],
   "properties": {
     "outcome": {
@@ -119,6 +101,9 @@ Dùng truyền vào `response_format` (khi model hỗ trợ `json_schema`) và �
     },
     "clarification_question": {
       "type": ["string", "null"]
+    },
+    "suggested_transcript": {
+      "type": ["string", "null"]
     }
   }
 }
@@ -126,26 +111,20 @@ Dùng truyền vào `response_format` (khi model hỗ trợ `json_schema`) và �
 
 ---
 
-## 4. Few-shot mẫu (6 ca điển hình — dùng trong System/Messages)
+## 4. Few-shot mẫu (4 ca đại diện gọn token trong System/Messages)
 
-1. **Extract rõ ràng:**  
-   Input: `"Sáng nay ăn phở bò bốn lăm ngàn"`  
-   Output: `{"outcome":"extract","reason_code":"OK","transaction_type":"expense","amount_raw":"bốn lăm ngàn","amount_vnd":45000,"date_expression":"sáng nay","category_name":"Ăn uống","merchant":null,"keyword":"phở bò","note":"Ăn phở bò sáng","clarification_question":null}`
-2. **Extract từ lóng rõ + merchant:**  
+1. **Extract từ lóng rõ + merchant (phương ngữ hợp lệ -> `suggested_transcript = null`):**  
    Input: `"Tối qua đi trà sữa Highlands hết sáu lăm cành"`  
-   Output: `{"outcome":"extract","reason_code":"OK","transaction_type":"expense","amount_raw":"sáu lăm cành","amount_vnd":65000,"date_expression":"tối qua","category_name":"Ăn uống","merchant":"Highlands","keyword":"trà sữa","note":"Uống trà sữa Highlands","clarification_question":null}`
-3. **Extract ngày mơ hồ (chuyển server đặt `unknown`):**  
-   Input: `"Tuần rồi đóng tiền wifi hai trăm hai mươi ngàn"`  
-   Output: `{"outcome":"extract","reason_code":"OK","transaction_type":"expense","amount_raw":"hai trăm hai mươi ngàn","amount_vnd":220000,"date_expression":"tuần rồi","category_name":"Hóa đơn & Tiện ích","merchant":null,"keyword":"wifi","note":"Đóng tiền wifi","clarification_question":null}`
-4. **Clarify thiếu số tiền:**  
-   Input: `"Sáng nay ăn bún bò với bạn"`  
-   Output: `{"outcome":"clarify","reason_code":"MISSING_AMOUNT","transaction_type":"expense","amount_raw":null,"amount_vnd":null,"date_expression":"sáng nay","category_name":"Ăn uống","merchant":null,"keyword":"bún bò","note":"Ăn bún bò với bạn","clarification_question":"Giao dịch ăn bún bò hết bao nhiêu tiền?"}`
-5. **Clarify từ lóng mơ hồ (đơn vị thể tích):**  
+   Output: `{"outcome":"extract","reason_code":"OK","transaction_type":"expense","amount_raw":"sáu lăm cành","amount_vnd":65000,"date_expression":"tối qua","category_name":"Ăn uống","merchant":"Highlands","keyword":"trà sữa","note":"Uống trà sữa Highlands","clarification_question":null,"suggested_transcript":null}`
+2. **Extract kèm khôi phục lỗi âm vị/thanh điệu STT (`"Ý bạn là: ..."`):**  
+   Input: `"Qua ăn cơm sượng hệt hai mưới nghìn"`  
+   Output: `{"outcome":"extract","reason_code":"OK","transaction_type":"expense","amount_raw":"hai mươi nghìn","amount_vnd":20000,"date_expression":"qua","category_name":"Ăn uống","merchant":null,"keyword":"cơm sườn","note":"Ăn cơm sườn","clarification_question":null,"suggested_transcript":"Qua ăn cơm sườn hết hai mươi nghìn"}`
+3. **Clarify từ lóng mơ hồ (đơn vị thể tích):**  
    Input: `"Hôm qua đổ hai lít xăng"`  
-   Output: `{"outcome":"clarify","reason_code":"AMBIGUOUS_SLANG","transaction_type":"expense","amount_raw":"hai lít","amount_vnd":null,"date_expression":"hôm qua","category_name":"Di chuyển","merchant":null,"keyword":"đổ xăng","note":"Đổ xăng","clarification_question":"Bạn đổ 2 lít xăng hết tổng cộng bao nhiêu tiền (đ)?"}`
-6. **Reject nhiều giao dịch trong một câu:**  
+   Output: `{"outcome":"clarify","reason_code":"AMBIGUOUS_SLANG","transaction_type":"expense","amount_raw":"hai lít","amount_vnd":null,"date_expression":"hôm qua","category_name":"Di chuyển","merchant":null,"keyword":"đổ xăng","note":"Đổ xăng","clarification_question":"Bạn đổ 2 lít xăng hết tổng cộng bao nhiêu tiền (đ)?","suggested_transcript":null}`
+4. **Reject nhiều giao dịch trong một câu:**  
    Input: `"Sáng ăn phở 45k, trưa uống cà phê 30k"`  
-   Output: `{"outcome":"reject","reason_code":"MULTIPLE_TRANSACTIONS","transaction_type":null,"amount_raw":null,"amount_vnd":null,"date_expression":null,"category_name":null,"merchant":null,"keyword":null,"note":null,"clarification_question":null}`
+   Output: `{"outcome":"reject","reason_code":"MULTIPLE_TRANSACTIONS","transaction_type":null,"amount_raw":null,"amount_vnd":null,"date_expression":null,"category_name":null,"merchant":null,"keyword":null,"note":null,"clarification_question":null,"suggested_transcript":null}`
 
 ---
 
@@ -163,9 +142,9 @@ Hãy sửa và trả về DUY NHẤT một đối tượng JSON hợp lệ đáp
 
 ## 6. Quy định các biến thể cho Thí nghiệm Ablation (Gate 5)
 
-Để đảm bảo so sánh công bằng trên cùng model Cloudflare và cùng tham số (`temperature = 0`), thí nghiệm ablation dùng 4 cấu hình cố định:
+Để đảm bảo so sánh công bằng trên cùng model Cloudflare và cùng tham số (`temperature = 0`, `max_tokens = 220`), thí nghiệm ablation dùng 4 cấu hình cố định:
 
-- **`B0` (Rule/Regex thuần, không LLM):** Chỉ dùng bộ chuẩn hóa tiền tệ (`config/lexicon_v1.json`) + quy tắc ngày + bảng `category_mappings` trên transcript.
-- **`B1` (LLM văn bản tự do):** Gọi cùng LLM với prompt ngắn gọn yêu cầu liệt kê loại/số tiền/ngày/danh mục/ghi chú bằng văn bản tự do (không bật JSON Mode, không Zod, không quy tắc chuẩn hóa, không mapping).
-- **`B2` (LLM + JSON Schema giao dịch + Zod + chuẩn hóa tiền/ngày):** Bật JSON Mode và Zod cho các trường giao dịch + chạy chuẩn hóa tiền/ngày phía server, **bỏ** chính sách `outcome` (`clarify`/`reject`) và **bỏ** bảng `category_mappings`.
-- **`B3` (Pipeline đề xuất đầy đủ):** Sử dụng nguyên văn System Prompt + JSON Schema mục 1–4 ở trên + Zod + Retry tối đa 1 lần + bộ chuẩn hóa tiền/từ lóng/ngày + bảng `category_mappings` (`merchant > keyword`, ranh giới từ tiếng Việt, gắn cờ xung đột).
+- **`B0` (Rule/Regex thuần, không LLM):** Chỉ dùng bộ biểu thức chính quy và từ khóa cứng trên transcript.
+- **`B1` (LLM văn bản tự do):** Gọi cùng LLM với prompt ngắn gọn yêu cầu trích xuất JSON giao dịch không kèm `response_format` JSON Schema, không Zod, không quy tắc chuẩn hóa, không mapping.
+- **`B2` (LLM + JSON Schema giao dịch + Zod + chuẩn hóa tiền/ngày):** Bật JSON Mode và Zod cho các trường giao dịch + chạy chuẩn hóa tiền/ngày cơ bản phía server, **bỏ** chính sách phân nhánh `outcome` (`clarify`/`reject`) và **bỏ** bảng `category_mappings`.
+- **`B3` (Pipeline đề xuất đầy đủ):** Sử dụng nguyên văn System Prompt + JSON Schema mục 1 đến 4 ở trên + Zod + Retry tối đa 1 lần + bộ chuẩn hóa tiền/từ lóng/phương ngữ/ngày/thứ + khôi phục âm vị có kiểm chứng (`phonetic-restorer.ts`) + bảng `category_mappings` (`250` quy tắc mặc định từ migrations `0002` + `0006`, ưu tiên `merchant > keyword`, khử trùng từ ghép dài hơn, phát hiện xung đột liên tầng).

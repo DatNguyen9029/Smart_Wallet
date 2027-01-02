@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { AiNotConfiguredError, runTextPipeline } from "@/lib/ai/orchestrator";
+import {
+  AiNotConfiguredError,
+  loadUserCatalog,
+  runTextPipeline,
+} from "@/lib/ai/orchestrator";
 import {
   ProviderQuotaError,
   ProviderUpstreamError,
@@ -11,7 +15,7 @@ import {
 } from "@/lib/api/errors";
 import {
   createServerSupabaseClient,
-  getServerAuthContext,
+  getServerUserOnlyContext,
 } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -24,7 +28,19 @@ const parseTextSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const auth = await getServerAuthContext();
+  const supabase = await createServerSupabaseClient();
+  const preloadedCatalogPromise = supabase
+    ? loadUserCatalog(supabase).catch(() => null)
+    : Promise.resolve(null);
+
+  const [auth, bodyOutcome] = await Promise.all([
+    getServerUserOnlyContext(supabase),
+    request
+      .json()
+      .then((b) => ({ ok: true as const, body: b }))
+      .catch(() => ({ ok: false as const, body: null })),
+  ]);
+
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -40,10 +56,7 @@ export async function POST(request: Request) {
     });
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
+  if (!bodyOutcome.ok) {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
       message: "Nội dung yêu cầu không hợp lệ. Vui lòng thử lại.",
@@ -51,7 +64,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const parsed = parseTextSchema.safeParse(body);
+  const parsed = parseTextSchema.safeParse(bodyOutcome.body);
   if (!parsed.success) {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
@@ -65,7 +78,6 @@ export async function POST(request: Request) {
       ? new Date(parsed.data.captured_at).toISOString()
       : new Date().toISOString();
 
-  const supabase = await createServerSupabaseClient();
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -82,6 +94,7 @@ export async function POST(request: Request) {
       requestId: parsed.data.request_id,
       capturedAt,
       text: parsed.data.text,
+      preloadedCatalogPromise,
     });
 
     return createSuccessResponse(result);

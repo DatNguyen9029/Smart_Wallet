@@ -27,6 +27,7 @@ const MD_FILES = [
   "tai_lieu_tham_khao.md",
   "phu_luc.md",
   "de_cuong_slide_va_hoi_dap_bao_ve.md",
+  "phan_tich_dinh_vi_va_bao_ve_truoc_hoi_dong.md",
 ];
 
 const EXPECTED_FIGURES = [
@@ -107,6 +108,7 @@ const evalFiles = [
   "oos_b0_full20.json",
   "oos_b3_full20.json",
   "edge_b0_full50.json",
+  "edge_b3_full50.json",
 ];
 for (const ef of evalFiles) {
   const fp = path.join(EVAL_DIR, ef);

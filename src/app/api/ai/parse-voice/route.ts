@@ -14,10 +14,7 @@ import {
   createSuccessResponse,
 } from "@/lib/api/errors";
 import { validateAudioUpload } from "@/lib/rules/audio-validator";
-import {
-  createServerSupabaseClient,
-  getServerAuthContext,
-} from "@/lib/supabase/server";
+import * as supabaseServer from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,7 +22,30 @@ export const dynamic = "force-dynamic";
 const uuidSchema = z.string().uuid();
 
 export async function POST(request: Request) {
-  const auth = await getServerAuthContext();
+  // Song song hóa kiểm tra JWT nhẹ (getServerUserOnlyContext, không gọi RPC is_admin) và đọc multipart FormData
+  const hasFastUserCtx = "getServerUserOnlyContext" in supabaseServer;
+  const userCtxPromise = hasFastUserCtx
+    ? supabaseServer.getServerUserOnlyContext()
+      : Promise.all([
+          supabaseServer.getServerAuthContext({ skipAdminCheck: true }),
+          supabaseServer.createServerSupabaseClient(),
+        ]).then(([a, sb]) => ({
+          configured: a.configured,
+          authenticated: a.authenticated,
+          userId: a.userId,
+          email: a.email,
+          supabase: sb,
+        }));
+
+  const [auth, formDataOutcome] = await Promise.all([
+    userCtxPromise,
+    request
+      .formData()
+      .then((fd) => ({ ok: true as const, formData: fd }))
+      .catch(() => ({ ok: false as const, formData: null })),
+  ]);
+  const supabase = auth.supabase;
+
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -41,16 +61,14 @@ export async function POST(request: Request) {
     });
   }
 
-  let formData: FormData;
-  try {
-    formData = await request.formData();
-  } catch {
+  if (!formDataOutcome.ok || !formDataOutcome.formData) {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
       message: "Dữ liệu gửi lên không hợp lệ. Vui lòng thử lại.",
       retryable: false,
     });
   }
+  const formData = formDataOutcome.formData;
 
   const rawRequestId = formData.get("request_id");
   const requestIdParsed = uuidSchema.safeParse(
@@ -111,7 +129,6 @@ export async function POST(request: Request) {
       ? new Date(rawCapturedAt).toISOString()
       : new Date().toISOString();
 
-  const supabase = await createServerSupabaseClient();
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",

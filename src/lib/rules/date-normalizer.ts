@@ -1,6 +1,8 @@
 /**
  * Chuẩn hóa thời gian xác định phía server theo múi giờ Asia/Ho_Chi_Minh (INV-03).
  * LLM chỉ trả `date_expression`, KHÔNG tự tính YYYY-MM-DD.
+ * Hỗ trợ đầy đủ phương ngữ thời gian Bắc - Trung - Nam ("bữa ni", "hôm ni", "hôm tê",
+ * "bữa tê", "bữa qua", "qua", "hồi tối", "hồi hôm", "bữa hổm", "hổm rày", "ngày mốt").
  */
 
 export const VN_TIMEZONE = "Asia/Ho_Chi_Minh";
@@ -25,21 +27,33 @@ const FUTURE_PATTERNS = [
   "chiều mai",
   "tối mai",
   "ngày kia",
+  "ngày mốt",
+  "bữa mốt",
+  "sáng mốt",
+  "chiều mốt",
+  "tối mốt",
   "tuần sau",
   "tuần tới",
   "tháng sau",
   "tháng tới",
   "năm sau",
+  "năm tới",
   "sắp tới",
 ] as const;
 
 const VAGUE_PAST_PATTERNS = [
   "tuần rồi",
   "tuần trước",
+  "tuần qua",
+  "tuần tê",
   "tháng rồi",
   "tháng trước",
+  "tháng qua",
+  "tháng tê",
   "năm ngoái",
   "năm trước",
+  "năm qua",
+  "năm tê",
   "đầu tháng",
   "giữa tháng",
   "cuối tháng",
@@ -47,6 +61,11 @@ const VAGUE_PAST_PATTERNS = [
   "cuối tuần trước",
   "hôm bữa",
   "bữa trước",
+  "bữa hổm",
+  "hôm hổm",
+  "hổm rày",
+  "đợt trước",
+  "đợt rồi",
   "mấy hôm trước",
   "vài hôm trước",
   "dạo này",
@@ -56,13 +75,31 @@ const VAGUE_PAST_PATTERNS = [
 
 const TODAY_PATTERNS = [
   "hôm nay",
+  "bữa nay",
+  "bữa ni",
+  "hôm ni",
   "sáng nay",
   "trưa nay",
   "chiều nay",
   "tối nay",
   "đêm nay",
+  "sáng ni",
+  "trưa ni",
+  "chiều ni",
+  "tối ni",
+  "đêm ni",
+  "sáng giờ",
+  "trưa giờ",
+  "chiều giờ",
+  "tối giờ",
+  "hồi sáng giờ",
+  "từ sáng giờ",
   "vừa mới",
   "vừa rồi",
+  "vừa nãy",
+  "mới nãy",
+  "ban nãy",
+  "lúc nãy",
   "mới đây",
   "mới đóng",
   "mới mua",
@@ -77,16 +114,43 @@ const TODAY_PATTERNS = [
   "vừa trả",
   "vừa đổ",
   "bây giờ",
+  "bây chừ",
   "nãy",
   "hồi sáng",
   "hồi trưa",
   "hồi chiều",
   "hồi nãy",
+  "hồi sáng ni",
+  "hồi trưa ni",
+  "hồi chiều ni",
+  "khi sáng",
+  "khi trưa",
+  "khi chiều",
+  "khi nãy",
+  "ban sáng",
+  "ban trưa",
+  "ban chiều",
+  "lúc sáng",
+  "lúc trưa",
+  "lúc chiều",
+  "lúc tối",
   "tháng này",
+  "tháng ni",
 ] as const;
 
 const YESTERDAY_PATTERNS = [
   "hôm qua",
+  "bữa qua",
+  "hồi qua",
+  "hồi hôm",
+  "khi hôm",
+  "đêm hôm",
+  "tối hôm",
+  "sáng hôm qua",
+  "trưa hôm qua",
+  "chiều hôm qua",
+  "tối hôm qua",
+  "đêm hôm qua",
   "sáng qua",
   "trưa qua",
   "chiều qua",
@@ -94,7 +158,21 @@ const YESTERDAY_PATTERNS = [
   "đêm qua",
 ] as const;
 
-const TWO_DAYS_AGO_PATTERNS = ["hôm kia", "hôm trước nữa"] as const;
+const TWO_DAYS_AGO_PATTERNS = [
+  "hôm kia",
+  "bữa kia",
+  "hôm trước nữa",
+  "hôm tê",
+  "bữa tê",
+  "sáng hôm kia",
+  "tối hôm kia",
+  "sáng bữa kia",
+  "tối bữa kia",
+  "sáng hôm tê",
+  "tối hôm tê",
+  "sáng bữa tê",
+  "tối bữa tê",
+] as const;
 
 const WEEKDAY_PATTERNS: ReadonlyArray<{
   isoDow: number;
@@ -116,9 +194,9 @@ const WEEKDAY_FUTURE_QUALIFIERS = [
   "sau",
 ] as const;
 
-const WEEKDAY_LAST_WEEK_QUALIFIERS = ["tuần trước", "tuần rồi"] as const;
+const WEEKDAY_LAST_WEEK_QUALIFIERS = ["tuần trước", "tuần rồi", "tuần tê"] as const;
 
-const WEEKDAY_THIS_WEEK_QUALIFIERS = ["tuần này", "này"] as const;
+const WEEKDAY_THIS_WEEK_QUALIFIERS = ["tuần này", "tuần ni", "này", "ni"] as const;
 
 const WEEKDAY_RECENT_PAST_QUALIFIERS = ["vừa rồi", "vừa qua", "rồi"] as const;
 
@@ -168,6 +246,27 @@ export function getTodayVnDate(isoTimestamp?: string): string {
   const day = parts.find((p) => p.type === "day")?.value ?? "01";
 
   return `${year}-${month}-${day}`;
+}
+
+/**
+ * Lấy giờ (0..23) tại múi giờ Asia/Ho_Chi_Minh để xử lý chính xác cụm "hồi tối".
+ */
+export function getVnHour(isoTimestamp?: string): number {
+  const date = isoTimestamp ? new Date(isoTimestamp) : new Date();
+  const safeDate = Number.isNaN(date.getTime()) ? new Date() : date;
+
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: VN_TIMEZONE,
+    hour: "2-digit",
+    hour12: false,
+  }).formatToParts(safeDate);
+
+  const rawHour = Number.parseInt(
+    parts.find((p) => p.type === "hour")?.value ?? "12",
+    10
+  );
+  if (!Number.isFinite(rawHour)) return 12;
+  return rawHour === 24 ? 0 : rawHour;
 }
 
 export function addDaysToIsoDate(isoDate: string, deltaDays: number): string {
@@ -314,10 +413,38 @@ export function normalizeVietnameseDate(
     };
   }
 
-  if (YESTERDAY_PATTERNS.some((p) => hasPhrase(expr, p))) {
+  if (
+    YESTERDAY_PATTERNS.some((p) => hasPhrase(expr, p)) ||
+    /^(?:lúc\s+)?qua$/iu.test(expr)
+  ) {
     return {
       status: "ok",
       transactionDate: addDaysToIsoDate(todayVn, -1),
+      dateStatus: "exact",
+      warnings: [],
+    };
+  }
+
+  // "hồi tối" / "khi tối" (không kèm "qua"): nếu nói vào ban ngày (< 18:00 giờ VN) thì tối hôm nay chưa tới
+  // nên tất định là tối hôm qua (T-1); nếu nói từ 18:00 trở đi thì là tối hôm nay (T).
+  if (hasPhrase(expr, "hồi tối") || hasPhrase(expr, "khi tối")) {
+    const vnHour = getVnHour(capturedAtIso);
+    return {
+      status: "ok",
+      transactionDate:
+        vnHour < 18 ? addDaysToIsoDate(todayVn, -1) : todayVn,
+      dateStatus: "exact",
+      warnings: [],
+    };
+  }
+
+  // 3a. Chỉ nêu buổi trong ngày không kèm "qua/kia/mai" ("sáng", "buổi sáng", "ăn sáng", "trưa", "chiều", "tối") -> hôm nay
+  if (
+    /^(?:buổi\s+|ăn\s+)?(?:sáng|trưa|chiều|tối|đêm)$/iu.test(expr)
+  ) {
+    return {
+      status: "ok",
+      transactionDate: todayVn,
       dateStatus: "exact",
       warnings: [],
     };
@@ -332,8 +459,87 @@ export function normalizeVietnameseDate(
     };
   }
 
-  // 4. Ngày tuyệt đối: YYYY-MM-DD
   const currentYear = Number.parseInt(todayVn.slice(0, 4), 10);
+  const currentMonth = Number.parseInt(todayVn.slice(5, 7), 10);
+
+  // 3b. Cụm chỉ nêu tên tháng dương lịch ("tháng 12", "tháng mười hai", "tháng giêng", "tháng chạp")
+  // không kèm ngày cụ thể: nếu trùng tháng hiện tại của capturedAt thì tương đương "tháng này" (ghi nhận hôm nay);
+  // nếu thuộc tháng tương lai thì chặn; nếu thuộc tháng đã qua thì để unknown vì không rõ ngày nào trong tháng đó.
+  const MONTH_NAME_MAP: Record<string, number> = {
+    "1": 1,
+    "01": 1,
+    "một": 1,
+    "giêng": 1,
+    "2": 2,
+    "02": 2,
+    "hai": 2,
+    "3": 3,
+    "03": 3,
+    "ba": 3,
+    "4": 4,
+    "04": 4,
+    "bốn": 4,
+    "tư": 4,
+    "5": 5,
+    "05": 5,
+    "năm": 5,
+    "6": 6,
+    "06": 6,
+    "sáu": 6,
+    "7": 7,
+    "07": 7,
+    "bảy": 7,
+    "bẩy": 7,
+    "8": 8,
+    "08": 8,
+    "tám": 8,
+    "9": 9,
+    "09": 9,
+    "chín": 9,
+    "10": 10,
+    "mười": 10,
+    "11": 11,
+    "mười một": 11,
+    "12": 12,
+    "mười hai": 12,
+    "chạp": 12,
+  };
+  const monthOnlyMatch = expr.match(
+    /^tháng\s+(mười\s+hai|mười\s+một|mười|một|giêng|hai|ba|bốn|tư|năm|sáu|bảy|bẩy|tám|chín|chạp|0?[1-9]|1[0-2])(?:\s+(?:năm\s+)?(\d{4}))?$/iu
+  );
+  if (monthOnlyMatch) {
+    const monthKey = monthOnlyMatch[1].toLowerCase().replace(/\s+/g, " ");
+    const m = MONTH_NAME_MAP[monthKey];
+    const y = monthOnlyMatch[2]
+      ? Number.parseInt(monthOnlyMatch[2], 10)
+      : currentYear;
+    if (m) {
+      if (y > currentYear || (y === currentYear && m > currentMonth)) {
+        return {
+          status: "future_blocked",
+          errorCode: "FUTURE_DATE_BLOCKED",
+          message:
+            "Không thể ghi nhận giao dịch ở tháng tương lai. Vui lòng chọn ngày hôm nay hoặc trước đó.",
+        };
+      }
+      if (y === currentYear && m === currentMonth) {
+        return {
+          status: "ok",
+          transactionDate: todayVn,
+          dateStatus: "exact",
+          warnings: [],
+        };
+      }
+      return {
+        status: "ok",
+        transactionDate: null,
+        dateStatus: "unknown",
+        warnings: ["DATE_UNKNOWN"],
+      };
+    }
+  }
+
+  // 4. Ngày tuyệt đối: YYYY-MM-DD
   const isoMatch = expr.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   if (isoMatch) {
     const y = Number.parseInt(isoMatch[1], 10);

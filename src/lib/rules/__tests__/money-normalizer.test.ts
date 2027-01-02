@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   AMOUNT_RANGE_WARNING,
+  extractMoneyFromTranscript,
   normalizeVietnameseMoney,
 } from "@/lib/rules/money-normalizer";
 
@@ -96,6 +97,84 @@ describe("money-normalizer (INV-02, LEXICON_VERSION v1.0)", () => {
     if (high.status === "ok") {
       expect(high.amountVnd).toBe(25000000);
       expect(high.warnings).toContain(AMOUNT_RANGE_WARNING);
+    }
+  });
+
+  it("hỗ trợ phương ngữ Bắc - Trung - Nam ('ca', 'bạc', 'chục', 'chục rưỡi', 'hăm') và biến thể phát âm L2", () => {
+    const regionalCases: Array<[string, string, number]> = [
+      ["45 ca", "Đi làm về uống trà sữa 45 ca", 45000],
+      ["năm mươi ca", "Đổ xăng năm mươi ca", 50000],
+      ["năm chục bạc", "Hớt tóc hết năm chục bạc", 50000],
+      ["hai trăm bạc", "Mua áo hết hai trăm bạc", 200000],
+      ["50 ngàn bạc", "Ăn bún bò 50 ngàn bạc", 50000],
+      ["chục ngàn", "Gởi xe chục ngàn", 10000],
+      ["chục rưỡi", "Mua xôi sáng chục rưỡi", 15000],
+      ["hai chục rưỡi", "Ăn bánh mì hai chục rưỡi", 25000],
+      ["bốn chục", "Ăn phở hết bốn chục", 40000],
+      ["hăm lăm ngàn", "Uống bạc xỉu hăm lăm ngàn", 25000],
+      ["hăm mốt ngàn", "Mua rau hăm mốt ngàn", 21000],
+      ["hai mưới nghìn", "Qua ăn cơm sườn hết hai mưới nghìn", 20000],
+      ["hai chăm nghìn", "Mua thuốc hai chăm nghìn", 200000],
+      ["ba chiệu rưởi", "Đóng tiền trọ ba chiệu rưởi", 3500000],
+      ["lăm mươi nghìn", "Đổ xăng lăm mươi nghìn", 50000],
+      ["hệt hai mưới nghìn", "Qua ăn cơm sượng hệt hai mưới nghìn", 20000],
+      ["một chục bạc", "Gởi xe một chục bạc", 10000],
+      ["giá 45 ngàn", "Ăn bún bò giá 45 ngàn", 45000],
+      ["thu 500 ngàn", "Bán đồ cũ thu 500 ngàn", 500000],
+      ["được hai triệu", "Nhận thưởng được hai triệu", 2000000],
+      ["bốn mười lăm ngàn", "Ăn phở bốn mười lăm ngàn", 45000],
+      ["hai mười nghìn", "Mua xôi hai mười nghìn", 20000],
+      ["một trăm mười nghìn", "Mua sách một trăm mười nghìn", 110000],
+      ["hai mưi nghàn", "Mua bánh mì hai mưi nghàn", 20000],
+      ["hai chụt gưởi", "Ăn sáng hai chụt gưởi", 25000],
+      ["hai chục gưỡi", "Ăn hủ tiếu hai chục gưỡi", 25000],
+      ["ba sị", "Đi nhậu hết ba sị", 300000],
+      ["bổn mươi ngàng", "Đổ xăng bổn mươi ngàng", 40000],
+      ["bãy mươi nghìn", "Mua thuốc bãy mươi nghìn", 70000],
+      ["chính mươi ngàn", "Xem phim hết chính mươi ngàn", 90000],
+      ["hai mươi chính ngàn", "Mua vở hai mươi chính ngàn", 29000],
+    ];
+
+    for (const [amountRaw, transcript, expected] of regionalCases) {
+      const res = normalizeVietnameseMoney(amountRaw, transcript);
+      expect(res.status, `amountRaw="${amountRaw}"`).toBe("ok");
+      if (res.status === "ok") {
+        expect(res.amountVnd, `amountRaw="${amountRaw}"`).toBe(expected);
+      }
+    }
+
+    // extractMoneyFromTranscript quét đúng trên transcript thô không bắt nhầm lượng từ danh từ
+    expect(
+      extractMoneyFromTranscript("Qua ăn cơm sượng hệt hai mưới ngàn").result
+    ).toMatchObject({ status: "ok", amountVnd: 20000 });
+    expect(
+      extractMoneyFromTranscript("Ăn bún bò một tô với 2 cái bánh").result
+    ).toEqual({ status: "empty" });
+  });
+
+  it("giữ chặt tính mơ hồ cho 'cỡ/tầm/khoảng' (INV-02), 'một chục trứng' và '2 ca nước/nhựa/trực'", () => {
+    for (const [raw, text] of [
+      ["tầm 50k", "Đổ xăng tầm 50k"],
+      ["khoảng hai trăm ngàn", "Mua giày khoảng hai trăm ngàn"],
+      ["cỡ 3 xị", "Đi nhậu cỡ 3 xị"],
+      ["tầm bổn mươi nghàn", "Ăn sáng tầm bổn mươi nghàn"],
+      ["2 ca", "Mua 2 ca nước mía mang về"],
+      ["2 ca", "Mua 2 ca nhựa ở chợ"],
+      ["2 ca", "Hôm qua trực 2 ca đêm"],
+      ["2 sị", "Mua 2 sị rượu đế"],
+      ["mấy sị", "Đi chơi hết mấy sị"],
+    ] as const) {
+      const res = normalizeVietnameseMoney(raw, text);
+      expect(res.status, `text="${text}"`).toBe("clarify");
+      if (res.status === "clarify") {
+        expect(res.reasonCode).toBe("AMBIGUOUS_SLANG");
+      }
+    }
+
+    const eggs = normalizeVietnameseMoney("một chục", "Mua một chục trứng gà ngoài chợ");
+    expect(eggs.status).toBe("clarify");
+    if (eggs.status === "clarify") {
+      expect(eggs.reasonCode).toBe("MISSING_AMOUNT");
     }
   });
 });

@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createLiveSpeechSession,
+  isDesktopLiveSpeechEligible,
   isLiveSpeechSupported,
+  isMobileSpeechDevice,
   mergeLiveTranscript,
   tokenizeLiveWords,
   type LiveSpeechStatus,
@@ -142,5 +144,63 @@ describe("live-speech-preview", () => {
     inst?.onerror?.({ error: "audio-capture" });
     expect(statuses).toContain("fallback_chunk");
     expect(inst?.abort).toHaveBeenCalledTimes(1);
+  });
+
+  it("tắt SpeechRecognition song song trên Android/iOS nhưng giữ bật trên PC/Desktop Chrome (Q3)", () => {
+    expect(
+      isMobileSpeechDevice(
+        "Mozilla/5.0 (Linux; Android 15; Redmi Note 15) AppleWebKit/537.36 Chrome/134.0 Mobile Safari/537.36",
+        5
+      )
+    ).toBe(true);
+    expect(
+      isMobileSpeechDevice(
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 Version/18.2 Mobile/15E148 Safari/604.1",
+        5
+      )
+    ).toBe(true);
+    // iPadOS desktop-mode UA
+    expect(
+      isMobileSpeechDevice(
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15",
+        5
+      )
+    ).toBe(true);
+    // Windows PC Chrome
+    expect(
+      isMobileSpeechDevice(
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/134.0.0.0 Safari/537.36",
+        0
+      )
+    ).toBe(false);
+
+    class StubRecognition implements SpeechRecognitionLike {
+      lang = "";
+      continuous = false;
+      interimResults = false;
+      maxAlternatives = 1;
+      onstart = null;
+      onresult = null;
+      onerror = null;
+      onend = null;
+      start = vi.fn();
+      stop = vi.fn();
+      abort = vi.fn();
+    }
+
+    vi.stubGlobal("window", { SpeechRecognition: StubRecognition });
+    vi.stubGlobal("navigator", {
+      userAgent:
+        "Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 Chrome/134.0 Mobile Safari/537.36",
+      maxTouchPoints: 5,
+    });
+    expect(isDesktopLiveSpeechEligible()).toBe(false);
+
+    vi.stubGlobal("navigator", {
+      userAgent:
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/134.0.0.0 Safari/537.36",
+      maxTouchPoints: 0,
+    });
+    expect(isDesktopLiveSpeechEligible()).toBe(true);
   });
 });

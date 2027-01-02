@@ -1,12 +1,12 @@
 # Phụ lục Luận văn
 
-## Phụ lục A. Đặc tả Prompt trích xuất `v1.0` và JSON Schema `v1.0`
+## Phụ lục A. Đặc tả Prompt trích xuất `v1.1` và JSON Schema `v1.1`
 
-Tệp cấu hình gốc được quản lý tại [prompts/extraction_v1.md](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/prompts/extraction_v1.md) và đồng bộ trực tiếp trong mã nguồn [src/lib/ai/prompts.ts](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/src/lib/ai/prompts.ts). Các thành phần bất biến của `PROMPT_VERSION = v1.0` gồm:
+Tệp cấu hình gốc được quản lý tại [prompts/extraction_v1.md](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/prompts/extraction_v1.md) và đồng bộ trực tiếp trong mã nguồn [src/lib/ai/prompts.ts](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/src/lib/ai/prompts.ts). Các thành phần bất biến của `PROMPT_VERSION = v1.1` gồm:
 
-1. **Quy tắc bắt buộc trong System Prompt:** chỉ xử lý một giao dịch trong một câu (từ hai giao dịch trở lên trả `outcome = "reject"`, `reason_code = "MULTIPLE_TRANSACTIONS"`); không suy đoán khi thiếu số tiền hoặc gặp từ lóng mơ hồ trùng đơn vị vật lý (`outcome = "clarify"`, `reason_code = "MISSING_AMOUNT"` hoặc `"AMBIGUOUS_SLANG"`); giữ nguyên biểu thức thời gian vào `date_expression` để server quy đổi xác định; ràng buộc `category_name` trong danh sách whitelist; chuẩn hóa động từ khẩu ngữ trong trường `note` tối đa `100` ký tự.
-2. **Tham số suy luận đóng băng:** `temperature = 0`, `response_format = { type: "json_schema" }`, cho phép thử lại tối đa `1` lần khi phản hồi không khớp lược đồ Zod.
-3. **11 trường bắt buộc của JSON Schema `SCHEMA_VERSION = v1.0`:** `outcome`, `reason_code`, `transaction_type`, `amount_raw`, `amount_vnd`, `date_expression`, `category_name`, `merchant`, `keyword`, `note`, `clarification_question`. Toàn bộ các khóa đều đặt `additionalProperties: false` nhằm ngăn trường dữ liệu lạ.
+1. **Quy tắc bắt buộc trong System Prompt:** chỉ xử lý một giao dịch tách biệt trong một câu (từ hai giao dịch trở lên trả `outcome = "reject"`, `reason_code = "MULTIPLE_TRANSACTIONS"`, riêng mua nhiều món chung một tổng tiền tại một nơi vẫn là một giao dịch `extract`); từ chối câu lệnh điều khiển hệ thống, câu hỏi báo cáo hoặc dự định chưa phát sinh (`NOT_A_TRANSACTION`); không suy đoán khi thiếu số tiền hoặc gặp từ lóng mơ hồ trùng đơn vị vật lý (`outcome = "clarify"`, `reason_code = "MISSING_AMOUNT"` hoặc `"AMBIGUOUS_SLANG"`); giữ nguyên biểu thức thời gian (gồm cả phương ngữ ba miền như `bữa ni`, `hôm tê`, `bữa kia`, `sáng giờ`, `qua`, `hồi tối`) vào `date_expression` để server quy đổi xác định; ràng buộc `category_name` trong danh sách whitelist; chuẩn hóa động từ khẩu ngữ trong trường `note` tối đa `100` ký tự; chỉ điền `suggested_transcript` khi STT nghe sai âm vị/thanh điệu vô nghĩa (tuyệt đối không tự bịa số tiền và để `null` với phương ngữ hợp lệ).
+2. **Tham số suy luận đóng băng:** `temperature = 0`, `max_tokens = 220`, 4 few-shots đại diện tinh gọn, `response_format = { type: "json_schema" }`, cho phép thử lại tối đa `1` lần khi phản hồi không khớp lược đồ Zod.
+3. **12 trường bắt buộc của JSON Schema `SCHEMA_VERSION = v1.1`:** `outcome`, `reason_code`, `transaction_type`, `amount_raw`, `amount_vnd`, `date_expression`, `category_name`, `merchant`, `keyword`, `note`, `clarification_question`, `suggested_transcript`. Toàn bộ các khóa đều đặt `additionalProperties: false` nhằm ngăn trường dữ liệu lạ.
 
 ---
 
@@ -63,7 +63,7 @@ Sau khi hoàn thành đủ 10 lượt (`5` tác vụ x `2` phương thức), h�
 
 Theo [docs/DEPLOYMENT_VERCEL_CHECKLIST.md](file:///f:/HOC%20TAP/LUAN%20VAN%20-%20Co%20Tram/Coding/Smart_Wallet/docs/DEPLOYMENT_VERCEL_CHECKLIST.md), nhóm duy trì bốn quy trình vận hành an toàn:
 
-1. **Minh chứng tài khoản miễn phí:** Ảnh chụp trang cài đặt tắt AI Training trên Vercel Hobby (đã lưu tại `docs/Ảnh minh chứng/Tắt data_preference trên vercel.jpg`) và ảnh chụp gói Cloudflare Workers AI Free không gắn thẻ (`[DATA: CHỤP BỔ SUNG]`).
+1. **Minh chứng tài khoản miễn phí:** Ảnh chụp trang cài đặt tắt AI Training trên Vercel Hobby (`docs/Ảnh minh chứng/Tắt data_preference trên vercel.jpg`) và ảnh chụp gói Cloudflare Workers AI Free không gắn thẻ (`docs/Ảnh minh chứng/Clouflare_worker_ai_free.jpg`).
 2. **Chống tạm dừng Supabase Free:** Truy cập ứng dụng hoặc gọi `GET https://smart-wallet-td.vercel.app/api/health` tối thiểu 1 lần mỗi 5 đến 6 ngày.
 3. **Sao lưu định kỳ không commit lên Git:** Chạy `pg_dump` schema `public` trước mốc đóng băng Gate 4/5 và tuyệt đối không đưa tệp dump vào kho mã nguồn.
 4. **Tiêu hủy dữ liệu sau bảo vệ (`D-15`):** Trong vòng `30` ngày sau buổi bảo vệ luận văn, xóa sạch mọi tệp trong bucket `research-audio` và xóa toàn bộ dòng trong các bảng `research.clips`, `research.participants`, `research.withdrawal_requests`, `research.user_study_trials`, `research.user_study_surveys`.
