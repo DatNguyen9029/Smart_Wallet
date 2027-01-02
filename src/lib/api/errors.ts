@@ -62,6 +62,13 @@ export interface CreateErrorOptions {
   retryable?: boolean;
   requestId?: string;
   status?: number;
+  headers?: HeadersInit;
+}
+
+function buildApiHeaders(extra?: HeadersInit): Headers {
+  const headers = new Headers(extra);
+  headers.set("Cache-Control", "no-store");
+  return headers;
 }
 
 export function createErrorResponse(
@@ -83,7 +90,7 @@ export function createErrorResponse(
         request_id: requestId,
       },
     },
-    { status }
+    { status, headers: buildApiHeaders(options.headers) }
   );
 }
 
@@ -91,5 +98,8 @@ export function createSuccessResponse<T>(
   data: T,
   status = 200
 ): NextResponse<SuccessResponsePayload<T>> {
-  return NextResponse.json({ ok: true, data }, { status });
+  return NextResponse.json(
+    { ok: true, data },
+    { status, headers: buildApiHeaders() }
+  );
 }
