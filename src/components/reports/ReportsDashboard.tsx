@@ -76,11 +76,11 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
   const [exportOpen, setExportOpen] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
-    fetch(`/api/reports/summary?month=${month}`)
+    const controller = new AbortController();
+    fetch(`/api/reports/summary?month=${month}`, { signal: controller.signal })
       .then((res) => res.json())
       .then((json) => {
-        if (cancelled) return;
+        if (controller.signal.aborted) return;
         if (json?.ok) {
           setErrorMsg(null);
           setReport(json.data.report as MonthlyReportSummary);
@@ -88,14 +88,20 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
           setErrorMsg(json?.error?.message ?? "Không tải được báo cáo.");
         }
       })
-      .catch(() => {
-        if (!cancelled) setErrorMsg("Mất kết nối khi tải báo cáo.");
+      .catch((err) => {
+        if (
+          controller.signal.aborted ||
+          (err instanceof Error && err.name === "AbortError")
+        ) {
+          return;
+        }
+        setErrorMsg("Mất kết nối khi tải báo cáo.");
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       });
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, [month]);
 

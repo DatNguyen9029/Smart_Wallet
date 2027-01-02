@@ -4,7 +4,7 @@ import {
   createSuccessResponse,
 } from "@/lib/api/errors";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
-import { getServerAuthContext } from "@/lib/supabase/server";
+import { getServerUserOnlyContext } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,7 +40,7 @@ const surveySchema = z.object({
 const bodySchema = z.discriminatedUnion("kind", [trialSchema, surveySchema]);
 
 export async function POST(request: Request) {
-  const auth = await getServerAuthContext();
+  const auth = await getServerUserOnlyContext();
   if (!auth.authenticated) {
     return createErrorResponse({
       code: "UNAUTHORIZED",

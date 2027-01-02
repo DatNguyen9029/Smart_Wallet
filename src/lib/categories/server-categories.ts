@@ -44,7 +44,13 @@ export async function loadSortedUserCategories(
     icon?: unknown;
   }> = [];
 
-  const withIconRes = await baseQuery;
+  const [withIconRes, prefsRes] = await Promise.all([
+    baseQuery,
+    supabase
+      .from("user_category_preferences")
+      .select("category_id, sort_order"),
+  ]);
+
   if (withIconRes.error) {
     if (!isMissingSchemaFeatureError(withIconRes.error)) {
       return [];
@@ -70,10 +76,6 @@ export async function loadSortedUserCategories(
   }
 
   const orderMap = new Map<string, number>();
-  const prefsRes = await supabase
-    .from("user_category_preferences")
-    .select("category_id, sort_order");
-
   if (!prefsRes.error && Array.isArray(prefsRes.data)) {
     for (const row of prefsRes.data) {
       orderMap.set(String(row.category_id), Number(row.sort_order));

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { prepareAudioForStt } from "@/lib/pwa/audio-processor";
 import {
+  MAX_CLIENT_AUDIO_BYTES,
   SOFT_STOP_DURATION_MS,
   VOICE_AUDIO_CONSTRAINTS,
   detectBestRecorderMime,
@@ -44,12 +45,14 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
   const [elapsedMs, setElapsedMs] = useState(0);
   const [preview, setPreview] = useState<RecordedPreview | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [startingSession, setStartingSession] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const startRef = useRef(0);
+  const cancelledRef = useRef(false);
   const timerRef = useRef<number | null>(null);
   const autoStopRef = useRef<number | null>(null);
   const previewUrlRef = useRef<string | null>(null);
@@ -81,7 +84,20 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
   }, [clearTimers]);
 
   useEffect(() => {
+    function handleVisibilityChange() {
+      if (document.hidden && recorderRef.current?.state === "recording") {
+        cancelledRef.current = true;
+        recorderRef.current.stop();
+        cleanup();
+        setRecording(false);
+        setErrorMsg(
+          "Đã dừng ghi âm do bạn chuyển ứng dụng hoặc khóa màn hình. Vui lòng thử ghi lại."
+        );
+      }
+    }
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       clearTimers();
       stopMediaStream(streamRef.current);
       if (previewUrlRef.current) {
@@ -89,10 +105,11 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
         previewUrlRef.current = null;
       }
     };
-  }, [clearTimers]);
+  }, [cleanup, clearTimers]);
 
   async function handleStartSession(e: React.FormEvent) {
     e.preventDefault();
+    if (startingSession) return;
     setErrorMsg(null);
     if (!collectionEnabled) {
       setErrorMsg(
@@ -105,27 +122,34 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
       return;
     }
 
-    const res = await fetch("/api/research/session", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        age_18_confirmed: true,
-        consent_service_accepted: true,
-        consent_research_accepted: consentB,
-        accent_region: accentRegion || null,
-      }),
-    });
-    const json = await res.json().catch(() => null);
-    if (!res.ok || !json?.ok) {
-      setErrorMsg(json?.error?.message ?? "Không thể khởi tạo phiên thu thập.");
-      return;
-    }
+    setStartingSession(true);
+    try {
+      const res = await fetch("/api/research/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          age_18_confirmed: true,
+          consent_service_accepted: true,
+          consent_research_accepted: consentB,
+          accent_region: accentRegion || null,
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.ok) {
+        setErrorMsg(json?.error?.message ?? "Không thể khởi tạo phiên thu thập.");
+        return;
+      }
 
-    setParticipantCode(json.data.participantCode);
-    setWithdrawalCode(json.data.withdrawalCode);
-    setPrompts(json.data.prompts ?? []);
-    setCurrentIdx(0);
-    setStep("record");
+      setParticipantCode(json.data.participantCode);
+      setWithdrawalCode(json.data.withdrawalCode);
+      setPrompts(json.data.prompts ?? []);
+      setCurrentIdx(0);
+      setStep("record");
+    } catch {
+      setErrorMsg("Mất kết nối khi khởi tạo phiên thu thập. Vui lòng thử lại.");
+    } finally {
+      setStartingSession(false);
+    }
   }
 
   async function startClipRecord() {
@@ -146,6 +170,7 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
         ? new MediaRecorder(stream, { mimeType })
         : new MediaRecorder(stream);
       chunksRef.current = [];
+      cancelledRef.current = false;
       recorder.onstart = () => {
         startRef.current = Date.now();
         timerRef.current = window.setInterval(() => {
@@ -155,12 +180,20 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
       recorder.ondataavailable = (ev) => {
         if (ev.data.size > 0) chunksRef.current.push(ev.data);
       };
+      recorder.onerror = () => {
+        cancelledRef.current = true;
+        cleanup();
+        setRecording(false);
+        setErrorMsg("Bộ ghi âm gặp sự cố bất thường. Vui lòng thử ghi lại.");
+      };
       recorder.onstop = () => {
         const dur = startRef.current > 0 ? Date.now() - startRef.current : 3000;
         const actualMime = recorder.mimeType || mimeType || "audio/webm";
         const rawBlob = new Blob(chunksRef.current, { type: actualMime });
+        const wasCancelled = cancelledRef.current;
         cleanup();
         setRecording(false);
+        if (wasCancelled) return;
         setElapsedMs(dur);
         if (rawBlob.size === 0) {
           setErrorMsg("Bản ghi âm rỗng. Vui lòng thử ghi lại.");
@@ -193,6 +226,12 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
     setUploading(true);
     try {
       const prepared = await prepareAudioForStt(rawBlob);
+      if (prepared.blob.size > MAX_CLIENT_AUDIO_BYTES) {
+        setErrorMsg(
+          "Bản ghi âm vượt quá giới hạn 2 MB. Vui lòng nói ngắn gọn 3–7 giây."
+        );
+        return;
+      }
       const fd = new FormData();
       fd.append("participant_code", participantCode);
       fd.append("sentence_id", prompt.id);
@@ -219,6 +258,8 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
       } else {
         setCurrentIdx((i) => i + 1);
       }
+    } catch {
+      setErrorMsg("Mất kết nối mạng khi gửi bản ghi âm. Vui lòng thử lại.");
     } finally {
       setUploading(false);
     }
@@ -365,12 +406,14 @@ export function ResearchPortal({ collectionEnabled }: ResearchPortalProps) {
 
           <button
             type="submit"
-            disabled={!collectionEnabled}
+            disabled={!collectionEnabled || startingSession}
             className="w-full rounded-xl bg-moss py-2.5 text-sm font-semibold text-paper transition hover:bg-moss-deep disabled:cursor-not-allowed disabled:bg-line"
           >
-            {collectionEnabled
-              ? "Xác nhận & bắt đầu ghi âm 10 câu"
-              : "Tạm thời đóng"}
+            {!collectionEnabled
+              ? "Tạm thời đóng"
+              : startingSession
+                ? "Đang khởi tạo..."
+                : "Xác nhận & bắt đầu ghi âm 10 câu"}
           </button>
         </form>
       )}

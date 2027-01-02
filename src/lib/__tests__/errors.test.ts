@@ -28,6 +28,7 @@ describe("api/errors", () => {
     });
 
     expect(res.status).toBe(503);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
     const body = await res.json();
     expect(body).toEqual({
       ok: false,
@@ -40,9 +41,22 @@ describe("api/errors", () => {
     });
   });
 
-  it("trả đúng JSON contract thành công", async () => {
+  it("chuyển tiếp header Retry-After khi trả RATE_LIMITED", async () => {
+    const res = createErrorResponse({
+      code: "RATE_LIMITED",
+      message: "Quá nhiều yêu cầu.",
+      headers: { "Retry-After": "42" },
+    });
+
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(res.headers.get("Retry-After")).toBe("42");
+  });
+
+  it("trả đúng JSON contract thành công kèm Cache-Control: no-store", async () => {
     const res = createSuccessResponse({ ping: "ok" }, 201);
     expect(res.status).toBe(201);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(await res.json()).toEqual({ ok: true, data: { ping: "ok" } });
   });
 });

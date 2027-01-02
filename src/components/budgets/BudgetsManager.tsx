@@ -57,6 +57,7 @@ export function BudgetsManager({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
 
   const showToast = useCallback(
@@ -75,11 +76,11 @@ export function BudgetsManager({
   }, [month]);
 
   useEffect(() => {
-    let cancelled = false;
-    fetch(`/api/budgets?month=${month}`)
+    const controller = new AbortController();
+    fetch(`/api/budgets?month=${month}`, { signal: controller.signal })
       .then((res) => res.json())
       .then((json) => {
-        if (cancelled) return;
+        if (controller.signal.aborted) return;
         if (json?.ok) {
           setErrorMsg(null);
           setItems((json.data.budgets ?? []) as BudgetProgressItem[]);
@@ -87,11 +88,17 @@ export function BudgetsManager({
           setErrorMsg(json?.error?.message ?? "Không tải được ngân sách.");
         }
       })
-      .catch(() => {
-        if (!cancelled) setErrorMsg("Mất kết nối khi tải ngân sách.");
+      .catch((err) => {
+        if (
+          controller.signal.aborted ||
+          (err instanceof Error && err.name === "AbortError")
+        ) {
+          return;
+        }
+        setErrorMsg("Mất kết nối khi tải ngân sách.");
       });
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, [month]);
 
@@ -170,13 +177,21 @@ export function BudgetsManager({
   }
 
   async function handleDelete(id: string) {
+    if (deletingId) return;
     setErrorMsg(null);
-    const res = await fetch(`/api/budgets?id=${id}`, { method: "DELETE" });
-    if (res.ok) {
-      await reloadBudgets();
-      showToast("Đã xóa hạn mức ngân sách.");
-    } else {
-      showToast("Không xóa được hạn mức.", "error");
+    setDeletingId(id);
+    try {
+      const res = await fetch(`/api/budgets?id=${id}`, { method: "DELETE" });
+      if (res.ok) {
+        await reloadBudgets();
+        showToast("Đã xóa hạn mức ngân sách.");
+      } else {
+        showToast("Không xóa được hạn mức.", "error");
+      }
+    } catch {
+      showToast("Mất kết nối khi xóa hạn mức.", "error");
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -386,11 +401,12 @@ export function BudgetsManager({
                     </button>
                     <button
                       type="button"
+                      disabled={deletingId === item.id}
                       onClick={() => void handleDelete(item.id)}
-                      className="t-press inline-flex items-center gap-1 rounded-lg border border-rose-200 px-2 py-1 font-medium text-rose-600 hover:bg-rose-50"
+                      className="t-press inline-flex items-center gap-1 rounded-lg border border-rose-200 px-2 py-1 font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-60"
                     >
                       <Trash2 className="h-3 w-3" />
-                      Xóa
+                      {deletingId === item.id ? "Đang xóa..." : "Xóa"}
                     </button>
                   </div>
                 </div>

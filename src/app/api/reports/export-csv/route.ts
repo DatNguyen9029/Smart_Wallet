@@ -5,10 +5,7 @@ import {
   type CsvDelimiter,
   type CsvExportFormat,
 } from "@/lib/rules/csv-exporter";
-import {
-  createServerSupabaseClient,
-  getServerAuthContext,
-} from "@/lib/supabase/server";
+import { getServerUserOnlyContext } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -42,7 +39,7 @@ function formatMonthLabel(monthKey: string): string {
 }
 
 export async function GET(request: Request) {
-  const auth = await getServerAuthContext();
+  const auth = await getServerUserOnlyContext();
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -156,7 +153,7 @@ export async function GET(request: Request) {
     filterCategoryId = rawCategoryId;
   }
 
-  const supabase = await createServerSupabaseClient();
+  const supabase = auth.supabase;
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -182,6 +179,29 @@ export async function GET(request: Request) {
   }
   if (parsedDateStatus.data !== "all") {
     query = query.eq("date_status", parsedDateStatus.data);
+  }
+  if (scope === "month" && filterMonth) {
+    const [y, m] = filterMonth.split("-").map((n) => Number.parseInt(n, 10));
+    const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const start = `${filterMonth}-01`;
+    const end = `${filterMonth}-${String(lastDay).padStart(2, "0")}`;
+    if (parsedDateStatus.data === "exact") {
+      query = query.gte("transaction_date", start).lte("transaction_date", end);
+    } else if (parsedDateStatus.data !== "unknown") {
+      query = query.or(
+        `date_status.eq.unknown,and(transaction_date.gte.${start},transaction_date.lte.${end})`
+      );
+    }
+  } else if (scope === "range" && (filterFrom || filterTo)) {
+    const rangeParts: string[] = [];
+    if (filterFrom) rangeParts.push(`transaction_date.gte.${filterFrom}`);
+    if (filterTo) rangeParts.push(`transaction_date.lte.${filterTo}`);
+    if (parsedDateStatus.data === "exact") {
+      if (filterFrom) query = query.gte("transaction_date", filterFrom);
+      if (filterTo) query = query.lte("transaction_date", filterTo);
+    } else if (parsedDateStatus.data !== "unknown") {
+      query = query.or(`date_status.eq.unknown,and(${rangeParts.join(",")})`);
+    }
   }
 
   const { data, error } = await query;

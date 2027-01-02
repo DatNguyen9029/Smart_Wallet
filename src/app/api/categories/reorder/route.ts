@@ -4,10 +4,7 @@ import {
   createSuccessResponse,
 } from "@/lib/api/errors";
 import { isMissingSchemaFeatureError } from "@/lib/supabase/schema-compat";
-import {
-  createServerSupabaseClient,
-  getServerAuthContext,
-} from "@/lib/supabase/server";
+import { getServerUserOnlyContext } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,7 +14,7 @@ const reorderSchema = z.object({
 });
 
 export async function PATCH(request: Request) {
-  const auth = await getServerAuthContext();
+  const auth = await getServerUserOnlyContext();
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -53,7 +50,7 @@ export async function PATCH(request: Request) {
     });
   }
 
-  const supabase = await createServerSupabaseClient();
+  const supabase = auth.supabase;
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",

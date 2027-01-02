@@ -69,6 +69,11 @@ const QUIET_LIVE_MIC_LEVEL = 6;
 const LIVE_MIC_HINT_DELAY_MS = 1_200;
 const LIVE_CLIP_HINT_DELAY_MS = 400;
 
+// Timeout phía client để tránh treo UI khi rớt mạng ngầm (NFR-05)
+const VOICE_FETCH_TIMEOUT_MS = 45_000;
+const TEXT_FETCH_TIMEOUT_MS = 35_000;
+const CONFIRM_FETCH_TIMEOUT_MS = 20_000;
+
 const THINKING_STATES = [
   "Đang tải bản ghi âm...",
   "Đang nghe lại câu bạn nói...",
@@ -300,6 +305,7 @@ export function VoiceExpenseWorkbench({
 
   const recorderRef = useRef<MediaRecorder | null>(null);
   const isStartingRef = useRef<boolean>(false);
+  const isConfirmingRef = useRef<boolean>(false);
   const parseAbortRef = useRef<AbortController | null>(null);
   const lastAudioRef = useRef<{
     blob: Blob;
@@ -469,6 +475,9 @@ export function VoiceExpenseWorkbench({
 
     try {
       const ctx = new AudioCtx();
+      if (ctx.state === "suspended") {
+        void ctx.resume().catch(() => {});
+      }
       meterCtxRef.current = ctx;
       const source = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
@@ -764,6 +773,11 @@ export function VoiceExpenseWorkbench({
       parseAbortRef.current?.abort();
       const controller = new AbortController();
       parseAbortRef.current = controller;
+      let timedOut = false;
+      const timeoutId = window.setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, TEXT_FETCH_TIMEOUT_MS);
 
       setThinkingIdx(2);
       setStage("processing");
@@ -802,6 +816,14 @@ export function VoiceExpenseWorkbench({
         setTextInput("");
         populateDraftForm(json.data as DraftPayload);
       } catch (err) {
+        if (timedOut) {
+          setStage("idle");
+          setTextFallbackOpen(true);
+          setErrorMsg(
+            "Yêu cầu mất quá nhiều thời gian phản hồi. Vui lòng kiểm tra mạng và thử lại."
+          );
+          return;
+        }
         if (
           controller.signal.aborted ||
           (err instanceof Error && err.name === "AbortError")
@@ -811,6 +833,7 @@ export function VoiceExpenseWorkbench({
         setStage("idle");
         setErrorMsg("Mất kết nối khi gọi AI. Vui lòng thử lại sau.");
       } finally {
+        window.clearTimeout(timeoutId);
         if (parseAbortRef.current === controller) {
           parseAbortRef.current = null;
         }
@@ -912,6 +935,11 @@ export function VoiceExpenseWorkbench({
       parseAbortRef.current?.abort();
       const controller = new AbortController();
       parseAbortRef.current = controller;
+      let timedOut = false;
+      const timeoutId = window.setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, VOICE_FETCH_TIMEOUT_MS);
 
       try {
         setThinkingIdx(1);
@@ -966,6 +994,14 @@ export function VoiceExpenseWorkbench({
 
         populateDraftForm(json.data as DraftPayload);
       } catch (err) {
+        if (timedOut) {
+          setStage("idle");
+          setTextFallbackOpen(true);
+          setErrorMsg(
+            "Xử lý ghi âm quá thời gian chờ. Bạn có thể bấm 'Thử gửi lại bản ghi này' hoặc nhập câu chữ dự phòng."
+          );
+          return;
+        }
         if (
           controller.signal.aborted ||
           (err instanceof Error && err.name === "AbortError")
@@ -978,6 +1014,7 @@ export function VoiceExpenseWorkbench({
           "Mất kết nối mạng khi gửi bản ghi âm. Bạn có thể thử lại hoặc nhập câu chữ dự phòng."
         );
       } finally {
+        window.clearTimeout(timeoutId);
         if (parseAbortRef.current === controller) {
           parseAbortRef.current = null;
         }
@@ -1149,25 +1186,30 @@ export function VoiceExpenseWorkbench({
   };
 
   const handleConfirmSave = async () => {
-    if (!currentResult) return;
+    if (!currentResult || isConfirmingRef.current) return;
+    isConfirmingRef.current = true;
     setErrorMsg(null);
 
     const parsedAmount = parseVndInput(editAmount);
     if (parsedAmount === null) {
+      isConfirmingRef.current = false;
       setErrorMsg("Vui lòng nhập số tiền lớn hơn 0 (đ).");
       return;
     }
     if (!editCategoryId) {
+      isConfirmingRef.current = false;
       setErrorMsg("Vui lòng chọn danh mục hợp lệ.");
       return;
     }
     if (editDateStatus === "exact" && !editDate) {
+      isConfirmingRef.current = false;
       setErrorMsg(
         "Vui lòng chọn ngày giao dịch hoặc bật tùy chọn 'Chưa xác định ngày'."
       );
       return;
     }
     if (editDateStatus === "exact" && isFutureVnDate(editDate)) {
+      isConfirmingRef.current = false;
       setErrorMsg(
         "Không thể lưu ngày trong tương lai. Vui lòng chọn hôm nay hoặc ngày trước đó."
       );
@@ -1220,6 +1262,11 @@ export function VoiceExpenseWorkbench({
         : (baselineForSave.categorySource ?? "user_override");
 
     setStage("confirming");
+    const confirmController = new AbortController();
+    const confirmTimeoutId = window.setTimeout(
+      () => confirmController.abort(),
+      CONFIRM_FETCH_TIMEOUT_MS
+    );
     try {
       const res = await fetch("/api/transactions/confirm", {
         method: "POST",
@@ -1237,6 +1284,7 @@ export function VoiceExpenseWorkbench({
           category_source: categorySource,
           edited_fields: editedFields,
         }),
+        signal: confirmController.signal,
       });
       const json = await res.json().catch(() => null);
 
@@ -1260,8 +1308,11 @@ export function VoiceExpenseWorkbench({
     } catch {
       setStage("review");
       setErrorMsg(
-        "Mất kết nối khi xác nhận lưu. Bạn có thể bấm 'Xác nhận lưu' lại. Giao dịch sẽ không bị lưu trùng."
+        "Mất kết nối hoặc quá thời gian khi xác nhận lưu. Bạn có thể bấm 'Xác nhận lưu' lại. Giao dịch sẽ không bị lưu trùng."
       );
+    } finally {
+      window.clearTimeout(confirmTimeoutId);
+      isConfirmingRef.current = false;
     }
   };
 

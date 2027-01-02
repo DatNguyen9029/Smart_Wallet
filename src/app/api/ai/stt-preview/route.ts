@@ -4,12 +4,17 @@ import {
   createErrorResponse,
   createSuccessResponse,
 } from "@/lib/api/errors";
+import { checkRateLimit } from "@/lib/api/rate-limit";
 import { getCloudflareEnv } from "@/lib/env";
-import { validateAudioUpload } from "@/lib/rules/audio-validator";
+import {
+  MAX_AUDIO_BYTES,
+  validateAudioUpload,
+} from "@/lib/rules/audio-validator";
 import { getServerUserOnlyContext } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 /**
  * Endpoint xem trước phụ đề giọng nói trực tiếp (fallback khi trình duyệt không hỗ trợ Web Speech API).
@@ -40,6 +45,19 @@ export async function POST(request: Request) {
     });
   }
 
+  const rl = checkRateLimit(`stt-preview:${auth.userId}`, {
+    limit: 10,
+    windowMs: 60_000,
+  });
+  if (!rl.allowed) {
+    return createErrorResponse({
+      code: "RATE_LIMITED",
+      message: "Bạn đang gửi yêu cầu xem trước hơi nhanh. Vui lòng đợi vài giây.",
+      retryable: true,
+      headers: { "Retry-After": String(rl.retryAfterSeconds) },
+    });
+  }
+
   const cf = getCloudflareEnv();
   if (!cf) {
     return createErrorResponse({
@@ -63,6 +81,22 @@ export async function POST(request: Request) {
     return createErrorResponse({
       code: "AUDIO_EMPTY",
       message: "Không tìm thấy bản ghi âm để xem trước.",
+      retryable: false,
+    });
+  }
+
+  if (audioField.size === 0) {
+    return createErrorResponse({
+      code: "AUDIO_EMPTY",
+      message: "File ghi âm rỗng. Vui lòng ghi âm lại hoặc nhập câu chữ.",
+      retryable: false,
+    });
+  }
+  if (audioField.size > MAX_AUDIO_BYTES) {
+    return createErrorResponse({
+      code: "AUDIO_TOO_LARGE",
+      message:
+        "File ghi âm vượt quá giới hạn 2 MB. Vui lòng nói ngắn gọn 3–7 giây hoặc nhập câu chữ.",
       retryable: false,
     });
   }

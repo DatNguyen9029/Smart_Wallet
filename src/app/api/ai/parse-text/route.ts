@@ -1,7 +1,6 @@
 import { z } from "zod";
 import {
   AiNotConfiguredError,
-  loadUserCatalog,
   runTextPipeline,
 } from "@/lib/ai/orchestrator";
 import {
@@ -13,13 +12,12 @@ import {
   createErrorResponse,
   createSuccessResponse,
 } from "@/lib/api/errors";
-import {
-  createServerSupabaseClient,
-  getServerUserOnlyContext,
-} from "@/lib/supabase/server";
+import { checkRateLimit } from "@/lib/api/rate-limit";
+import { getServerUserOnlyContext } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const parseTextSchema = z.object({
   text: z.string().trim().min(2).max(300),
@@ -28,13 +26,8 @@ const parseTextSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const supabase = await createServerSupabaseClient();
-  const preloadedCatalogPromise = supabase
-    ? loadUserCatalog(supabase).catch(() => null)
-    : Promise.resolve(null);
-
   const [auth, bodyOutcome] = await Promise.all([
-    getServerUserOnlyContext(supabase),
+    getServerUserOnlyContext(),
     request
       .json()
       .then((b) => ({ ok: true as const, body: b }))
@@ -73,11 +66,26 @@ export async function POST(request: Request) {
     });
   }
 
+  const rl = checkRateLimit(`text:${auth.userId}`, {
+    limit: 15,
+    windowMs: 60_000,
+  });
+  if (!rl.allowed) {
+    return createErrorResponse({
+      code: "RATE_LIMITED",
+      message: "Bạn đang gửi yêu cầu hơi nhanh. Vui lòng đợi vài giây rồi thử lại.",
+      retryable: true,
+      requestId: parsed.data.request_id,
+      headers: { "Retry-After": String(rl.retryAfterSeconds) },
+    });
+  }
+
   const capturedAt =
     parsed.data.captured_at && !Number.isNaN(Date.parse(parsed.data.captured_at))
       ? new Date(parsed.data.captured_at).toISOString()
       : new Date().toISOString();
 
+  const supabase = auth.supabase;
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -94,7 +102,6 @@ export async function POST(request: Request) {
       requestId: parsed.data.request_id,
       capturedAt,
       text: parsed.data.text,
-      preloadedCatalogPromise,
     });
 
     return createSuccessResponse(result);

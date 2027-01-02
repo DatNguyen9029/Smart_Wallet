@@ -4,7 +4,10 @@ import {
   createSuccessResponse,
 } from "@/lib/api/errors";
 import { isResearchCollectionEnabled } from "@/lib/env";
-import { validateAudioUpload } from "@/lib/rules/audio-validator";
+import {
+  MAX_AUDIO_BYTES,
+  validateAudioUpload,
+} from "@/lib/rules/audio-validator";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -46,6 +49,21 @@ export async function POST(request: Request) {
     return createErrorResponse({
       code: "VALIDATION_ERROR",
       message: "Thiếu mã người tham gia, mã câu hoặc file ghi âm.",
+      retryable: false,
+    });
+  }
+
+  if (audioField.size === 0) {
+    return createErrorResponse({
+      code: "AUDIO_EMPTY",
+      message: "File ghi âm rỗng. Vui lòng ghi âm lại.",
+      retryable: false,
+    });
+  }
+  if (audioField.size > MAX_AUDIO_BYTES) {
+    return createErrorResponse({
+      code: "AUDIO_TOO_LARGE",
+      message: "File ghi âm vượt quá giới hạn 2 MB. Vui lòng nói ngắn gọn 3–7 giây.",
       retryable: false,
     });
   }

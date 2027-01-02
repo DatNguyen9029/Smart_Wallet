@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/ai/parse-voice/route";
 import { ProviderQuotaError } from "@/lib/ai/types";
+import { resetRateLimitStore } from "@/lib/api/rate-limit";
+import { MAX_AUDIO_BYTES } from "@/lib/rules/audio-validator";
 import { buildWebm, webmBlocks } from "@/lib/rules/__tests__/webm-fixture";
 
 const {
@@ -90,6 +92,7 @@ interface VoiceErrorBody {
 
 describe("POST /api/ai/parse-voice với WebM thiếu Duration", () => {
   beforeEach(() => {
+    resetRateLimitStore();
     runVoicePipelineMock.mockReset();
     getServerAuthContextMock.mockReset();
     createServerSupabaseClientMock.mockReset();
@@ -171,6 +174,41 @@ describe("POST /api/ai/parse-voice với WebM thiếu Duration", () => {
     });
     expect(body.error.message).toContain("nhập tay");
     expect(JSON.stringify(body)).not.toContain("ProviderQuotaError");
+  });
+
+  it("từ chối file vượt 2 MB ngay trước khi gọi AI", async () => {
+    const oversized = new Uint8Array(MAX_AUDIO_BYTES + 1);
+    const res = await POST(makeRequest(makeFormData(oversized, 3000)));
+    const body = (await res.json()) as VoiceErrorBody;
+
+    expect(res.status).toBe(413);
+    expect(body.ok).toBe(false);
+    expect(body.error.code).toBe("AUDIO_TOO_LARGE");
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(runVoicePipelineMock).not.toHaveBeenCalled();
+  });
+
+  it("trả 429 RATE_LIMITED kèm Retry-After khi vượt 15 yêu cầu/phút", async () => {
+    const validWebm = buildMissingDurationWebm(175);
+    runVoicePipelineMock.mockResolvedValue({
+      requestId: REQUEST_ID,
+      inputMode: "voice",
+      status: "ready_for_review",
+      transcript: "test",
+    });
+
+    for (let i = 0; i < 15; i += 1) {
+      const res = await POST(makeRequest(makeFormData(validWebm, 3500)));
+      expect(res.status).toBe(200);
+    }
+
+    const limitedRes = await POST(makeRequest(makeFormData(validWebm, 3500)));
+    const limitedBody = (await limitedRes.json()) as VoiceErrorBody;
+
+    expect(limitedRes.status).toBe(429);
+    expect(limitedBody.error.code).toBe("RATE_LIMITED");
+    expect(Number(limitedRes.headers.get("Retry-After"))).toBeGreaterThanOrEqual(1);
+    expect(runVoicePipelineMock).toHaveBeenCalledTimes(15);
   });
 });
 
