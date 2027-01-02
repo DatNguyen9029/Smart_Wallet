@@ -19,6 +19,7 @@ import {
 import { CategoryIconBadge } from "@/components/categories/CategoryIconBadge";
 import { CategorySelector } from "@/components/categories/CategorySelector";
 import { AnimatedSuccessCheck } from "@/components/ui/AnimatedSuccessCheck";
+import { PaperDatePicker } from "@/components/ui/PaperDatePicker";
 import { VndAmountInput } from "@/components/ui/VndAmountInput";
 import { AudioFileDropzone } from "@/components/voice/AudioFileDropzone";
 import {
@@ -26,7 +27,6 @@ import {
   formatVndNumber,
   parseVndInput,
 } from "@/lib/format/currency";
-import { formatVnDateWithWeekday } from "@/lib/format/date";
 import { getTodayVnDate, isFutureVnDate } from "@/lib/rules/date-normalizer";
 import { prepareAudioForStt } from "@/lib/pwa/audio-processor";
 import {
@@ -2089,21 +2089,14 @@ export function VoiceExpenseWorkbench({
                 </label>
               </div>
               {editDateStatus === "exact" && (
-                <div className="space-y-1">
-                  <input
-                    id="draft-date"
-                    type="date"
-                    max={getTodayVnDate(new Date().toISOString())}
-                    value={editDate}
-                    onChange={(e) => setEditDate(e.target.value)}
-                    className="field-paper px-3.5 py-2 text-sm"
-                  />
-                  {editDate && (
-                    <p className="text-[11px] font-medium text-teal-700">
-                      {formatVnDateWithWeekday(editDate)}
-                    </p>
-                  )}
-                </div>
+                <PaperDatePicker
+                  id="draft-date"
+                  ariaLabel="Chọn ngày giao dịch"
+                  value={editDate}
+                  todayIso={getTodayVnDate(new Date().toISOString())}
+                  max={getTodayVnDate(new Date().toISOString())}
+                  onChange={setEditDate}
+                />
               )}
             </div>
 

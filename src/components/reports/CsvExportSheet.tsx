@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   CheckCircle2,
   Download,
@@ -8,13 +8,42 @@ import {
   Loader2,
   ShieldCheck,
 } from "lucide-react";
+import {
+  CategoryFilterDropdown,
+  type CategoryFilterOption,
+} from "@/components/categories/CategoryFilterDropdown";
 import { AnimatedSuccessCheck } from "@/components/ui/AnimatedSuccessCheck";
 import { DraggableBottomSheet } from "@/components/ui/DraggableBottomSheet";
+import { PaperDatePicker } from "@/components/ui/PaperDatePicker";
+import { PaperMonthPicker } from "@/components/ui/PaperMonthPicker";
+import {
+  PaperSelectDropdown,
+  type PaperSelectOption,
+} from "@/components/ui/PaperSelectDropdown";
 import { SlidingTabs } from "@/components/ui/SlidingTabs";
+import { resolveCategoryForTypeFilter } from "@/lib/categories/filter-categories";
+
+const CSV_TYPE_OPTIONS: readonly PaperSelectOption<
+  "all" | "expense" | "income"
+>[] = [
+  { value: "all", label: "Cả thu & chi", dotClass: "bg-slate-400" },
+  { value: "expense", label: "Chỉ chi tiêu", dotClass: "bg-rose-600" },
+  { value: "income", label: "Chỉ thu nhập", dotClass: "bg-emerald-600" },
+];
+
+const CSV_DATE_STATUS_OPTIONS: readonly PaperSelectOption<
+  "all" | "exact" | "unknown"
+>[] = [
+  { value: "all", label: "Tất cả", dotClass: "bg-slate-400" },
+  { value: "exact", label: "Ngày chính xác", dotClass: "bg-emerald-600" },
+  { value: "unknown", label: "Chưa xác định ngày", dotClass: "bg-amber-500" },
+];
 
 interface CsvCategoryOption {
   id: string;
   name: string;
+  type?: "expense" | "income";
+  icon?: string | null;
 }
 
 interface CsvExportSheetProps {
@@ -52,6 +81,24 @@ export function CsvExportSheet({
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const normalizedCategories = useMemo<CategoryFilterOption[]>(
+    () =>
+      categories.map((c) => ({
+        id: c.id,
+        name: c.name,
+        type: c.type ?? "expense",
+        icon: c.icon ?? null,
+      })),
+    [categories]
+  );
+
+  const handleTypeChange = (nextType: "all" | "expense" | "income") => {
+    setTypeFilter(nextType);
+    setCategoryId((prev) =>
+      resolveCategoryForTypeFilter(normalizedCategories, prev, nextType)
+    );
+  };
 
   // Đồng bộ giá trị mặc định khi mở lại sheet
   const handleClose = () => {
@@ -214,100 +261,107 @@ export function CsvExportSheet({
           </div>
 
           {scope === "month" && (
-            <input
-              type="month"
-              aria-label="Tháng xuất CSV"
+            <PaperMonthPicker
+              id="csv-month-picker"
+              ariaLabel="Tháng xuất CSV"
               value={month}
-              onChange={(e) => setMonth(e.target.value)}
-              className="field-paper px-3 py-2 text-sm"
+              currentMonthIso={defaultMonth}
+              onChange={setMonth}
+              size="md"
+              zIndex={75}
             />
           )}
 
           {scope === "range" && (
             <div className="grid grid-cols-2 gap-2">
-              <label className="space-y-1 text-[11px] font-medium text-ink-soft">
-                <span>Từ ngày</span>
-                <input
-                  type="date"
+              <div className="space-y-1">
+                <span className="block text-[11px] font-medium text-ink-soft">
+                  Từ ngày
+                </span>
+                <PaperDatePicker
+                  id="csv-from-date"
+                  ariaLabel="Từ ngày"
+                  placeholder="Từ đầu kỳ"
                   value={fromDate}
-                  onChange={(e) => setFromDate(e.target.value)}
-                  className="field-paper px-2.5 py-2 text-xs"
+                  max={toDate || undefined}
+                  allowClear
+                  shortLabel
+                  size="sm"
+                  onChange={setFromDate}
+                  zIndex={75}
                 />
-              </label>
-              <label className="space-y-1 text-[11px] font-medium text-ink-soft">
-                <span>Đến ngày</span>
-                <input
-                  type="date"
+              </div>
+              <div className="space-y-1">
+                <span className="block text-[11px] font-medium text-ink-soft">
+                  Đến ngày
+                </span>
+                <PaperDatePicker
+                  id="csv-to-date"
+                  ariaLabel="Đến ngày"
+                  placeholder="Đến hôm nay"
                   value={toDate}
-                  onChange={(e) => setToDate(e.target.value)}
-                  className="field-paper px-2.5 py-2 text-xs"
+                  min={fromDate || undefined}
+                  allowClear
+                  shortLabel
+                  size="sm"
+                  onChange={setToDate}
+                  zIndex={75}
                 />
-              </label>
+              </div>
             </div>
           )}
         </div>
 
         {/* Filters */}
         <div className="grid grid-cols-2 gap-2">
-          <label className="space-y-1 text-xs font-semibold text-ink-soft">
-            <span>Loại giao dịch</span>
-            <select
+          <div className="space-y-1">
+            <span className="block text-xs font-semibold text-ink-soft">
+              Loại giao dịch
+            </span>
+            <PaperSelectDropdown
+              id="csv-type-filter"
+              ariaLabel="Loại giao dịch xuất CSV"
               value={typeFilter}
-              onChange={(e) =>
-                setTypeFilter(
-                  e.target.value === "expense"
-                    ? "expense"
-                    : e.target.value === "income"
-                      ? "income"
-                      : "all"
-                )
-              }
-              className="field-paper px-2.5 py-2 text-xs font-medium"
-            >
-              <option value="all">Cả thu &amp; chi</option>
-              <option value="expense">Chỉ chi tiêu</option>
-              <option value="income">Chỉ thu nhập</option>
-            </select>
-          </label>
+              defaultValue="all"
+              onChange={handleTypeChange}
+              options={CSV_TYPE_OPTIONS}
+              minPopoverWidth={200}
+              zIndex={75}
+            />
+          </div>
 
-          <label className="space-y-1 text-xs font-semibold text-ink-soft">
-            <span>Trạng thái ngày</span>
-            <select
+          <div className="space-y-1">
+            <span className="block text-xs font-semibold text-ink-soft">
+              Trạng thái ngày
+            </span>
+            <PaperSelectDropdown
+              id="csv-date-status-filter"
+              ariaLabel="Trạng thái ngày xuất CSV"
               value={dateStatus}
-              onChange={(e) =>
-                setDateStatus(
-                  e.target.value === "exact"
-                    ? "exact"
-                    : e.target.value === "unknown"
-                      ? "unknown"
-                      : "all"
-                )
-              }
-              className="field-paper px-2.5 py-2 text-xs font-medium"
-            >
-              <option value="all">Tất cả</option>
-              <option value="exact">Ngày chính xác</option>
-              <option value="unknown">Chưa xác định ngày</option>
-            </select>
-          </label>
+              defaultValue="all"
+              onChange={setDateStatus}
+              options={CSV_DATE_STATUS_OPTIONS}
+              minPopoverWidth={210}
+              zIndex={75}
+            />
+          </div>
         </div>
 
-        {categories.length > 0 && (
-          <label className="block space-y-1 text-xs font-semibold text-ink-soft">
-            <span>Danh mục (tùy chọn)</span>
-            <select
+        {normalizedCategories.length > 0 && (
+          <div className="space-y-1.5">
+            <span className="block text-xs font-semibold text-ink-soft">
+              Danh mục (tùy chọn)
+            </span>
+            <CategoryFilterDropdown
+              id="csv-category-filter"
+              ariaLabel="Chọn danh mục xuất CSV"
+              categories={normalizedCategories}
               value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              className="field-paper px-3 py-2 text-xs font-medium"
-            >
-              <option value="all">Mọi danh mục</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
+              typeFilter={typeFilter}
+              onChange={setCategoryId}
+              zIndex={75}
+            />
+          </div>
         )}
 
         {/* Delimiter */}

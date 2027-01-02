@@ -12,13 +12,21 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { CategoryFilterDropdown } from "@/components/categories/CategoryFilterDropdown";
 import { CategoryIconBadge } from "@/components/categories/CategoryIconBadge";
 import { CategorySelector } from "@/components/categories/CategorySelector";
 import { CsvExportSheet } from "@/components/reports/CsvExportSheet";
 import { DraggableBottomSheet } from "@/components/ui/DraggableBottomSheet";
+import { PaperDatePicker } from "@/components/ui/PaperDatePicker";
+import { PaperMonthPicker } from "@/components/ui/PaperMonthPicker";
+import {
+  PaperSelectDropdown,
+  type PaperSelectOption,
+} from "@/components/ui/PaperSelectDropdown";
 import { SlidingTabs } from "@/components/ui/SlidingTabs";
 import { ToastBanner, type ToastState } from "@/components/ui/ToastBanner";
 import { VndAmountInput } from "@/components/ui/VndAmountInput";
+import { resolveCategoryForTypeFilter } from "@/lib/categories/filter-categories";
 import {
   formatVnd,
   formatVndNumber,
@@ -60,6 +68,29 @@ const SOURCE_LABELS: Record<string, string> = {
   text_ai: "Câu chữ AI",
   manual: "Nhập tay",
 };
+
+const DATE_STATUS_OPTIONS: readonly PaperSelectOption<
+  "all" | "exact" | "unknown"
+>[] = [
+  {
+    value: "all",
+    label: "Mọi trạng thái ngày",
+    description: "Gồm cả giao dịch rõ ngày và chưa rõ",
+    dotClass: "bg-slate-400",
+  },
+  {
+    value: "exact",
+    label: "Ngày chính xác",
+    description: "Tính vào tổng thu chi trong tháng",
+    dotClass: "bg-emerald-600",
+  },
+  {
+    value: "unknown",
+    label: "Chưa xác định ngày",
+    description: "Hiển thị riêng, chưa cộng vào tổng tháng",
+    dotClass: "bg-amber-500",
+  },
+];
 
 interface DateGroup {
   date: string;
@@ -110,6 +141,16 @@ export function TransactionsManager({
       setToast({ message, variant, id: Date.now() });
     },
     []
+  );
+
+  const handleTypeFilterChange = useCallback(
+    (nextType: "all" | "expense" | "income") => {
+      setTypeFilter(nextType);
+      setCategoryFilter((prev) =>
+        resolveCategoryForTypeFilter(categories, prev, nextType)
+      );
+    },
+    [categories]
   );
 
   const loadTransactions = useCallback(async () => {
@@ -424,7 +465,7 @@ export function TransactionsManager({
           size="sm"
           ariaLabel="Lọc nhanh loại giao dịch"
           value={typeFilter}
-          onChange={setTypeFilter}
+          onChange={handleTypeFilterChange}
           items={[
             { value: "all", label: "Tất cả" },
             { value: "expense", label: "Chi tiêu" },
@@ -433,46 +474,32 @@ export function TransactionsManager({
         />
 
         <div className="grid grid-cols-2 gap-2">
-          <input
-            type="month"
-            aria-label="Chọn tháng"
+          <PaperMonthPicker
+            id="tx-month-filter"
+            ariaLabel="Chọn tháng"
             value={month}
-            onChange={(e) => setMonth(e.target.value)}
-            className="field-paper px-2.5 py-1.5 text-xs font-medium"
+            currentMonthIso={initialMonth}
+            highlightWhenNotCurrent
+            onChange={setMonth}
           />
-          <select
-            aria-label="Lọc trạng thái ngày"
+          <PaperSelectDropdown
+            id="tx-date-status-filter"
+            ariaLabel="Lọc trạng thái ngày"
             value={statusFilter}
-            onChange={(e) =>
-              setStatusFilter(
-                e.target.value === "exact"
-                  ? "exact"
-                  : e.target.value === "unknown"
-                    ? "unknown"
-                    : "all"
-              )
-            }
-            className="field-paper px-2.5 py-1.5 text-xs font-medium"
-          >
-            <option value="all">Mọi trạng thái ngày</option>
-            <option value="exact">Ngày chính xác</option>
-            <option value="unknown">Chưa xác định ngày</option>
-          </select>
+            defaultValue="all"
+            onChange={setStatusFilter}
+            options={DATE_STATUS_OPTIONS}
+          />
         </div>
 
-        <select
-          aria-label="Lọc danh mục"
+        <CategoryFilterDropdown
+          id="tx-category-filter"
+          ariaLabel="Lọc danh mục"
+          categories={categories}
           value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
-          className="field-paper px-2.5 py-1.5 text-xs font-medium"
-        >
-          <option value="all">Mọi danh mục</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name} ({c.type === "income" ? "Thu" : "Chi"})
-            </option>
-          ))}
-        </select>
+          typeFilter={typeFilter}
+          onChange={setCategoryFilter}
+        />
 
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
@@ -718,31 +745,31 @@ export function TransactionsManager({
           </div>
 
           <div className="space-y-1.5">
-            <label className="flex items-center gap-1.5 text-xs text-ink-soft">
-              <input
-                type="checkbox"
-                checked={formDateStatus === "unknown"}
-                onChange={(e) =>
-                  setFormDateStatus(e.target.checked ? "unknown" : "exact")
-                }
-              />
-              Chưa xác định ngày
-            </label>
-            {formDateStatus === "exact" && (
-              <div className="space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-ink-soft">
+                Ngày giao dịch
+              </span>
+              <label className="flex items-center gap-1.5 text-xs text-ink-soft">
                 <input
-                  type="date"
-                  value={formDate}
-                  max={todayVn}
-                  onChange={(e) => setFormDate(e.target.value)}
-                  className="field-paper px-3 py-2 text-sm"
+                  type="checkbox"
+                  checked={formDateStatus === "unknown"}
+                  onChange={(e) =>
+                    setFormDateStatus(e.target.checked ? "unknown" : "exact")
+                  }
                 />
-                {formDate && (
-                  <p className="text-[11px] font-medium text-moss">
-                    {formatVnDateWithWeekday(formDate)}
-                  </p>
-                )}
-              </div>
+                Chưa xác định ngày
+              </label>
+            </div>
+            {formDateStatus === "exact" && (
+              <PaperDatePicker
+                id="tx-form-date"
+                ariaLabel="Chọn ngày giao dịch"
+                value={formDate}
+                todayIso={todayVn}
+                max={todayVn}
+                onChange={setFormDate}
+                zIndex={75}
+              />
             )}
           </div>
 

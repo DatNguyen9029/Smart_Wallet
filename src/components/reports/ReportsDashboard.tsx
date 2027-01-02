@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
-  Calendar,
   Download,
   FileSpreadsheet,
   TrendingDown,
@@ -12,6 +11,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { CsvExportSheet } from "@/components/reports/CsvExportSheet";
+import { PaperMonthPicker } from "@/components/ui/PaperMonthPicker";
 import { formatVnd } from "@/lib/format/currency";
 import { formatMonthKeyLabel } from "@/lib/personalization/local-profile";
 import type {
@@ -125,16 +125,16 @@ export function ReportsDashboard({ initialMonth }: { initialMonth: string }) {
             Chỉ cộng giao dịch có ngày chính xác.
           </p>
         </div>
-        <label className="t-press inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 py-1.5 text-xs font-medium text-ink-soft shadow-xs">
-          <Calendar className="h-3.5 w-3.5 text-moss" />
-          <input
-            type="month"
-            aria-label="Chọn tháng báo cáo"
+        <div className="w-[144px] shrink-0">
+          <PaperMonthPicker
+            id="reports-month-picker"
+            ariaLabel="Chọn tháng báo cáo"
             value={month}
-            onChange={(e) => handleMonthChange(e.target.value)}
-            className="bg-transparent text-xs font-semibold text-ink outline-none"
+            currentMonthIso={initialMonth}
+            compact
+            onChange={handleMonthChange}
           />
-        </label>
+        </div>
       </div>
 
       {errorMsg && (

@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
-  Calendar,
   CheckCircle2,
   Pencil,
   Plus,
@@ -12,6 +11,7 @@ import {
 import { CategoryIconBadge } from "@/components/categories/CategoryIconBadge";
 import { CategorySelector } from "@/components/categories/CategorySelector";
 import { DraggableBottomSheet } from "@/components/ui/DraggableBottomSheet";
+import { PaperMonthPicker } from "@/components/ui/PaperMonthPicker";
 import { ToastBanner, type ToastState } from "@/components/ui/ToastBanner";
 import { VndAmountInput } from "@/components/ui/VndAmountInput";
 import {
@@ -202,17 +202,20 @@ export function BudgetsManager({
         </button>
       </div>
 
-      <label className="t-press inline-flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-1.5 text-xs font-medium text-ink-soft shadow-xs">
-        <Calendar className="h-3.5 w-3.5 text-moss" />
-        <span>Kỳ ngân sách:</span>
-        <input
-          type="month"
-          aria-label="Chọn tháng ngân sách"
-          value={month}
-          onChange={(e) => setMonth(e.target.value)}
-          className="bg-transparent text-xs font-bold outline-none"
-        />
-      </label>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-medium text-ink-soft">
+          Kỳ ngân sách:
+        </span>
+        <div className="w-[158px]">
+          <PaperMonthPicker
+            id="budgets-month-picker"
+            ariaLabel="Chọn tháng ngân sách"
+            value={month}
+            currentMonthIso={initialMonth}
+            onChange={setMonth}
+          />
+        </div>
+      </div>
 
       {errorMsg && (
         <p className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
