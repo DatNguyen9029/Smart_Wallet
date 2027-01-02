@@ -7,10 +7,7 @@ import { resolveCategoryIconKey } from "@/lib/categories/icon-catalog";
 import { isMissingSchemaFeatureError } from "@/lib/supabase/schema-compat";
 import { computeBudgetProgress } from "@/lib/rules/budget-calculator";
 import { getTodayVnDate } from "@/lib/rules/date-normalizer";
-import {
-  createServerSupabaseClient,
-  getServerAuthContext,
-} from "@/lib/supabase/server";
+import { getServerUserOnlyContext } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,7 +22,7 @@ const upsertBudgetSchema = z.object({
 });
 
 export async function GET(request: Request) {
-  const auth = await getServerAuthContext();
+  const auth = await getServerUserOnlyContext();
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -51,7 +48,7 @@ export async function GET(request: Request) {
     });
   }
 
-  const supabase = await createServerSupabaseClient();
+  const supabase = auth.supabase;
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -158,7 +155,7 @@ export async function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const auth = await getServerAuthContext();
+  const auth = await getServerUserOnlyContext();
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -194,7 +191,7 @@ export async function PUT(request: Request) {
     });
   }
 
-  const supabase = await createServerSupabaseClient();
+  const supabase = auth.supabase;
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -243,7 +240,7 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const auth = await getServerAuthContext();
+  const auth = await getServerUserOnlyContext();
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -269,7 +266,7 @@ export async function DELETE(request: Request) {
     });
   }
 
-  const supabase = await createServerSupabaseClient();
+  const supabase = auth.supabase;
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",

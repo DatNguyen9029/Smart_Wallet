@@ -13,11 +13,16 @@ import {
   createErrorResponse,
   createSuccessResponse,
 } from "@/lib/api/errors";
-import { validateAudioUpload } from "@/lib/rules/audio-validator";
+import { checkRateLimit } from "@/lib/api/rate-limit";
+import {
+  MAX_AUDIO_BYTES,
+  validateAudioUpload,
+} from "@/lib/rules/audio-validator";
 import * as supabaseServer from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const uuidSchema = z.string().uuid();
 
@@ -58,6 +63,19 @@ export async function POST(request: Request) {
       code: "UNAUTHORIZED",
       message: "Vui lòng đăng nhập trước khi sử dụng tính năng ghi âm AI.",
       retryable: false,
+    });
+  }
+
+  const rl = checkRateLimit(`voice:${auth.userId}`, {
+    limit: 15,
+    windowMs: 60_000,
+  });
+  if (!rl.allowed) {
+    return createErrorResponse({
+      code: "RATE_LIMITED",
+      message: "Bạn đang gửi yêu cầu hơi nhanh. Vui lòng đợi vài giây rồi thử lại.",
+      retryable: true,
+      headers: { "Retry-After": String(rl.retryAfterSeconds) },
     });
   }
 
@@ -102,6 +120,24 @@ export async function POST(request: Request) {
     typeof rawDuration === "string" && rawDuration.trim().length > 0
       ? Number(rawDuration)
       : null;
+
+  if (audioField.size === 0) {
+    return createErrorResponse({
+      code: "AUDIO_EMPTY",
+      message: "File ghi âm rỗng. Vui lòng ghi âm lại hoặc nhập câu chữ.",
+      retryable: false,
+      requestId,
+    });
+  }
+  if (audioField.size > MAX_AUDIO_BYTES) {
+    return createErrorResponse({
+      code: "AUDIO_TOO_LARGE",
+      message:
+        "File ghi âm vượt quá giới hạn 2 MB. Vui lòng nói ngắn gọn 3–7 giây hoặc nhập câu chữ.",
+      retryable: false,
+      requestId,
+    });
+  }
 
   const arrayBuffer = await audioField.arrayBuffer();
   const audioBytes = new Uint8Array(arrayBuffer);

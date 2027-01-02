@@ -6,10 +6,7 @@ import {
 import { resolveCategoryIconKey } from "@/lib/categories/icon-catalog";
 import { isMissingSchemaFeatureError } from "@/lib/supabase/schema-compat";
 import { isFutureVnDate } from "@/lib/rules/date-normalizer";
-import {
-  createServerSupabaseClient,
-  getServerAuthContext,
-} from "@/lib/supabase/server";
+import { getServerUserOnlyContext } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -57,7 +54,7 @@ function getMonthBounds(monthKey: string): { start: string; end: string } {
 }
 
 export async function GET(request: Request) {
-  const auth = await getServerAuthContext();
+  const auth = await getServerUserOnlyContext();
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -73,7 +70,7 @@ export async function GET(request: Request) {
     });
   }
 
-  const supabase = await createServerSupabaseClient();
+  const supabase = auth.supabase;
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -88,6 +85,8 @@ export async function GET(request: Request) {
   const categoryIdParam = url.searchParams.get("category_id");
   const dateStatusParam = url.searchParams.get("date_status");
   const qParam = (url.searchParams.get("q") ?? "").trim().toLowerCase();
+  const validMonth =
+    monthParam && monthSchema.safeParse(monthParam).success ? monthParam : null;
 
   const buildSelectQuery = (includeIcon: boolean) => {
     const sel = includeIcon
@@ -107,6 +106,16 @@ export async function GET(request: Request) {
     }
     if (dateStatusParam === "exact" || dateStatusParam === "unknown") {
       q = q.eq("date_status", dateStatusParam);
+    }
+    if (validMonth) {
+      const { start, end } = getMonthBounds(validMonth);
+      if (dateStatusParam === "exact") {
+        q = q.gte("transaction_date", start).lte("transaction_date", end);
+      } else if (dateStatusParam !== "unknown") {
+        q = q.or(
+          `date_status.eq.unknown,and(transaction_date.gte.${start},transaction_date.lte.${end})`
+        );
+      }
     }
     return q;
   };
@@ -200,7 +209,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = await getServerAuthContext();
+  const auth = await getServerUserOnlyContext();
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -256,7 +265,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const supabase = await createServerSupabaseClient();
+  const supabase = auth.supabase;
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",

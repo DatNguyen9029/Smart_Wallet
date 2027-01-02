@@ -5,10 +5,7 @@ import {
 } from "@/lib/api/errors";
 import { resolveCategoryIconKey } from "@/lib/categories/icon-catalog";
 import { isMissingSchemaFeatureError } from "@/lib/supabase/schema-compat";
-import {
-  createServerSupabaseClient,
-  getServerAuthContext,
-} from "@/lib/supabase/server";
+import { getServerUserOnlyContext } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,7 +17,7 @@ const createMappingSchema = z.object({
 });
 
 export async function GET() {
-  const auth = await getServerAuthContext();
+  const auth = await getServerUserOnlyContext();
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -36,7 +33,7 @@ export async function GET() {
     });
   }
 
-  const supabase = await createServerSupabaseClient();
+  const supabase = auth.supabase;
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -125,7 +122,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const auth = await getServerAuthContext();
+  const auth = await getServerUserOnlyContext();
   if (!auth.configured) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
@@ -161,7 +158,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const supabase = await createServerSupabaseClient();
+  const supabase = auth.supabase;
   if (!supabase) {
     return createErrorResponse({
       code: "SERVICE_NOT_CONFIGURED",
