@@ -113,10 +113,12 @@ export function TransactionsManager({
     "all"
   );
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [rows, setRows] = useState<TransactionRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
 
@@ -180,18 +182,27 @@ export function TransactionsManager({
   }, [month, typeFilter, categoryFilter, statusFilter, query]);
 
   useEffect(() => {
-    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      setDebouncedQuery(query);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  useEffect(() => {
+    const controller = new AbortController();
     const params = new URLSearchParams();
     if (month) params.set("month", month);
     if (typeFilter !== "all") params.set("type", typeFilter);
     if (categoryFilter !== "all") params.set("category_id", categoryFilter);
     if (statusFilter !== "all") params.set("date_status", statusFilter);
-    if (query.trim()) params.set("q", query.trim());
+    if (debouncedQuery.trim()) params.set("q", debouncedQuery.trim());
 
-    fetch(`/api/transactions?${params.toString()}`)
+    fetch(`/api/transactions?${params.toString()}`, {
+      signal: controller.signal,
+    })
       .then((res) => res.json())
       .then((json) => {
-        if (cancelled) return;
+        if (controller.signal.aborted) return;
         if (!json?.ok) {
           setErrorMsg(json?.error?.message ?? "Không tải được giao dịch.");
           setRows([]);
@@ -200,17 +211,23 @@ export function TransactionsManager({
           setRows(json.data.transactions ?? []);
         }
       })
-      .catch(() => {
-        if (!cancelled) setErrorMsg("Mất kết nối khi tải danh sách giao dịch.");
+      .catch((err) => {
+        if (
+          controller.signal.aborted ||
+          (err instanceof Error && err.name === "AbortError")
+        ) {
+          return;
+        }
+        setErrorMsg("Mất kết nối khi tải danh sách giao dịch.");
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       });
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
-  }, [month, typeFilter, categoryFilter, statusFilter, query]);
+  }, [month, typeFilter, categoryFilter, statusFilter, debouncedQuery]);
 
   function openCreateForm() {
     setEditingId(null);
@@ -293,7 +310,9 @@ export function TransactionsManager({
   }
 
   async function handleDelete(id: string) {
+    if (deletingId) return;
     setErrorMsg(null);
+    setDeletingId(id);
     try {
       const res = await fetch(`/api/transactions/${id}`, { method: "DELETE" });
       const json = await res.json().catch(() => null);
@@ -306,6 +325,8 @@ export function TransactionsManager({
       showToast("Đã xóa giao dịch.");
     } catch {
       showToast("Lỗi kết nối khi xóa giao dịch.", "error");
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -397,10 +418,11 @@ export function TransactionsManager({
             <>
               <button
                 type="button"
+                disabled={deletingId === tx.id}
                 onClick={() => void handleDelete(tx.id)}
-                className="t-press rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-paper hover:bg-rose-700"
+                className="t-press rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-paper hover:bg-rose-700 disabled:opacity-60"
               >
-                Xác nhận xóa
+                {deletingId === tx.id ? "Đang xóa..." : "Xác nhận xóa"}
               </button>
               <button
                 type="button"

@@ -152,14 +152,18 @@ export function CategoriesAndMappingsManager() {
   );
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
     const savedOrder = readLocalOrderMap();
     Promise.all([
-      fetch("/api/categories").then((r) => r.json()),
-      fetch("/api/mappings").then((r) => r.json()),
+      fetch("/api/categories", { signal: controller.signal }).then((r) =>
+        r.json()
+      ),
+      fetch("/api/mappings", { signal: controller.signal }).then((r) =>
+        r.json()
+      ),
     ])
       .then(([catRes, mapRes]) => {
-        if (cancelled) return;
+        if (controller.signal.aborted) return;
         if (catRes?.ok) {
           const list = (catRes.data.categories ?? []) as CategoryItem[];
           const sorted = applyCategoryOrder(list, savedOrder);
@@ -172,15 +176,20 @@ export function CategoriesAndMappingsManager() {
           setMappings((mapRes.data.mappings ?? []) as MappingItem[]);
         }
       })
-      .catch(() => {
-        if (!cancelled)
-          setErrorMsg("Không thể tải danh mục và quy tắc phân loại.");
+      .catch((err) => {
+        if (
+          controller.signal.aborted ||
+          (err instanceof Error && err.name === "AbortError")
+        ) {
+          return;
+        }
+        setErrorMsg("Không thể tải danh mục và quy tắc phân loại.");
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       });
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, [applyCategoryOrder]);
 

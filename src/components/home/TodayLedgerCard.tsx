@@ -22,11 +22,13 @@ export function TodayLedgerCard({ monthKey }: { monthKey: string }) {
   const [state, setState] = useState<LoadState>({ status: "loading" });
 
   useEffect(() => {
-    let cancelled = false;
-    fetch(`/api/reports/summary?month=${encodeURIComponent(monthKey)}`)
+    const controller = new AbortController();
+    fetch(`/api/reports/summary?month=${encodeURIComponent(monthKey)}`, {
+      signal: controller.signal,
+    })
       .then((res) => res.json())
       .then((json: unknown) => {
-        if (cancelled) return;
+        if (controller.signal.aborted) return;
         const payload = json as {
           ok?: boolean;
           data?: { report?: SummaryData };
@@ -37,11 +39,17 @@ export function TodayLedgerCard({ monthKey }: { monthKey: string }) {
           setState({ status: "error" });
         }
       })
-      .catch(() => {
-        if (!cancelled) setState({ status: "error" });
+      .catch((err) => {
+        if (
+          controller.signal.aborted ||
+          (err instanceof Error && err.name === "AbortError")
+        ) {
+          return;
+        }
+        setState({ status: "error" });
       });
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, [monthKey]);
 

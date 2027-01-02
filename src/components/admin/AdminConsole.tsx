@@ -76,6 +76,7 @@ export function AdminConsole() {
   });
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   // Forms
   const [newEmail, setNewEmail] = useState("");
@@ -116,15 +117,23 @@ export function AdminConsole() {
   }, [newMapCatId]);
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
     Promise.all([
-      fetch("/api/admin/users").then((r) => r.json()),
-      fetch("/api/admin/categories").then((r) => r.json()),
-      fetch("/api/admin/mappings").then((r) => r.json()),
-      fetch("/api/admin/ai-logs").then((r) => r.json()),
+      fetch("/api/admin/users", { signal: controller.signal }).then((r) =>
+        r.json()
+      ),
+      fetch("/api/admin/categories", { signal: controller.signal }).then((r) =>
+        r.json()
+      ),
+      fetch("/api/admin/mappings", { signal: controller.signal }).then((r) =>
+        r.json()
+      ),
+      fetch("/api/admin/ai-logs", { signal: controller.signal }).then((r) =>
+        r.json()
+      ),
     ])
       .then(([uRes, cRes, mRes, lRes]) => {
-        if (cancelled) return;
+        if (controller.signal.aborted) return;
         if (uRes?.ok) setUsers(uRes.data.users ?? []);
         if (cRes?.ok) {
           const list = (cRes.data.categories ?? []) as DefaultCategory[];
@@ -140,102 +149,140 @@ export function AdminConsole() {
           setStats(lRes.data.stats);
         }
       })
-      .catch(() => {
-        if (!cancelled) setErrorMsg("Không tải được dữ liệu quản trị.");
+      .catch((err) => {
+        if (
+          controller.signal.aborted ||
+          (err instanceof Error && err.name === "AbortError")
+        ) {
+          return;
+        }
+        setErrorMsg("Không tải được dữ liệu quản trị.");
       });
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, []);
 
   async function handleCreateUser(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting) return;
     setErrorMsg(null);
     setInfoMsg(null);
-    const res = await fetch("/api/admin/users", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: newEmail.trim(),
-        password: newPass,
-        role: newRole,
-      }),
-    });
-    const json = await res.json().catch(() => null);
-    if (!res.ok || !json?.ok) {
-      setErrorMsg(json?.error?.message ?? "Không tạo được tài khoản.");
-      return;
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: newEmail.trim(),
+          password: newPass,
+          role: newRole,
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.ok) {
+        setErrorMsg(json?.error?.message ?? "Không tạo được tài khoản.");
+        return;
+      }
+      setNewEmail("");
+      setNewPass("");
+      setInfoMsg("Đã tạo tài khoản (email_confirm: true).");
+      await loadAll();
+    } catch {
+      setErrorMsg("Mất kết nối khi tạo tài khoản.");
+    } finally {
+      setSubmitting(false);
     }
-    setNewEmail("");
-    setNewPass("");
-    setInfoMsg("Đã tạo tài khoản (email_confirm: true).");
-    await loadAll();
   }
 
   async function handleToggleRole(u: AdminUser) {
+    if (submitting) return;
     setErrorMsg(null);
     setInfoMsg(null);
+    setSubmitting(true);
     const nextRole = u.role === "admin" ? "user" : "admin";
-    const res = await fetch("/api/admin/users", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ user_id: u.id, role: nextRole }),
-    });
-    const json = await res.json().catch(() => null);
-    if (!res.ok || !json?.ok) {
-      setErrorMsg(json?.error?.message ?? "Không cập nhật được vai trò.");
-      return;
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: u.id, role: nextRole }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.ok) {
+        setErrorMsg(json?.error?.message ?? "Không cập nhật được vai trò.");
+        return;
+      }
+      setInfoMsg(`Đã cập nhật vai trò ${u.email} -> ${nextRole}.`);
+      await loadAll();
+    } catch {
+      setErrorMsg("Mất kết nối khi cập nhật vai trò.");
+    } finally {
+      setSubmitting(false);
     }
-    setInfoMsg(`Đã cập nhật vai trò ${u.email} -> ${nextRole}.`);
-    await loadAll();
   }
 
   async function handleCreateCategory(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting) return;
     setErrorMsg(null);
-    const res = await fetch("/api/admin/categories", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: newCatName.trim(),
-        type: newCatType,
-        icon: newCatIcon,
-      }),
-    });
-    const json = await res.json().catch(() => null);
-    if (!res.ok || !json?.ok) {
-      setErrorMsg(json?.error?.message ?? "Không thêm được danh mục mặc định.");
-      return;
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/admin/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: newCatName.trim(),
+          type: newCatType,
+          icon: newCatIcon,
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.ok) {
+        setErrorMsg(json?.error?.message ?? "Không thêm được danh mục mặc định.");
+        return;
+      }
+      setNewCatName("");
+      setNewCatIcon("tag");
+      setInfoMsg(
+        json.data?.iconPersisted === false
+          ? "Đã thêm danh mục mặc định (chạy migration 0005 để lưu icon vĩnh viễn)."
+          : "Đã thêm danh mục mặc định kèm biểu tượng."
+      );
+      await loadAll();
+    } catch {
+      setErrorMsg("Mất kết nối khi thêm danh mục mặc định.");
+    } finally {
+      setSubmitting(false);
     }
-    setNewCatName("");
-    setNewCatIcon("tag");
-    setInfoMsg(
-      json.data?.iconPersisted === false
-        ? "Đã thêm danh mục mặc định (chạy migration 0005 để lưu icon vĩnh viễn)."
-        : "Đã thêm danh mục mặc định kèm biểu tượng."
-    );
-    await loadAll();
   }
 
   async function handleCreateMapping(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting) return;
     setErrorMsg(null);
-    const res = await fetch("/api/admin/mappings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        match_type: newMapType,
-        pattern: newMapPattern.trim(),
-        category_id: newMapCatId,
-      }),
-    });
-    const json = await res.json().catch(() => null);
-    if (!res.ok || !json?.ok) {
-      setErrorMsg(json?.error?.message ?? "Không thêm được mapping mặc định.");
-      return;
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/admin/mappings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          match_type: newMapType,
+          pattern: newMapPattern.trim(),
+          category_id: newMapCatId,
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.ok) {
+        setErrorMsg(json?.error?.message ?? "Không thêm được mapping mặc định.");
+        return;
+      }
+      setNewMapPattern("");
+      await loadAll();
+    } catch {
+      setErrorMsg("Mất kết nối khi thêm mapping mặc định.");
+    } finally {
+      setSubmitting(false);
     }
-    setNewMapPattern("");
-    await loadAll();
   }
 
   return (
